@@ -1,24 +1,58 @@
-// Writes static HTML for public routes after `vite build`.
-// Output: dist/<route>.html, uploaded to S3 as key "<route>" with Content-Type text/html.
+// Writes static HTML for every public route after `vite build`, so crawlers that skip JavaScript
+// (search engines, WhatsApp and Facebook link previews) see the full page and its meta tags.
+// Output: dist/index.html (home) and dist/<route>.html, uploaded to S3 as key "<route>" with
+// Content-Type text/html. dist/404.html is the CloudFront error page.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const ROUTES = {
-  privacy: "Privacy Policy | RightHand",
-  terms: "Terms of Use | RightHand",
-  "data-deletion": "Delete your data | RightHand",
-};
-
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-const { render } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
+const { render, SEO, SITE_URL } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 
-for (const [route, title] of Object.entries(ROUTES)) {
-  const html = shell
-    .replace("<title>RightHand</title>", `<title>${title}</title>`)
-    .replace('<div id="root"></div>', `<div id="root">${render(`/${route}`)}</div>`);
-  fs.writeFileSync(path.join(dist, `${route}.html`), html);
-  console.log(`prerendered /${route}`);
+const escapeAttr = (value) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** { route: { title, description, canonical, ogImage, noindex } } built from the app's SEO table. */
+const ROUTES = Object.fromEntries(
+  Object.entries(SEO).map(([route, seo]) => [
+    route,
+    {
+      title: seo.title,
+      description: seo.description,
+      canonical: `${SITE_URL}${route ? `/${route}` : "/"}`,
+      ogImage: `${SITE_URL}/og.png`,
+      noindex: Boolean(seo.noindex),
+      url: route === "404" ? "/404" : seo.path,
+    },
+  ]),
+);
+
+const setMeta = (html, pattern, value) => {
+  if (!pattern.test(html)) throw new Error(`prerender: shell is missing ${pattern}`);
+  return html.replace(pattern, (_, before, after) => `${before}${escapeAttr(value)}${after}`);
+};
+
+for (const [route, meta] of Object.entries(ROUTES)) {
+  let html = shell.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
+  html = setMeta(html, /(<meta name="description" content=")[^"]*(")/, meta.description);
+  html = setMeta(html, /(<link rel="canonical" href=")[^"]*(")/, meta.canonical);
+  html = setMeta(html, /(<meta property="og:title" content=")[^"]*(")/, meta.title);
+  html = setMeta(html, /(<meta property="og:description" content=")[^"]*(")/, meta.description);
+  html = setMeta(html, /(<meta property="og:url" content=")[^"]*(")/, meta.canonical);
+  html = setMeta(html, /(<meta property="og:image" content=")[^"]*(")/, meta.ogImage);
+  html = setMeta(html, /(<meta name="twitter:title" content=")[^"]*(")/, meta.title);
+  html = setMeta(html, /(<meta name="twitter:description" content=")[^"]*(")/, meta.description);
+  html = setMeta(html, /(<meta name="twitter:image" content=")[^"]*(")/, meta.ogImage);
+  if (meta.noindex) {
+    html = html
+      .replace(/\s*<link rel="canonical"[^>]*>/, "")
+      .replace("</title>", '</title>\n    <meta name="robots" content="noindex" />');
+  }
+  html = html.replace('<div id="root"></div>', `<div id="root">${render(meta.url)}</div>`);
+
+  const file = route === "" ? "index.html" : `${route}.html`;
+  fs.writeFileSync(path.join(dist, file), html);
+  console.log(`prerendered /${route} -> ${file}`);
 }
 fs.rmSync(path.resolve("dist-ssr"), { recursive: true, force: true });
