@@ -1,0 +1,41 @@
+/* Public website layer on top of the Calls Insight tokens in index.css. Layout and focus only.
+   Imported after index.css so these rules win. */
+html {
+  /* The sticky site nav is 64px; the app chrome offset in index.css does not apply here. */
+  scroll-padding-top: 5rem;
+}
+body {
+  @apply bg-white text-neutral-900 antialiased;
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--color-secondary-500));
+  outline-offset: 2px;
+}
+
+.site-container {
+  @apply mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-10;
+}
+.site-h1 {
+  @apply text-[30px] font-bold leading-[1.2] tracking-[-0.5px] md:text-[44px] lg:text-[52px];
+}
+.site-h2 {
+  @apply text-[24px] font-bold leading-[1.25] tracking-[-0.4px] md:text-[34px];
+}
+.site-lead {
+  @apply text-[16px] leading-[1.6] md:text-[18px];
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
