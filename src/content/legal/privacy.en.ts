@@ -1,61 +1,91 @@
 import type { LegalDocument } from "./types";
 
-export const privacyPolicy = (entity: string, email: string): LegalDocument => ({
+export const privacyPolicy = (entity: string, email: string, address = ""): LegalDocument => ({
   eyebrow: "RightHand",
   title: "Privacy Policy",
-  description: "How we collect, use and protect information on WhatsApp and on our listing pages.",
-  lastUpdated: "Last updated 27 November 2026",
+  description: "How RightHand collects, uses and protects business and buyer data.",
+  lastUpdated: "Last updated 29 November 2026",
   sections: [
     {
       id: "who-we-are",
       title: "Who we are",
       paragraphs: [
-        `RightHand is a service run by ${entity} ("we", "us"). It gives businesses in Pakistan of every kind, including wholesalers, distributors, retailers, e-commerce brands, service providers and property dealers, an AI assistant on their WhatsApp Business number, public listing pages and 360 virtual tours.`,
-        "When you message a business that uses RightHand, the business decides why your information is used, and we process it for them to run the service. For business accounts and our own website, we decide how information is used.",
+        `RightHand is a managed WhatsApp assistant for property dealers in Pakistan, run by ${entity} ("we", "us"): software plus Varcaz staff who operate it.`,
+        "When a buyer messages a business that uses RightHand, the business decides why the buyer's information is used, and we process it for the business to run the service. For business accounts and our own website, we decide how information is used.",
       ],
     },
     {
-      id: "information-we-collect",
-      title: "Information we collect",
-      paragraphs: ["From customers and other people who message a business:"],
+      id: "information-from-businesses",
+      title: "Information we collect from businesses",
+      bullets: [
+        "Your name, business name, phone number and email, and the listings you add or we draft with you.",
+        "Messages on your connected WhatsApp Business number, and imported chat history (up to 6 months at connect).",
+        "Your own replies sent from your phone, used to update listings and to learn your tone (up to 12 redacted lines).",
+        "Text, forwards and (when enabled) voice notes you send to RightHand's number.",
+        "The phone numbers of staff you register.",
+        "Taps and confirmations with their times, and a log of every price sent with its confirmation.",
+      ],
+    },
+    {
+      id: "information-from-buyers",
+      title: "Information we collect from buyers",
       bullets: [
         "Your WhatsApp phone number and profile name.",
-        "The messages, voice notes and media you send to the business, and the replies sent to you.",
-        "What you are looking for, such as the product, property or service, budget, location and timing, as you tell us in the chat.",
-        "Which listings and tours you open from links the business sends you.",
+        "The messages you send to the business and the replies sent to you.",
+        "A record of what you are looking for, such as area, size, budget and timing, as you tell us in the chat. This record is deleted when you opt out.",
       ],
-      after: [
-        "From businesses: your name, business name, phone number and email, the listings, photos, videos and tours you add, and, only if you choose to connect it, up to six months of past WhatsApp chats from your business number.",
-        "From visitors to our pages: page opens, tours opened, rooms viewed and taps on the WhatsApp button, with basic device and browser details. Our pages need no login and we use no advertising trackers.",
-      ],
+      after: ["Our website needs no login and uses no advertising trackers."],
     },
     {
       id: "how-we-use",
       title: "How we use information",
       bullets: [
-        "To answer your questions about the business's listings on its behalf and send you matching listings you asked for.",
+        "To answer buyers' questions about the business's listings on its behalf.",
         "To hand the conversation to the business or its staff whenever a person should take over.",
-        "To keep listings accurate, for example by asking businesses to confirm prices and availability each week.",
+        "When a buyer asks about a unit whose details are old, we send the business a one-tap check.",
+        "We suggest matching past buyers to the business; the business decides whether to message them. RightHand never messages a buyer from the business number on its own initiative.",
         "To keep the service secure, prevent abuse and fix problems.",
-        "To improve the service using aggregated statistics that do not identify you.",
+        "To improve the service using aggregated statistics that do not identify anyone.",
       ],
       after: ["We do not sell personal information and we do not use it for advertising."],
     },
     {
       id: "ai-assistant",
-      title: "The AI assistant",
+      title: "The assistant",
+      bullets: [
+        "It says in its first message that it is automated, and never claims to be human.",
+        "By day it replies only after the business has had a few minutes to reply first.",
+        "It states prices only as the business's demand.",
+        "It hands over to the business on bargaining, a request for a person, or after 8 replies a day.",
+      ],
+      after: [
+        "Replies may be written by an AI model (Anthropic Claude, run on Amazon Bedrock in our AWS account). Messages are sent to the model only to write a reply or to understand what a buyer is looking for. Amazon Bedrock does not use them to train models.",
+        "The assistant can make mistakes. Prices, availability and terms are confirmed by the business, not by the assistant. A buyer can ask for a person at any time.",
+      ],
+    },
+    {
+      id: "voice-notes",
+      title: "Voice notes",
       paragraphs: [
-        "Replies may be written by an AI model (Anthropic Claude, run on Amazon Bedrock in our AWS account). Your messages are sent to the model only to write a reply or to understand what you are looking for. Amazon Bedrock does not use them to train models.",
-        "The assistant can make mistakes. Prices, availability and terms are confirmed by the business, not by the assistant. You can ask for a person at any time.",
+        "When enabled, voice notes may be converted to text by a speech-recognition service to update listings and understand buyers; audio is kept so staff can check figures. We will name the provider here when it is chosen.",
+      ],
+    },
+    {
+      id: "our-staff",
+      title: "Our staff",
+      bullets: [
+        "Varcaz staff review conversations to run the service: they sample replies, check figures and call the business or its munshi.",
+        "Staff tools mask phone numbers, and every staff access is logged.",
       ],
     },
     {
       id: "sharing",
       title: "Who we share information with",
       bullets: [
-        "The business you are talking to, and the staff it authorises.",
+        "The business the buyer is talking to, and the staff it registers (who see buyer numbers masked).",
         "Meta Platforms, which runs WhatsApp and delivers the messages. Meta's own privacy policy applies to your use of WhatsApp.",
         "Amazon Web Services, which hosts our systems and runs the AI model.",
+        "A speech-recognition provider, when voice notes are enabled and the provider is chosen.",
         "Authorities, when the law requires it.",
       ],
       after: ["Each provider may use the information only to provide its service to us."],
@@ -71,28 +101,27 @@ export const privacyPolicy = (entity: string, email: string): LegalDocument => (
       id: "retention",
       title: "How long we keep information",
       bullets: [
-        "Conversations and customer requirements are kept while the business uses RightHand, and are deleted within 30 days after the business leaves.",
-        "Past chats a business imports are kept as raw files only until they are processed, and for no more than 30 days. What remains has identity card numbers and payment details removed.",
-        "Listing pages and tours are removed when the business deletes the listing.",
-        "Page visit statistics are kept for up to 12 months.",
+        "We keep business and chat data, including imported history, audio and records, while the business has an account and until it asks us to delete it.",
+        "When a buyer opts out we delete their number and requirements record and keep a note without the number.",
+        "Staff access logs are kept 1 year.",
       ],
     },
     {
       id: "your-choices",
       title: "Your choices and rights",
       bullets: [
-        "Reply STOP in the chat at any time and we will stop sending you messages.",
+        'Reply STOP or "band karo" in the chat at any time. RightHand stops messaging you, deletes your number and the record of what you were looking for, and keeps only a note, without your number, that you opted out.',
         "Ask in the chat to speak to a person.",
-        `Email ${email || "us"} to ask for a copy of your information, to correct it, or to delete it. We reply within 30 days.`,
+        `Email ${email || "us"} to ask for a copy of your information, to correct it, or to delete it.`,
       ],
     },
     {
       id: "data-deletion",
       title: "How to delete your data",
       paragraphs: [
-        `Send an email to ${email || "us"} with the subject "Delete my data" and the WhatsApp number you used. We confirm the request from that number, then delete your conversations, requirements and visit history from our systems and tell the business within 30 days. Messages already on your phone or the business's phone are not affected, because WhatsApp stores those.`,
-        "Businesses can delete their account and all of its data by emailing us from the address on their account.",
+        "Buyers and businesses can ask us to delete their data at any time. Our Delete your data page explains how, what is deleted, and how long it takes.",
       ],
+      link: { label: "Delete your data", to: "/data-deletion" },
     },
     {
       id: "children",
@@ -107,7 +136,10 @@ export const privacyPolicy = (entity: string, email: string): LegalDocument => (
     {
       id: "contact",
       title: "Contact",
-      paragraphs: [`Questions about this policy: ${email || "contact us through the business you are talking to"}.`],
+      paragraphs: [
+        `Questions about this policy: ${email || "contact us through the business you are talking to"}.`,
+        ...(address ? [`Postal address: ${address}`] : []),
+      ],
     },
   ],
 });

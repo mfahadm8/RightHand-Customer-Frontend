@@ -4,6 +4,8 @@ export interface LegalSection {
   paragraphs?: string[];
   bullets?: string[];
   after?: string[];
+  /** An internal link shown at the end of the section. */
+  link?: { label: string; to: string };
 }
 
 export interface LegalDocument {
