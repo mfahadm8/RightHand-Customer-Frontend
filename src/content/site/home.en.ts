@@ -11,6 +11,8 @@ export const homeHero: HeroContent = {
   trustLine: "First month PKR 5,000 · No lock-in · All WhatsApp & AI costs on us",
 };
 
+export const riskStripLabel = "Our promise";
+
 export const riskStrip = [
   "3x its fee, shown monthly by name, or we stop billing",
   "**Pehla mahina sirf PKR 5,000**",

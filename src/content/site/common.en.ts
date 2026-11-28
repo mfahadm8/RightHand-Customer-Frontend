@@ -64,3 +64,8 @@ export const statusLabels = {
   soon: "Coming soon",
   illustrative: "Illustrative",
 };
+
+export const mockText = {
+  undo: "Undo · 10 min",
+  replyButtons: "Reply buttons",
+};

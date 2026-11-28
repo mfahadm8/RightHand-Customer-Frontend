@@ -36,6 +36,7 @@ export const SiteNav = () => {
 
   useEffect(() => {
     if (!open) return;
+    const toggle = toggleRef.current;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -45,7 +46,7 @@ export const SiteNav = () => {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
-      toggleRef.current?.focus();
+      toggle?.focus();
     };
   }, [open]);
 

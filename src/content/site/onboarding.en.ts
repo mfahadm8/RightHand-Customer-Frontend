@@ -3,7 +3,6 @@ import type { HeroContent, Step } from "./types";
 /** /onboarding copy (spec section 9). */
 
 export const onboardingHero: HeroContent = {
-  eyebrow: "Getting started",
   title: "Set up in one visit. Then just keep using WhatsApp.",
   sub: "We come to your office in Lahore. First month PKR 5,000.",
 };

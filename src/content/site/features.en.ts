@@ -3,7 +3,6 @@ import type { FeatureGroupContent, HeroContent } from "./types";
 /** /features copy (spec section 8): the complete, honest catalogue. */
 
 export const featuresHero: HeroContent = {
-  eyebrow: "Features",
   title: "Everything RightHand does, and what's coming next.",
   sub: "Each item is marked **Ready for pilot** (built, going live with our Lahore pilot) or **Coming soon** (planned, not built yet). We'd rather you know now than find out at setup.",
 };
