@@ -1,0 +1,279 @@
+/* Ported from Calls Insight src/home/HomeMotion.css (part 4 of 6). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.home-portrait-motion.is-visible .home-portrait-motion-image {
+  animation:
+    home-detail-rise .72s .12s cubic-bezier(.22, 1, .36, 1) forwards,
+    home-detail-art-breathe 6.4s 1.2s ease-in-out infinite;
+}
+
+.home-portrait-motion.is-visible .home-portrait-motion-copy > :nth-child(1) {
+  animation-delay: .12s;
+}
+
+.home-portrait-motion.is-visible .home-portrait-motion-copy > :nth-child(2) {
+  animation-delay: .22s;
+}
+
+.home-portrait-motion.is-visible .home-portrait-motion-copy > :nth-child(3) {
+  animation-delay: .34s;
+}
+
+.home-portrait-motion.is-visible .home-portrait-motion-copy > :nth-child(4) {
+  animation-delay: .46s;
+}
+
+.portrait-bars-visual {
+  position: relative;
+  flex: none;
+}
+
+.portrait-bars-visual--portrait {
+  width: 80%;
+  max-width: 380px;
+  aspect-ratio: 824 / 1102;
+}
+
+.portrait-bars-visual__canvas {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 824 / 1102;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.portrait-bars-visual__background {
+  position: absolute;
+  inset: 0;
+  background: #cfe4ba;
+}
+
+.portrait-bars-visual__bars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.portrait-bars-visual__bars span {
+  position: absolute;
+  bottom: 0;
+  width: 4.86%;
+  border-radius: 999px;
+  background: #c6e0ab;
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+
+.portrait-bars-visual__bars span:nth-child(1) { left: 12.38%; height: 47.01%; }
+
+.portrait-bars-visual__bars span:nth-child(2) { left: 20.87%; height: 36.48%; }
+
+.portrait-bars-visual__bars span:nth-child(3) { left: 29.61%; height: 63.88%; }
+
+.portrait-bars-visual__bars span:nth-child(4) { left: 38.59%; height: 73.68%; }
+
+.portrait-bars-visual__bars span:nth-child(5) { left: 46.84%; height: 80.94%; }
+
+.portrait-bars-visual__bars span:nth-child(6) { left: 55.1%; height: 75.5%; }
+
+.portrait-bars-visual__bars span:nth-child(7) { left: 64.08%; height: 71.87%; }
+
+.portrait-bars-visual__bars span:nth-child(8) { left: 72.33%; height: 86.57%; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span {
+  animation: home-portrait-bar-pop .72s cubic-bezier(.22, 1.35, .36, 1) forwards;
+}
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(1) { animation-delay: .24s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(2) { animation-delay: .31s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(3) { animation-delay: .38s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(4) { animation-delay: .45s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(5) { animation-delay: .52s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(6) { animation-delay: .59s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(7) { animation-delay: .66s; }
+
+.home-portrait-motion.is-visible .portrait-bars-visual__bars span:nth-child(8) { animation-delay: .73s; }
+
+.portrait-bars-visual__foreground {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-pricing-motion .pricing-header > *,
+.home-pricing-motion .pricing-step,
+.home-pricing-motion .home-pricing-details {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.home-pricing-motion.is-visible .pricing-header > *,
+.home-pricing-motion.is-visible .pricing-step {
+  animation: home-detail-rise .58s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-pricing-motion.is-visible .pricing-header > :nth-child(1) { animation-delay: .06s; }
+
+.home-pricing-motion.is-visible .pricing-header > :nth-child(2) { animation-delay: .14s; }
+
+.home-pricing-motion.is-visible .pricing-header > :nth-child(3) { animation-delay: .23s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(1) { animation-delay: .3s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(2) { animation-delay: .37s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(3) { animation-delay: .44s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(4) { animation-delay: .51s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(5) { animation-delay: .58s; }
+
+.home-pricing-motion.is-visible .pricing-step:nth-of-type(6) { animation-delay: .65s; }
+
+.home-pricing-motion.is-visible .home-pricing-details {
+  animation: home-pricing-detail-in .52s .34s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-pricing-motion.is-visible .active-step .pricing-step-number {
+  animation: home-detail-number-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes home-detail-fade {
+  to { opacity: 1; }
+}
+
+@keyframes home-industry-card-in {
+  72% { opacity: 1; transform: translateY(-2px) scale(1.004); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes home-industry-icon-in {
+  72% { opacity: 1; transform: translateY(-1px) scale(1.04); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes home-industry-copy-in {
+  to { opacity: .7; transform: translateY(0); }
+}
+
+@keyframes home-proof-orbit-drift {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes home-proof-orbit-drift-reverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes home-proof-node-drift {
+  50% { transform: translate(2px, -1.5px); }
+}
+
+@keyframes home-proof-badge-pulse {
+  50% { transform: scale(1.025); }
+}
+
+@keyframes home-proof-bar-rise {
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes home-proof-chart-focus {
+  50% { opacity: .86; transform: scale(.985); }
+}
+
+@keyframes home-proof-piece-settle-one {
+  from { opacity: .28; transform: translate(-5px, -3px) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-piece-settle-two {
+  from { opacity: .28; transform: translate(-4px, 4px) rotate(1.5deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-piece-settle-three {
+  from { opacity: .28; transform: translate(4px, 3px) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-piece-active-in {
+  from { opacity: .28; transform: translate(5px, -4px) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-piece-active-drift {
+  50% { transform: translate(1.5px, -1px) rotate(.45deg); }
+}
+
+@keyframes home-proof-receipt-pill-in {
+  68% { opacity: 1; transform: translateY(1px) scale(1.025); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-copy-in {
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-network-reveal {
+  from { opacity: 0; clip-path: circle(0% at 38% 45%); transform: scale(.96); }
+  58% { opacity: 1; }
+  to { opacity: 1; clip-path: circle(78% at 38% 45%); transform: none; }
+}
+
+@keyframes home-proof-receipt-network-breathe {
+  50% { opacity: .88; transform: scale(1.008); }
+}
+
+@keyframes home-proof-receipt-chip-in {
+  72% { opacity: 1; transform: scale(1.055) rotate(.7deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-chip-pulse {
+  50% { filter: drop-shadow(0 0 5px rgba(220, 66, 95, .22)); transform: scale(1.018); }
+}
+
+@keyframes home-proof-receipt-glyph-in {
+  72% { opacity: 1; transform: scale(1.08); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-pin-in {
+  70% { opacity: 1; transform: scale(1.16); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-transcript-in {
+  70% { opacity: 1; transform: translate(1px, -1px) scale(1.008); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-row-in {
+  70% { opacity: 1; transform: translateX(1px) scaleX(1.008); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-row-focus {
+  50% { filter: drop-shadow(0 2px 5px rgba(130, 196, 65, .18)); transform: translateY(-.7px); }
+}
+
+@keyframes home-proof-receipt-scorecard-in {
+  72% { opacity: 1; transform: translate(-1px, -1px) scale(1.008); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-meter-draw {
+  from { opacity: .15; stroke-dashoffset: 1; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}

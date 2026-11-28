@@ -1,4 +1,4 @@
-import { PROMISE } from "@/content/site/pricing.en";
+import { PROMISE } from "./promise";
 import type { LegalDocument } from "./types";
 
 export const termsOfUse = (entity: string, email: string, address = ""): LegalDocument => ({

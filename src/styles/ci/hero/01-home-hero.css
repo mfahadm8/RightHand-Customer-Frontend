@@ -1,0 +1,149 @@
+/* Ported from Calls Insight src/home/components/hero-animation/CallsInsightHeroAnimation.css lines 1-61 and the 900/480px hero layout blocks (part 1 of 1). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.ci-home-hero {
+  overflow: hidden;
+  background: #fff;
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+.ci-home-hero * { box-sizing: border-box; }
+
+.ci-home-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(422px, 1fr);
+  align-items: stretch;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 80px;
+  gap: 20px;
+}
+
+.ci-home-hero__copy {
+  display: flex;
+  min-width: 0;
+  padding: 80px 20px 80px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 30px;
+}
+
+.ci-home-hero__eyebrow { margin: 0; color: #82c441; font-size: 16px; }
+
+.ci-home-hero h1 {
+  max-width: 650px;
+  margin: 0;
+  color: #17181c;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: clamp(46px, 4.45vw, 64px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -.01em;
+}
+
+.ci-home-hero__description { display: grid; max-width: 648px; gap: 16px; }
+
+.ci-home-hero__description p { margin: 0; color: #5f6268; font-size: 18px; line-height: 1.5; }
+
+.ci-home-hero__description p:first-child { color: #30333a; font-weight: 600; }
+
+.ci-home-hero__actions { display: flex; align-items: center; gap: 24px; }
+
+.ci-home-hero__primary {
+  display: inline-flex;
+  min-height: 71px;
+  padding: 18px 41px;
+  align-items: center;
+  border-radius: 24px;
+  color: #fff;
+  background: #dc425f;
+  font-size: 18px;
+  text-decoration: none;
+  transition: transform .25s ease, background .25s ease;
+}
+
+.ci-home-hero__primary:hover { background: #c93451; transform: translateY(-2px); }
+
+.ci-home-hero__secondary { display: flex; align-items: center; gap: 16px; color: #555961; font-size: 14px; text-decoration: none; }
+
+.ci-home-hero__secondary > span { display: grid; width: 71px; height: 71px; place-items: center; border: 1px solid rgba(27,27,27,.3); border-radius: 24px; }
+
+.ci-home-hero__secondary img { width: 22px; height: 22px; }
+
+.ci-home-hero__visual { display: flex; min-width: 0; padding: 0 20px; align-items: center; justify-content: center; background: #f6f6f6; }
+
+@media (max-width: 900px) {
+  .ci-home-hero__inner { grid-template-columns: 1fr; padding: 0 20px; gap: 30px; }
+  .ci-home-hero__copy { width: 100%; padding: 48px 0 10px; align-items: center; text-align: center; }
+  .ci-home-hero h1,
+  .ci-home-hero__description,
+  .ci-home-hero__actions { width: 100%; }
+  .ci-home-hero h1 { font-size: 40px; }
+  .ci-home-hero__visual { padding: 28px 20px; }
+  .ci-home-hero__actions { justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .ci-home-hero__inner {
+    padding: 0 16px;
+    gap: 20px;
+  }
+  .ci-home-hero__copy {
+    padding: 32px 0 0;
+    align-items: flex-start;
+    gap: 16px;
+    text-align: left;
+  }
+  .ci-home-hero__eyebrow {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .ci-home-hero h1 {
+    max-width: 390px;
+    font-size: clamp(31px, 8.75vw, 35px);
+    line-height: 1.09;
+    letter-spacing: -.025em;
+  }
+  .ci-home-hero__description {
+    gap: 10px;
+  }
+  .ci-home-hero__description p {
+    font-size: 14px;
+    line-height: 1.52;
+  }
+  .ci-home-hero__description p:first-child {
+    font-size: 15px;
+    line-height: 1.48;
+  }
+  .ci-home-hero__actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .ci-home-hero__primary {
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 14px 18px;
+    flex: 1 1 auto;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .ci-home-hero__secondary {
+    flex: 0 0 auto;
+    gap: 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ci-home-hero__secondary > span { width: 48px; height: 48px; border-radius: 14px; }
+  .ci-home-hero__secondary img { width: 18px; height: 18px; }
+  .ci-home-hero__visual {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+    padding: 18px 16px 24px;
+    overflow: hidden;
+    border-radius: 24px 24px 0 0;
+  }
+}

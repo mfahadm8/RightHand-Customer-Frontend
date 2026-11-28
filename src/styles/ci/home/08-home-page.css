@@ -1,0 +1,121 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 8 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+/* ============================================
+   RESPONSIVE STYLES - MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+  .partner-content-side {
+    padding: 40px 24px;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    padding: 60px 20px;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .footer-links {
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+  }
+
+  .footer-column h4 {
+    font-size: 16px;
+  }
+
+  .footer-column a,
+  .footer-column p {
+    font-size: 13px;
+  }
+
+  .mobile-menu li {
+    width: fit-content;
+  }
+}
+
+/* ============================================
+   TABLET RESPONSIVE (max-width: 992px)
+   ============================================ */
+@media screen and (max-width: 992px) {
+  /* Show mobile menu toggle */
+  .mobile-menu-toggle {
+    display: block !important;
+  }
+
+  .mobile-menu {
+    display: block;
+    background-color: white;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .mobile-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .mobile-menu a {
+    font-size: 14px;
+    color: var(--color-text-gray);
+    padding: 8px 0;
+    display: block;
+  }
+
+  .mobile-menu a.active {
+    color: var(--color-text-dark);
+    font-weight: 500;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .hero-container,
+  .peace-of-mind-container,
+  .transform-org-section,
+  .cta-trial-section,
+  .pricing-section,
+  .testimonials-section,
+  .subscribe-section,
+  .faq-section,
+  .partner-section,
+  .site-footer {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .insights-container {
+    grid-template-columns: 1fr;
+  }
+
+  .insights-column.middle {
+    display: none;
+  }
+
+  .pricing-plans,
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tranform-bg {
+    background-image: url("") !important;
+    background-color: var(--color-secondary);
+    background-repeat: no-repeat;
+    background-size: 100%;
+    background-position: center;
+    padding: 0;
+  }
+  .subscribe-bg {
+    background-size: 400% !important;
+    background-position: center;
+    padding: 0;
+  }
+}

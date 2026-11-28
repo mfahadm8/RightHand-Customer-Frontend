@@ -1,0 +1,275 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 4 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1280px;
+}
+
+.testimonial-card {
+  background-color: #fff;
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0px 4px 80px 0px rgba(15, 26, 67, 0.05);
+}
+
+.stars {
+  color: #ffc107;
+  letter-spacing: 4px;
+}
+
+.testimonial-card h4 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.testimonial-card p {
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.7;
+  flex-grow: 1;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.user-info img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.user-info span {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ============================================
+   SUBSCRIBE SECTION
+   ============================================ */
+.subscribe-section {
+  padding: 0 80px;
+}
+
+.subscribe-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  background-color: var(--color-dark-bg);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.subscribe-content {
+  padding: 80px;
+  flex: 1;
+  color: var(--color-text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.subscribe-image {
+  flex: 1;
+  position: relative;
+  align-self: flex-end;
+}
+
+.subscribe-image img {
+  display: block;
+  max-width: 100%;
+}
+
+.subscribe-form {
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 16px;
+  padding: 4px;
+  width: 100%;
+  max-width: 432px;
+}
+
+.subscribe-form input {
+  flex-grow: 1;
+  background: none;
+  border: none;
+  color: white;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+.subscribe-form input::placeholder {
+  color: white;
+  opacity: 0.4;
+}
+
+.subscribe-form button {
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: 16px;
+  padding: 16px 32px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ============================================
+   FAQ SECTION
+   ============================================ */
+.faq-section {
+  background-color: var(--color-light-bg);
+  padding: 140px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+}
+
+.faq-header {
+  text-align: center;
+  max-width: 721px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 848px;
+}
+
+.faq-item {
+  background-color: var(--color-dark-bg);
+  border-radius: 24px;
+  padding: 16px 32px;
+  color: white;
+}
+
+.faq-item.open {
+  padding: 32px;
+}
+
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-toggle {
+  background: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.faq-toggle.active {
+  background-color: var(--color-primary);
+  border: none;
+}
+
+.faq-answer {
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* ============================================
+   PARTNER SECTION
+   ============================================ */
+.partner-section {
+  background-color: var(--color-light-bg);
+  padding: 0 80px 140px;
+}
+
+.partner-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  background-color: var(--color-dark-bg);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.partner-content-side {
+  padding: 80px 108px 80px 0;
+  color: var(--color-text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.partner-content-side .section-subtitle {
+  color: var(--color-secondary);
+}
+
+/* ============================================
+   FOOTER SECTION
+   ============================================ */
+.site-footer {
+  background-color: var(--color-dark-bg);
+  color: var(--color-text-light);
+  padding: 80px;
+}
+
+.footer-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 104px;
+}
+
+.footer-column-main {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.footer-logo img {
+  height: 21px;
+}
+
+.footer-logo-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.footer-brand-text {
+  font-family: var(--font-brand);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--color-text-light);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  
+}
+
+.social-links {
+  display: flex;
+  gap: 14px;
+}

@@ -1,0 +1,192 @@
+/* Ported from Calls Insight src/home/HomeMotion.css (part 6 of 6). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+@media (prefers-reduced-motion: reduce) {
+  .home-industry-motion .peace-of-mind-content > .section-subtitle,
+  .home-industry-motion .peace-of-mind-content > .section-title,
+  .home-industry-motion .peace-of-mind-content > .section-description,
+  .home-industry-motion .shield-bg,
+  .home-industry-motion .home-industry-card,
+  .home-industry-motion .home-industry-card .feature-icon-wrapper,
+  .home-industry-motion .home-industry-card h3,
+  .home-industry-motion .home-industry-card p,
+  .unlock-motion .unlock-insights-header > *,
+  .unlock-motion .unlock-card,
+  .unlock-motion .chat-bubble-demo,
+  .unlock-motion .chat-typewriter-character,
+  .home-proof-motion .home-proof-heading > *,
+  .home-proof-motion .home-proof-card,
+  .home-proof-motion .home-proof-conclusion,
+  .home-portrait-motion .home-portrait-motion-image,
+  .home-portrait-motion .home-portrait-motion-copy > *,
+  .home-pricing-motion .pricing-header > *,
+  .home-pricing-motion .pricing-step,
+  .home-pricing-motion .home-pricing-details {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .home-industry-motion .peace-of-mind-content > .section-description,
+  .unlock-motion .section-description-dark,
+  .home-portrait-motion .section-description,
+  .home-pricing-motion .section-description {
+    opacity: .7 !important;
+  }
+
+  .guidance-orbit-plane,
+  .home-proof-visual *,
+  .home-proof-visual svg,
+  .home-proof-conclusion-visual *,
+  .home-proof-conclusion-visual svg,
+  .portrait-bars-visual__bars span,
+  .home-industry-motion .feature-icon-wrapper,
+  .home-proof-motion img,
+  .home-portrait-motion .home-portrait-motion-image,
+  .home-pricing-motion .active-step .pricing-step-number {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .home-proof-visual--conversation path[d^="M28.0887"],
+  .home-proof-visual--conversation path[d^="M50.3387"],
+  .home-proof-visual--conversation path[d^="M72.5887"],
+  .home-proof-visual--evidence path[d^="M127.261"],
+  .home-proof-visual--evidence path[d^="M90.3806"],
+  .home-proof-visual--evidence path[d^="M36.3157"],
+  .home-proof-visual--evidence path[stroke="#CFE4BA"],
+  .home-proof-conclusion-visual svg > g:nth-of-type(1),
+  .home-proof-conclusion-visual svg > g:nth-of-type(1) > g,
+  .home-proof-conclusion-visual svg > g:nth-of-type(n + 2):nth-of-type(-n + 7),
+  .home-proof-conclusion-visual svg > rect:nth-of-type(n + 3):nth-of-type(-n + 8) {
+    opacity: 1 !important;
+  }
+
+  .home-proof-conclusion-visual .proof-layer,
+  .home-proof-conclusion-visual .proof-check,
+  .home-proof-conclusion-visual .proof-transcript-row,
+  .home-proof-conclusion-visual .proof-transcript-shell {
+    opacity: 1 !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .portrait-bars-visual__bars span {
+    transform: scaleY(1) !important;
+  }
+}
+
+/*
+ * Existing chart artwork is rendered inline solely so its original SVG paths
+ * can animate. The wrappers preserve each asset's intrinsic aspect ratio.
+ */
+.transform-ladder-inline {
+  aspect-ratio: 563 / 403;
+}
+
+.transform-ladder-inline > svg,
+.transform-benchmark-inline > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.transform-benchmark-inline {
+  width: 100%;
+  max-width: 416px;
+  aspect-ratio: 416 / 133;
+}
+
+.transform-ladder-inline path[mask="url(#path-19-inside-4_55012_98318)"],
+.transform-ladder-inline path[mask="url(#path-23-inside-6_55012_98318)"],
+.transform-ladder-inline path[mask="url(#path-27-inside-8_55012_98318)"],
+.transform-ladder-inline path[mask="url(#path-15-inside-2_55012_98318)"] {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+}
+
+.transform-card--coach.is-visible
+  .transform-ladder-inline
+  path[mask="url(#path-19-inside-4_55012_98318)"] {
+  animation: transform-gauge-sweep 1.05s .32s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-card--coach.is-visible
+  .transform-ladder-inline
+  path[mask="url(#path-23-inside-6_55012_98318)"] {
+  animation: transform-gauge-sweep 1.05s .52s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-card--coach.is-visible
+  .transform-ladder-inline
+  path[mask="url(#path-27-inside-8_55012_98318)"] {
+  animation: transform-gauge-sweep 1.05s .72s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-card--coach.is-visible
+  .transform-ladder-inline
+  path[mask="url(#path-15-inside-2_55012_98318)"] {
+  animation: transform-gauge-sweep 1.15s .92s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-ladder-inline > svg > path[fill="#CFE4BA"] {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.transform-card--coach.is-visible
+  .transform-ladder-inline > svg > path[fill="#CFE4BA"] {
+  animation: transform-step-grow .72s .28s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-benchmark-inline path[d^="M121.185 41.1952"] {
+  clip-path: inset(0 100% 0 0);
+}
+
+.transform-card--benchmark.is-visible
+  .transform-benchmark-inline path[d^="M121.185 41.1952"] {
+  animation: transform-benchmark-gauge 1.2s .38s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.transform-benchmark-inline line[x1="101.723"] {
+  transform-box: view-box;
+  transform-origin: 101.723px 54.584px;
+  transform: rotate(-62deg);
+}
+
+.transform-card--benchmark.is-visible
+  .transform-benchmark-inline line[x1="101.723"] {
+  animation: transform-benchmark-needle 1.2s .38s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+@keyframes transform-gauge-sweep {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes transform-step-grow {
+  to { transform: scaleX(1); }
+}
+
+@keyframes transform-benchmark-gauge {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes transform-benchmark-needle {
+  to { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transform-ladder-inline path[mask="url(#path-19-inside-4_55012_98318)"],
+  .transform-ladder-inline path[mask="url(#path-23-inside-6_55012_98318)"],
+  .transform-ladder-inline path[mask="url(#path-27-inside-8_55012_98318)"],
+  .transform-ladder-inline path[mask="url(#path-15-inside-2_55012_98318)"],
+  .transform-ladder-inline > svg > path[fill="#CFE4BA"],
+  .transform-benchmark-inline path[d^="M121.185 41.1952"],
+  .transform-benchmark-inline line[x1="101.723"] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

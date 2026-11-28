@@ -1,0 +1,248 @@
+/* Ported from Calls Insight src/security/Security.css (part 3 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+@keyframes glowEffect {
+  0% {
+    filter: drop-shadow(0px 7px 15px rgba(220, 66, 95, 0.4));
+  }
+  100% {
+    filter: drop-shadow(0px 7px 22px rgba(220, 66, 95, 0.7));
+  }
+}
+
+.sec-info-box {
+  position: absolute;
+  top: 123px;
+  left: 72px;
+  background-color: rgba(220, 66, 95, 0.12);
+  border: 1px solid rgba(220, 66, 95, 0.5);
+  padding: 16px 32px;
+  border-radius: 16px;
+  max-width: 355px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 2;
+  animation: fadeInUp 0.8s ease-out both;
+  animation-delay: 0.3s;
+}
+
+.sec-info-box strong {
+  color: #ffffff;
+}
+
+.sec-bar-chart-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 41px;
+  height: 569px;
+  width: 100%;
+  justify-content: center;
+  padding-top: 100px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.sec-bar-item {
+  width: 56px;
+  background: linear-gradient(180deg, #dc425f 0%, #6c1b2a 100%);
+  border-radius: 52px 52px 0 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 0; /* Start with zero height for animation */
+  transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.3s ease;
+  cursor: pointer;
+  transform-origin: bottom center;
+}
+
+/* Hover animation */
+.sec-bar-item:hover {
+  transform: scaleY(1.05);
+  filter: brightness(1.15);
+  z-index: 5;
+}
+
+/* Animation for bar chart when in view */
+.sec-chart-animated .sec-bar-item {
+  height: var(--bar-height, 0);
+  animation: growBar 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: var(--animation-delay, 0ms);
+}
+
+@keyframes growBar {
+  0% {
+    height: 0;
+    opacity: 0;
+  }
+  100% {
+    height: var(--bar-height, 0);
+    opacity: 1;
+  }
+}
+
+.sec-bar-year {
+  position: absolute;
+  bottom: -32px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+}
+
+.sec-bar-highlight {
+  position: relative;
+  /* Darker gradient for highlighted bar */
+  background: linear-gradient(180deg, #b42e45 0%, #4e1220 100%);
+  box-shadow: 0 0 15px rgba(220, 66, 95, 0.6);
+  z-index: 3;
+}
+
+/* Enhanced hover effect for highlighted bar */
+.sec-bar-highlight:hover {
+  background: linear-gradient(180deg, #c33750 0%, #5b1626 100%);
+  box-shadow: 0 0 20px rgba(220, 66, 95, 0.8);
+}
+
+.sec-bar-tooltip {
+  position: absolute;
+  bottom: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #dc425f;
+  padding: 16px;
+  border-radius: 16px;
+  width: 213px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.3s ease;
+  z-index: 4;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.sec-bar-tooltip.visible {
+  opacity: 1;
+}
+
+.sec-bar-highlight:hover .sec-bar-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-5px);
+}
+
+.sec-bar-tooltip img {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sec-stats-highlight {
+  text-align: center;
+  margin-top: 0px;
+  animation: fadeIn 1s ease both;
+  animation-delay: 2s;
+}
+
+.sec-stats-highlight p {
+  color: #dc425f;
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.sec-stats-number-container {
+  position: relative;
+}
+
+.sec-countdown-number {
+  color: #dc425f;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  animation: pulseNumber 2s infinite alternate;
+}
+
+@keyframes pulseNumber {
+  0% {
+    transform: scale(1);
+    text-shadow: 0 0 5px rgba(220, 66, 95, 0.5);
+  }
+  100% {
+    transform: scale(1.05);
+    text-shadow: 0 0 15px rgba(220, 66, 95, 0.8);
+  }
+}
+
+.sec-chart-source {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 20px;
+  opacity: 0.8;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Improved responsive styles */
+@media (max-width: 1200px) {
+  .sec-bar-chart-container {
+    gap: 30px;
+  }
+
+  .sec-bar-item {
+    width: 45px;
+  }
+
+  .sec-info-box {
+    left: 40px;
+    top: 100px;
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 992px) {
+  .sec-bar-chart-container {
+    gap: 20px;
+    padding-top: 80px;
+  }
+
+  .sec-bar-item {
+    width: 35px;
+  }
+
+  .sec-bar-tooltip {
+    width: 180px;
+    font-size: 12px;
+    padding: 12px;
+  }
+
+  .sec-info-box {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-bottom: 0;
+    max-width: 90%;
+  }
+
+  .sec-monster-eyes {
+    top: 130px;
+  }
+}

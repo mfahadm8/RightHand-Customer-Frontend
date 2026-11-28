@@ -1,0 +1,280 @@
+/* Ported from Calls Insight src/security/Security.css (part 4 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+@media (max-width: 768px) {
+  .sec-threatscape-section {
+    padding: 80px 20px;
+  }
+
+  .sec-threatscape-title {
+    font-size: 36px;
+  }
+
+  .sec-threatscape-chart-area {
+    padding: 30px 15px;
+  }
+
+  .sec-bar-chart-container {
+    gap: 10px;
+    padding-top: 20px;
+    height: 400px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-bottom: 40px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sec-bar-item {
+    width: 30px;
+    min-width: px;
+  }
+
+  .sec-bar-year {
+    font-size: 14px;
+    transform: rotate(-45deg);
+    transform-origin: top left;
+    bottom: -40px;
+    width: 40px;
+    text-align: left;
+  }
+
+  .sec-stats-highlight p {
+    font-size: 16px;
+  }
+
+  .sec-countdown-number {
+    font-size: 48px;
+  }
+
+  .sec-monster-bg {
+    opacity: 0.07;
+  }
+}
+
+@media (max-width: 480px) {
+  .sec-bar-chart-container {
+    height: 300px;
+    gap: 8px;
+  }
+
+  .sec-bar-item {
+    width: 24px;
+    min-width: 24px;
+  }
+
+  .sec-bar-tooltip {
+    width: 150px;
+    font-size: 11px;
+    padding: 10px;
+    left: 0;
+    transform: translateX(0);
+  }
+
+  .sec-bar-highlight:hover .sec-bar-tooltip {
+    transform: translateX(0) translateY(-5px);
+  }
+
+  .sec-bar-tooltip img {
+    left: 15px;
+  }
+
+  .sec-countdown-number {
+    font-size: 36px;
+  }
+
+  .sec-info-box {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  .sec-threatscape-subtitle {
+    font-size: 18px;
+  }
+
+  .sec-threatscape-title {
+    font-size: 30px;
+  }
+}
+
+/* Fix for removing borders/outlines when chart is clicked */
+.recharts-wrapper-fix {
+  outline: none;
+}
+
+.recharts-wrapper-fix * {
+  outline: none !important;
+}
+
+.recharts-wrapper,
+.recharts-surface,
+.recharts-layer {
+  outline: none !important;
+}
+
+/* Add hover effect to bars */
+.recharts-bar-rectangles:hover {
+  filter: brightness(1.15);
+  cursor: pointer;
+}
+
+/* Highlighted bar styling */
+.highlighted-bar {
+  filter: drop-shadow(0 0 15px rgba(220, 66, 95, 0.6));
+  cursor: pointer;
+}
+
+.highlighted-bar:hover {
+  filter: drop-shadow(0 0 20px rgba(220, 66, 95, 0.8));
+  cursor: pointer;
+}
+
+/* Add triangular arrow to tooltip */
+
+/* Override any focus state */
+/* RH: scoped to the chart; CI removed focus outlines site-wide. */
+.sec-threatscape-section *:focus {
+  outline: none !important;
+}
+
+/* For debugging and helping with focus issues */
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus-visible,
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* CSS for section:demographics */
+.sec-demographics-section {
+  background-color: #232323;
+  padding: 140px 80px;
+}
+
+.sec-demographics-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sec-demographics-header {
+  text-align: center;
+  max-width: 724px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sec-demographics-subtitle {
+  color: #cfe4ba;
+  font-size: 20px;
+  margin: 0;
+}
+
+.sec-demographics-title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: white;
+  margin: 0;
+}
+
+.sec-demographics-description {
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+.sec-demographics-chart-area {
+  background-color: #131313;
+  border-radius: 16px;
+  padding: 48px 80px;
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+}
+
+.sec-tabs {
+  display: inline-flex;
+  border: 1px solid rgba(207, 228, 186, 0.3);
+  border-radius: 24px;
+  padding: 8px;
+}
+
+.sec-tab-item {
+  padding: 14px 24px;
+  border-radius: 16px;
+  font-size: 18px;
+  color: #cfe4ba;
+  opacity: 0.8;
+  transition: all 0.3s;
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.sec-tab-item:hover {
+  opacity: 1;
+}
+
+.sec-tab-item.active {
+  background-color: #cfe4ba;
+  color: #232323;
+  opacity: 1;
+}
+
+.sec-age-chart {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Animation for rows on initial load */
+.sec-age-chart.animate-in .sec-age-bar-row {
+  animation: slideInRight 0.6s ease-out forwards;
+  opacity: 0;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sec-age-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sec-age-label {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: right;
+  width: 104px;
+  flex-shrink: 0;
+}
+
+.sec-age-bar-wrapper {
+  flex-grow: 1;
+  height: 56px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 52px;
+  overflow: hidden;
+}

@@ -1,0 +1,116 @@
+/* Ported from Calls Insight src/about/AboutSection.css (part 1 of 1). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.about-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  position: relative;
+  padding: 0px 80px;
+}
+
+@media (max-width: 768px) {
+  .about-wrapper {
+    padding: 0px 20px;
+  }
+}
+
+.about-section {
+  position: relative;
+}
+
+.about-image {
+  position: relative;
+}
+
+.about-bg-shape {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.about-text h2 {
+  font-family: "Poppins", sans-serif;
+}
+
+.about-text h4 {
+  font-family: "Poppins", sans-serif;
+}
+
+.about-text p {
+  font-family: "Poppins", sans-serif;
+}
+
+.about-image-art {
+  isolation: isolate;
+}
+
+.about-image-art > img {
+  display: block;
+}
+
+.about-logo-orbit {
+  position: absolute;
+  left: 48.2%;
+  top: 47%;
+  width: 33.35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+
+.about-logo-rim-cover,
+.about-logo-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.about-logo-rim-cover {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px) 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px) 100%);
+  background: #242424;
+  z-index: 1;
+}
+
+.about-logo-arc {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px) 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px) 100%);
+  z-index: 2;
+  will-change: transform;
+}
+
+.about-logo-arc--red {
+  background: conic-gradient(from 208deg, transparent 0deg 14deg, rgba(220, 66, 95, 0.28) 22deg, #dc425f 38deg 76deg, rgba(220, 66, 95, 0.35) 86deg, transparent 96deg 360deg);
+  filter: drop-shadow(0 0 5px rgba(220, 66, 95, 0.42));
+  animation: about-logo-red-orbit 6.8s linear infinite;
+}
+
+.about-logo-arc--green {
+  background: conic-gradient(from 24deg, transparent 0deg 18deg, rgba(207, 228, 186, 0.24) 26deg, #cfe4ba 42deg 72deg, rgba(130, 196, 65, 0.28) 82deg, transparent 92deg 360deg);
+  filter: drop-shadow(0 0 5px rgba(130, 196, 65, 0.38));
+  animation: about-logo-green-orbit 8.4s linear infinite reverse;
+}
+
+@keyframes about-logo-red-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes about-logo-green-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-logo-arc {
+    animation: none;
+  }
+}

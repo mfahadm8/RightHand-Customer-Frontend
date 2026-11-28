@@ -308,10 +308,12 @@ html[data-page-chrome-collapsed="true"] .ask-history-sidebar {
   height: 400px;
 }
 
+/* Components that handle reduced motion themselves (the 64s hero journey shows its resolved still frame)
+   carry .ci-motion-own and are exempt; everything else snaps to its end state. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(.ci-motion-own, .ci-motion-own *),
+  *:not(.ci-motion-own, .ci-motion-own *)::before,
+  *:not(.ci-motion-own, .ci-motion-own *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

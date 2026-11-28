@@ -1,0 +1,110 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 10 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+/* ============================================
+   MOBILE RESPONSIVE (max-width: 768px)
+   ============================================ */
+@media screen and (max-width: 768px) {
+  /* FAQ */
+  .faq-section {
+    padding: 60px 20px !important;
+  }
+
+  .faq-item {
+    padding: 16px 20px !important;
+  }
+
+  .faq-item.open {
+    padding: 24px 20px !important;
+  }
+
+  .faq-question {
+    font-size: 16px !important;
+  }
+
+  .faq-answer {
+    font-size: 14px !important;
+  }
+
+  /* PARTNER */
+  .partner-section {
+    padding: 60px 20px !important;
+  }
+
+  .partner-container {
+    flex-direction: column-reverse !important;
+  }
+
+  .partner-content-side {
+    padding: 40px 24px !important;
+    text-align: center;
+    align-items: center;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    padding: 60px 20px !important;
+  }
+
+  .footer-content {
+    flex-direction: column !important;
+    gap: 40px;
+  }
+
+  .footer-links {
+    flex-direction: column !important;
+    gap: 32px;
+  }
+
+  .footer-brand-text {
+    font-size: 2.2rem;
+    white-space: nowrap;
+  }
+
+  .frame-1000005008 {
+    display: block;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+
+    position: relative;
+  }
+
+  .plans {
+    padding: 60px 20px !important;
+    width: fit-content;
+  }
+
+  .plans2 {
+    display: block;
+    flex-direction: row;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    width: fit-content;
+    position: relative;
+  }
+}
+
+/* ============================================
+   SMALL MOBILE (max-width: 480px)
+   ============================================ */
+@media screen and (max-width: 480px) {
+  .hero-content h1 {
+    font-size: 28px !important;
+  }
+
+  .section-title,
+  .section-title-dark {
+    font-size: 28px !important;
+  }
+
+  .hero-description .subtitle {
+    font-size: 16px !important;
+  }
+
+  .cta-button-large {
+    font-size: 15px !important;
+  }
+}

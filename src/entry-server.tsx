@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 
-export { SEO } from "./content/site/seo.en";
+export { SEO } from "./content/site/v2/seo";
 export { SITE_URL } from "./config/site";
 
 /** Renders a route to HTML at build time, so crawlers that skip JavaScript still see the page. */

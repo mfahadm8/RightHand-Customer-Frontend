@@ -1,0 +1,61 @@
+<svg width="193" height="264" viewBox="0 0 193 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+  .fingerprint-accent {
+    fill: none;
+    opacity: 0;
+    stroke-width: 2.4568;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 6 94;
+    animation: fingerprint-accent-travel 7.6s ease-in-out infinite;
+  }
+
+  .fingerprint-accent--red {
+    stroke: #DC425F;
+  }
+
+  .fingerprint-accent--green {
+    stroke: #82C441;
+  }
+
+  .fingerprint-accent:nth-child(2) {
+    animation-delay: -2.1s;
+  }
+
+  .fingerprint-accent:nth-child(3) {
+    animation-delay: -4.4s;
+  }
+
+  .fingerprint-accent:nth-child(4) {
+    animation-delay: -6.2s;
+  }
+
+  @keyframes fingerprint-accent-travel {
+    0%, 10%, 74%, 100% { opacity: 0; stroke-dashoffset: 16; }
+    18% { opacity: .72; }
+    56% { opacity: .48; stroke-dashoffset: -72; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fingerprint-accent { animation: none; opacity: .42; }
+  }
+</style>
+<g id="Group" opacity="0.1">
+<path id="Vector" d="M132.448 255.506C85.0271 239.359 56.3023 145.026 99.3045 136.697C138.227 129.219 138.397 215.903 186.669 183.439" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M48.1439 14.8298C60.7216 7.0112 76.5287 1.91213 96.585 1.23225C113.072 1.74216 126.67 5.31153 137.887 10.9205" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M114.602 260.775C85.8769 247.347 54.0927 202.985 62.0813 155.054C65.1407 136.358 79.928 121.4 98.7946 119.361C147.916 113.922 147.066 202.645 190.238 162.703" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M94.8853 262.645C63.951 244.458 37.9457 203.155 46.7841 148.425C50.8634 122.93 71.0897 102.874 96.755 99.9843C153.695 93.5255 151.485 180.38 191.428 147.066" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_5" d="M148.426 246.667C120.891 238.679 93.8655 194.487 95.0552 166.612C95.3952 158.963 103.894 154.544 110.352 158.454C133.298 172.051 140.097 223.722 181.569 200.266" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_6" d="M68.8801 258.395C40.3253 233.41 23.8383 196.696 28.5975 151.315C32.6767 113.922 62.7612 84.347 100.494 82.3074C162.193 79.078 156.924 155.734 191.768 131.938" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_7" d="M24.5182 225.591C15.3398 204.855 8.20114 179.02 12.2804 151.485C19.5891 103.044 50.1835 62.591 99.9844 62.591C166.442 62.591 166.442 123.27 191.428 114.941" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_8" d="M1.23244 131.938C5.31169 106.443 37.6058 31.6568 109.843 40.4951C153.695 45.7642 167.122 83.6672 187.348 91.3158" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_9" d="M7.35132 77.0385C42.3649 7.52119 137.887 -0.97724 183.099 67.8602" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_10" d="M114.092 183.609C121.57 198.736 138.737 226.101 166.272 229.161" stroke="white" stroke-width="2.4568" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g aria-hidden="true">
+  <path class="fingerprint-accent fingerprint-accent--red" pathLength="100" d="M114.602 260.775C85.8769 247.347 54.0927 202.985 62.0813 155.054C65.1407 136.358 79.928 121.4 98.7946 119.361C147.916 113.922 147.066 202.645 190.238 162.703"/>
+  <path class="fingerprint-accent fingerprint-accent--green" pathLength="100" d="M68.8801 258.395C40.3253 233.41 23.8383 196.696 28.5975 151.315C32.6767 113.922 62.7612 84.347 100.494 82.3074C162.193 79.078 156.924 155.734 191.768 131.938"/>
+  <path class="fingerprint-accent fingerprint-accent--red" pathLength="100" d="M1.23244 131.938C5.31169 106.443 37.6058 31.6568 109.843 40.4951C153.695 45.7642 167.122 83.6672 187.348 91.3158"/>
+  <path class="fingerprint-accent fingerprint-accent--green" pathLength="100" d="M114.092 183.609C121.57 198.736 138.737 226.101 166.272 229.161"/>
+</g>
+</svg>

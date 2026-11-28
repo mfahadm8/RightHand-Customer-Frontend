@@ -1,0 +1,278 @@
+/* Ported from Calls Insight src/home/HomeMotion.css (part 2 of 6). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.home-industry-motion.is-visible .peace-of-mind-content > .section-subtitle {
+  animation-delay: .08s;
+}
+
+.home-industry-motion.is-visible .peace-of-mind-content > .section-title {
+  animation-delay: .17s;
+}
+
+.home-industry-motion.is-visible .peace-of-mind-content > .section-description {
+  animation-delay: .27s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(.985);
+}
+
+.home-industry-motion .home-industry-card[data-reveal] .feature-icon-wrapper {
+  opacity: 0;
+  transform: translateY(10px) scale(.78);
+}
+
+.home-industry-motion .home-industry-card[data-reveal] h3,
+.home-industry-motion .home-industry-card[data-reveal] p {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.home-industry-motion .home-industry-card[data-reveal].is-visible {
+  animation: home-industry-card-in .44s .04s cubic-bezier(.2, 1.18, .38, 1) forwards;
+}
+
+.home-industry-motion .home-industry-card[data-reveal].is-visible .feature-icon-wrapper {
+  animation:
+    home-industry-icon-in .36s .24s cubic-bezier(.18, 1.35, .36, 1) forwards,
+    home-detail-icon-breathe 5.6s 1.5s ease-in-out infinite;
+}
+
+.home-industry-motion .home-industry-card[data-reveal].is-visible h3 {
+  animation: home-detail-rise .44s .36s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-industry-motion .home-industry-card[data-reveal].is-visible p {
+  animation: home-industry-copy-in .54s .5s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(2).is-visible {
+  animation-delay: .12s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(2).is-visible .feature-icon-wrapper {
+  animation-delay: .32s, 1.7s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(2).is-visible h3 {
+  animation-delay: .44s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(2).is-visible p {
+  animation-delay: .58s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(3).is-visible {
+  animation-delay: .2s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(3).is-visible .feature-icon-wrapper {
+  animation-delay: .4s, 1.9s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(3).is-visible h3 {
+  animation-delay: .52s;
+}
+
+.home-industry-motion .home-industry-card[data-reveal]:nth-child(3).is-visible p {
+  animation-delay: .66s;
+}
+
+.unlock-motion .unlock-insights-header > *,
+.unlock-motion .unlock-card {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.unlock-motion.is-visible .unlock-insights-header > *,
+.unlock-motion.is-visible .unlock-card {
+  animation: home-detail-rise .68s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.unlock-motion.is-visible .unlock-insights-header > :nth-child(1) {
+  animation-delay: .06s;
+}
+
+.unlock-motion.is-visible .unlock-insights-header > :nth-child(2) {
+  animation-delay: .16s;
+}
+
+.unlock-motion.is-visible .unlock-insights-header > :nth-child(3) {
+  animation-delay: .27s;
+}
+
+.unlock-motion.is-visible .unlock-card--outcome {
+  animation-delay: .32s;
+}
+
+.unlock-motion.is-visible .unlock-card--repeat {
+  animation-delay: .46s;
+}
+
+.unlock-motion.is-visible .unlock-card--compare {
+  animation-delay: .58s;
+}
+
+.unlock-motion .chat-bubble-demo {
+  opacity: 0;
+  transform: translateX(-12px) scale(.97);
+}
+
+.unlock-motion .chat-typewriter-word {
+  display: inline-block;
+}
+
+.unlock-motion .chat-typewriter-character {
+  opacity: 0;
+}
+
+.unlock-motion.is-visible .agent-bubble {
+  animation: home-detail-chat-in .28s .88s cubic-bezier(.2, 1.25, .42, 1) forwards;
+}
+
+.unlock-motion.is-visible .user-bubble {
+  animation: home-detail-chat-in .24s 2.72s cubic-bezier(.2, 1.25, .42, 1) forwards;
+}
+
+.unlock-motion.is-visible .agent-bubble .chat-typewriter-character {
+  animation: home-detail-type-character .01s
+    calc(1.18s + var(--char-delay))
+    steps(1, end)
+    forwards;
+}
+
+.unlock-motion.is-visible .user-bubble .chat-typewriter-character {
+  animation: home-detail-type-character .01s
+    calc(2.72s + var(--char-delay))
+    steps(1, end)
+    forwards;
+}
+
+.guidance-layered-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 47 / 32;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.guidance-orbit-plane,
+.guidance-person-foreground {
+  position: absolute;
+  inset: 0;
+}
+
+.guidance-orbit-plane {
+  transform-origin: 50.974% 94.65%;
+  z-index: 0;
+}
+
+.unlock-motion.is-visible .guidance-orbit-plane {
+  animation: home-guidance-orbit 24s 1.2s linear infinite;
+}
+
+.image-container-guidance .guidance-orbit-outer,
+.image-container-guidance .guidance-orbit-inner,
+.image-container-guidance .guidance-orbit-node,
+.image-container-guidance .guidance-person-foreground {
+  position: absolute;
+  max-width: none;
+  border-radius: 0;
+}
+
+.image-container-guidance .guidance-orbit-outer {
+  left: 1.974%;
+  top: 14.063%;
+  width: 98%;
+  height: 160.938%;
+}
+
+.image-container-guidance .guidance-orbit-inner {
+  left: 10.851%;
+  top: 35.625%;
+  width: 80.426%;
+  height: 118.125%;
+}
+
+.image-container-guidance .guidance-orbit-node--large {
+  left: 65.957%;
+  top: 16.875%;
+  width: 2.979%;
+  height: 4.375%;
+}
+
+.image-container-guidance .guidance-orbit-node--small {
+  left: 73.617%;
+  top: 22.188%;
+  width: 1.702%;
+  height: 2.5%;
+}
+
+.guidance-book-badge {
+  position: absolute;
+  left: 1.064%;
+  top: 28.125%;
+  width: 17.021%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #cfe4ba;
+}
+
+.image-container-guidance .guidance-book-badge img {
+  width: 40%;
+  height: 40%;
+  border-radius: 0;
+}
+
+.image-container-guidance .guidance-person-foreground {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  clip-path: inset(0 0 0 20%);
+  z-index: 2;
+}
+
+.home-proof-motion .home-proof-heading > *,
+.home-proof-motion .home-proof-card,
+.home-proof-motion .home-proof-conclusion {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.home-proof-motion.is-visible .home-proof-heading > *,
+.home-proof-motion.is-visible .home-proof-card,
+.home-proof-motion.is-visible .home-proof-conclusion {
+  animation: home-detail-rise .68s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-heading > :nth-child(1) {
+  animation-delay: .06s;
+}
+
+.home-proof-motion.is-visible .home-proof-heading > :nth-child(2) {
+  animation-delay: .16s;
+}
+
+.home-proof-motion.is-visible .home-proof-card--conversation {
+  animation-delay: .3s;
+}
+
+.home-proof-motion.is-visible .home-proof-card--evidence {
+  animation-delay: .42s;
+}
+
+.home-proof-motion.is-visible .home-proof-conclusion {
+  animation-delay: .58s;
+}
+
+.home-proof-conclusion-visual,
+.home-proof-conclusion-visual svg {
+  display: block;
+  width: 100%;
+}
+
+.home-proof-conclusion-visual svg {
+  height: auto;
+  overflow: visible;
+}

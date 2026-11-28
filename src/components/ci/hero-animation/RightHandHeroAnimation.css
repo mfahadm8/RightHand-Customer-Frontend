@@ -1,0 +1,11 @@
+/* RightHandHeroAnimation (STUB). Port of CI CallsInsightHeroAnimation.css with cih3- renamed rhj-.
+   Split into files under 300 lines (e.g. RightHandHeroAnimation.css importing ./rhj/*.css) keeping CI order. */
+.rhj-shell {
+  width: min(100%, 442px);
+  margin: 0;
+  container-type: inline-size;
+}
+
+@media (max-width: 480px) {
+  .rhj-shell { width: min(100%, 390px); }
+}

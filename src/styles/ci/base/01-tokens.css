@@ -1,0 +1,20 @@
+/* Calls Insight design tokens, copied from CI src/index.css :root. They sit beside RightHand's RGB-channel
+   tokens in src/index.css; the names do not clash (CI uses --color-primary, RightHand --color-primary-500). */
+:root {
+  --color-primary: #dc425f;
+  --color-primary-dark: #c52f4c;
+  --color-secondary: #cfe4ba;
+  --color-secondary-dark: #82c441;
+  --color-dark-bg: #353848;
+  --color-dark-card: #4d526b;
+  --color-text-dark: #232323;
+  --color-text-light: #ffffff;
+  --color-text-gray: #6a6969;
+  --color-light-bg: #f6f6f6;
+  --font-primary: "Poppins";
+  /* CI's wordmark font (Univers) is not copied: licence unknown. RightHand uses its logo SVG instead. */
+  --font-brand: "Poppins", sans-serif;
+  /* Motion easings from the CI motion spec. */
+  --ci-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ci-ease-pop: cubic-bezier(0.16, 0.9, 0.22, 1.12);
+}

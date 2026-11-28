@@ -1,0 +1,277 @@
+/* Ported from Calls Insight src/security/Security.css (part 5 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.sec-age-bar {
+  background: linear-gradient(270deg, #dc425f 0%, #9d3145 100%);
+  height: 100%;
+  border-radius: 52px;
+  position: relative;
+  min-width: 56px;
+  transition: all 0.3s ease;
+}
+
+/* Losses tab bars with different color */
+.sec-age-bar-losses {
+  background: linear-gradient(270deg, #5b9ddc 0%, #31649d 100%);
+}
+
+/* Hover effects */
+.sec-age-bar:hover {
+  filter: brightness(1.2);
+  transform: scaleY(1.05);
+  box-shadow: 0 0 15px rgba(220, 66, 95, 0.4);
+  z-index: 5;
+}
+
+.sec-age-bar-losses:hover {
+  box-shadow: 0 0 15px rgba(91, 157, 220, 0.4);
+}
+
+.sec-age-bar img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  transition: transform 0.3s ease;
+}
+
+.sec-age-bar:hover img {
+  transform: scale(1.1);
+}
+
+/* Tooltip on hover */
+.sec-age-bar-tooltip {
+  position: absolute;
+  top: -45px;
+  right: 10px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.sec-age-bar-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid rgba(0, 0, 0, 0.8);
+}
+
+.sec-age-bar:hover .sec-age-bar-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.sec-age-value {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  width: 120px; /* Increased to accommodate dollar amounts */
+  flex-shrink: 0;
+}
+
+.sec-chart-summary {
+  background-color: rgba(220, 66, 95, 0.12);
+  border: 1px solid rgba(220, 66, 95, 0.5);
+  padding: 16px 32px;
+  border-radius: 16px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.5s ease;
+}
+
+.sec-chart-source {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+/* Tab transition animation */
+.sec-age-chart {
+  position: relative;
+  transition: opacity 0.3s ease;
+}
+
+/* Responsive styles */
+@media (max-width: 992px) {
+  .sec-demographics-chart-area {
+    padding: 40px;
+  }
+
+  .sec-age-value {
+    width: 100px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sec-demographics-section {
+    padding: 80px 20px;
+  }
+
+  .sec-demographics-title {
+    font-size: 36px;
+  }
+
+  .sec-demographics-chart-area {
+    padding: 20px;
+  }
+
+  .sec-tab-item {
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+
+  .sec-age-bar-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sec-age-label {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  .sec-age-value {
+    order: 3;
+    width: 100%;
+    text-align: right;
+  }
+
+  .sec-age-bar-wrapper {
+    order: 2;
+    width: 100%;
+  }
+
+  .sec-age-bar-tooltip {
+    top: -40px;
+    right: 5px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .sec-chart-summary {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sec-demographics-chart-area {
+    padding: 16px;
+  }
+
+  .sec-tabs {
+    width: 100%;
+    display: flex;
+  }
+
+  .sec-tab-item {
+    flex: 1;
+    padding: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .sec-age-bar {
+    min-width: 40px;
+  }
+
+  .sec-age-bar img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.sec-recharts-age-container {
+  width: 100%;
+  position: relative;
+  padding: 10px 0;
+}
+
+/* Style for the custom tooltip */
+.sec-recharts-tooltip {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.sec-recharts-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid rgba(0, 0, 0, 0.8);
+}
+
+/* Hover effects for bars */
+.recharts-bar-rectangle:hover {
+  filter: brightness(1.2);
+  cursor: pointer;
+  transition: filter 0.3s ease;
+}
+
+/* Animation for the chart */
+@keyframes grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Fix for text labels */
+.recharts-text {
+  font-family: inherit;
+}
+
+/* Remove focus outlines */
+.recharts-wrapper:focus,
+.recharts-wrapper:active,
+.recharts-wrapper *:focus {
+  outline: none !important;
+}
+
+/* Responsive adjustments for Recharts */
+@media (max-width: 768px) {
+  .sec-recharts-age-container {
+    padding: 0;
+  }
+
+  .sec-recharts-tooltip {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .recharts-cartesian-axis-tick text {
+    font-size: 12px;
+  }
+
+  .recharts-label {
+    font-size: 12px !important;
+  }
+}

@@ -1,0 +1,219 @@
+/* Ported from Calls Insight src/home/HomeMotion.css (part 5 of 6). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+@keyframes home-proof-receipt-number-in {
+  70% { opacity: 1; transform: scale(1.12); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-badge-in {
+  72% { opacity: 1; transform: scale(1.08); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-failure-chip {
+  70% { opacity: 1; transform: scale(1.12); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-failure-x {
+  70% { opacity: 1; transform: scale(1.16) rotate(4deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-failure-line {
+  from { opacity: 0; transform: translateX(-7px) scaleX(.25); transform-origin: left center; }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-proof-receipt-brand-in {
+  70% { opacity: 1; transform: translateY(-1px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-detail-rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-portrait-bar-pop {
+  to { transform: scaleY(1); }
+}
+
+@keyframes home-detail-chat-in {
+  72% { opacity: 1; transform: translateX(2px) scale(1.01); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes home-detail-icon-breathe {
+  50% { transform: translateY(-3px) scale(1.025); }
+}
+
+@keyframes home-detail-art-breathe {
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes home-guidance-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes home-pricing-detail-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes home-detail-number-pulse {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes home-detail-type-character {
+  to { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .home-industry-motion .shield-bg {
+    opacity: 1;
+  }
+}
+
+/* Keep the receipt illustration legible at every frame, then add persistent layer motion. */
+.home-proof-conclusion-visual .proof-layer,
+.home-proof-conclusion-visual .proof-check,
+.home-proof-conclusion-visual .proof-transcript-row,
+.home-proof-conclusion-visual .proof-transcript-shell {
+  opacity: 1;
+  transform: none;
+}
+
+.home-proof-conclusion-visual .proof-layer--network {
+  clip-path: none;
+}
+
+.home-proof-conclusion-visual .proof-layer--meter-arc {
+  stroke-dashoffset: 0;
+}
+
+.home-proof-motion.is-visible .proof-layer--headline-pill {
+  animation: home-proof-live-pill 5.6s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--network {
+  animation: home-proof-live-network 7.4s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-chip {
+  animation: home-proof-live-chip 4.8s .2s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-glyph {
+  animation: home-proof-live-glyph 4.8s .35s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-pin {
+  animation: home-proof-live-pin 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--proof-pin-index) * 95ms);
+}
+
+.home-proof-motion.is-visible .proof-layer--transcript {
+  animation: home-proof-live-card 6.4s .4s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--1 {
+  animation: home-proof-live-row 5.2s .2s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--2 {
+  animation: home-proof-live-row-focus 5.2s .8s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--3 {
+  animation: home-proof-live-row 5.2s 1.4s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--scorecard {
+  animation: home-proof-live-card 6.4s 1.1s ease-in-out infinite reverse;
+}
+
+.home-proof-motion.is-visible .proof-layer--meter-arc {
+  animation: home-proof-live-meter 4.6s 1.3s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--score-value,
+.home-proof-motion.is-visible .proof-layer--score-badge,
+.home-proof-motion.is-visible .proof-layer--score-badge-copy {
+  animation: home-proof-live-score 4.6s 1.45s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-check--1 {
+  animation: home-proof-live-check 4.8s .25s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-check--2 {
+  animation: home-proof-live-check 4.8s .65s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-check--3 {
+  animation: home-proof-live-check 4.8s 1.05s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--brand {
+  animation: home-proof-live-brand 6.8s 1.6s ease-in-out infinite;
+}
+
+@keyframes home-proof-live-pill {
+  0%, 70%, 100% { filter: none; transform: none; }
+  78% { filter: drop-shadow(0 3px 7px rgba(207, 228, 186, .24)); transform: translateY(-1px) scale(1.008); }
+}
+
+@keyframes home-proof-live-network {
+  0%, 100% { filter: none; opacity: .92; transform: none; }
+  45% { filter: drop-shadow(0 0 5px rgba(220, 66, 95, .22)); opacity: 1; transform: scale(1.008); }
+}
+
+@keyframes home-proof-live-chip {
+  0%, 68%, 100% { filter: none; transform: none; }
+  78% { filter: drop-shadow(0 0 7px rgba(220, 66, 95, .34)); transform: scale(1.035); }
+  85% { transform: scale(.995); }
+}
+
+@keyframes home-proof-live-glyph {
+  0%, 70%, 100% { transform: none; }
+  80% { transform: scale(1.06); }
+}
+
+@keyframes home-proof-live-pin {
+  0%, 72%, 100% { opacity: .58; transform: scale(.88); }
+  82% { opacity: 1; transform: scale(1.16); }
+}
+
+@keyframes home-proof-live-card {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes home-proof-live-row {
+  0%, 64%, 100% { opacity: .82; transform: none; }
+  74% { opacity: 1; transform: translateX(1.5px); }
+}
+
+@keyframes home-proof-live-row-focus {
+  0%, 58%, 100% { filter: none; transform: none; }
+  70% { filter: drop-shadow(0 2px 6px rgba(130, 196, 65, .28)); transform: translateX(2px) scale(1.008); }
+}
+
+@keyframes home-proof-live-meter {
+  0%, 62%, 100% { filter: none; opacity: .78; }
+  74% { filter: drop-shadow(0 0 5px rgba(220, 66, 95, .38)); opacity: 1; }
+}
+
+@keyframes home-proof-live-score {
+  0%, 62%, 100% { transform: none; }
+  74% { transform: scale(1.055); }
+}
+
+@keyframes home-proof-live-check {
+  0%, 66%, 100% { opacity: .72; transform: none; }
+  76% { opacity: 1; transform: translateX(2px); }
+}
+
+@keyframes home-proof-live-brand {
+  0%, 72%, 100% { opacity: .9; transform: none; }
+  82% { opacity: 1; transform: translateY(-1px); }
+}

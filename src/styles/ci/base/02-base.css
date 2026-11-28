@@ -1,0 +1,101 @@
+/* CI global resets from src/index.css, scoped to the site wrapper. :where() keeps them at element
+   specificity, as in CI, so every CI class rule still wins over them. */
+.ci-site {
+  font-family: "Poppins", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #fff;
+  color: var(--color-text-dark);
+}
+
+:where(.ci-site) *,
+:where(.ci-site) *::before,
+:where(.ci-site) *::after {
+  box-sizing: border-box;
+}
+
+/* CI's .container (1440 max, no padding) beats Tailwind's breakpoint container inside the site. */
+.ci-site .container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:where(.ci-site) section {
+  overflow: hidden;
+}
+
+:where(.ci-site) a {
+  text-decoration: none;
+  color: inherit;
+}
+
+:where(.ci-site) :is(h1, h2, h3, h4, h5, h6, p) {
+  margin: 0;
+}
+
+:where(.ci-site) ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+:where(.ci-site) button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+
+:where(.ci-site) :focus-visible {
+  outline: 2px solid #82c441;
+  outline-offset: 2px;
+}
+
+/* RH: the header CTA is hidden while any other CTA is in view (one primary CTA per view). */
+.ci-header-cta[data-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.ci-header-cta {
+  transition: opacity 0.25s var(--ci-ease-out), visibility 0.25s;
+}
+
+/* RH: logo image inside the CI header and footer (replaces the CI mark + Univers wordmark). */
+.ci-logo {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+.footer-logo-wrapper .ci-logo {
+  height: 36px;
+}
+
+.ci-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* RH: skip link, visible on focus only. */
+.ci-skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 1100;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text-dark);
+}
+.ci-skip-link:focus {
+  top: 16px;
+}

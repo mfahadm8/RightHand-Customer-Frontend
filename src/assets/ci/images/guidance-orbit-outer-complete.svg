@@ -1,0 +1,16 @@
+<svg width="515" height="515" viewBox="0 0 515 515" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle
+    cx="257.5"
+    cy="257.5"
+    r="256.5"
+    stroke="url(#guidanceOrbitGradient)"
+    stroke-width="1.25"
+  />
+  <defs>
+    <linearGradient id="guidanceOrbitGradient" x1="0" y1="165" x2="515" y2="165" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CFE4BA"/>
+      <stop offset="0.72" stop-color="#CFE4BA" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#CFE4BA" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,282 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 7 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+/* ============================================
+   RESPONSIVE STYLES - MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+  .cta-content-side ul {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* PRICING */
+  .pricing-section {
+    padding: 60px 0;
+  }
+
+  .pricing-container {
+    padding: 0 20px;
+    gap: 40px;
+  }
+
+  .pricing-content {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .pricing-steps,
+  .pricing-details {
+    width: 100%;
+  }
+
+  .pricing-step-title {
+    font-size: 18px;
+  }
+
+  .pricing-step-number {
+    font-size: 24px;
+  }
+
+  .pricing-image-placeholder {
+    height: 250px;
+  }
+
+  .pricing-header {
+    margin-bottom: 0;
+  }
+
+  .pricing-tabs {
+    width: 100%;
+    padding: 6px;
+  }
+
+  .tab-button {
+    font-size: 16px;
+    padding: 12px 20px;
+    border-radius: 16px;
+  }
+
+  .pricing-plans {
+    gap: 12px;
+  }
+
+  .plan-card {
+    padding: 24px;
+  }
+
+  .plan-name {
+    font-size: 16px;
+  }
+
+  .price-amount {
+    font-size: 20px;
+  }
+
+  .price-period {
+    font-size: 16px;
+  }
+
+  .plan-description {
+    font-size: 14px;
+    min-height: auto;
+  }
+
+  .features-list {
+    margin-top: 16px;
+    gap: 12px;
+  }
+
+  .features-list li {
+    font-size: 14px;
+  }
+
+  .plan-button {
+    padding: 14px 24px;
+    font-size: 14px;
+    margin-top: 24px;
+  }
+
+  .learn-more-button {
+    padding: 18px 32px;
+    font-size: 16px;
+  }
+
+  /* SHOW ME PROOF */
+  .show-me-proof-section {
+    padding: 60px 0 0 0;
+  }
+
+  .show-me-proof-container {
+    padding: 0 20px;
+    gap: 40px;
+  }
+
+  .show-me-proof-header {
+    gap: 12px;
+  }
+
+  .show-me-proof-header .section-title {
+    font-size: 32px;
+  }
+
+  .show-me-proof-cards {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .proof-card {
+    padding: 0 24px 24px 24px;
+    gap: 24px;
+  }
+
+  .proof-card-visual {
+    height: 240px;
+  }
+
+  .proof-card-body h3 {
+    font-size: 24px;
+  }
+
+  .proof-card-body p {
+    font-size: 14px;
+  }
+
+  .proof-button {
+    padding: 14px 24px;
+    height: 52px;
+  }
+
+  .proof-button span {
+    font-size: 14px;
+  }
+
+  .show-me-proof-conclusion {
+    flex-direction: column;
+    padding: 24px;
+    gap: 24px;
+  }
+
+  .conclusion-image {
+    height: 200px;
+    border-radius: 16px;
+  }
+
+  .conclusion-text p {
+    font-size: 16px;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-section {
+    padding: 60px 20px;
+    gap: 32px;
+  }
+
+  .testimonial-card {
+    padding: 24px;
+    gap: 12px;
+  }
+
+  .testimonial-card h4 {
+    font-size: 20px;
+  }
+
+  .testimonial-card p {
+    font-size: 14px;
+  }
+
+  .user-info {
+    margin-top: 12px;
+  }
+
+  .user-info span {
+    font-size: 16px;
+  }
+
+  /* SUBSCRIBE */
+  .subscribe-section {
+    padding: 0 20px;
+  }
+
+  .subscribe-container {
+    flex-direction: column;
+  }
+
+  .subscribe-content {
+    padding: 40px 24px;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .subscribe-image {
+    display: none;
+  }
+
+  .subscribe-form {
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    border: none;
+    max-width: 100%;
+  }
+
+  .subscribe-form input {
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+
+  .subscribe-form button {
+    width: 100%;
+    justify-content: center;
+    padding: 16px;
+    font-size: 14px;
+  }
+
+  /* FAQ */
+  .faq-section {
+    padding: 60px 20px;
+    gap: 32px;
+  }
+
+  .faq-list {
+    gap: 12px;
+  }
+
+  .faq-item {
+    padding: 16px 20px;
+  }
+
+  .faq-item.open {
+    padding: 24px 20px;
+  }
+
+  .faq-question {
+    font-size: 16px;
+    gap: 12px;
+  }
+
+  .faq-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .faq-toggle img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .faq-answer {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+
+  /* PARTNER */
+  .partner-section {
+    padding: 60px 20px;
+  }
+
+  .partner-container {
+    flex-direction: column-reverse;
+  }
+}

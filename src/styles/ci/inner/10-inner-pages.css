@@ -1,0 +1,196 @@
+/* Ported from Calls Insight src/security/Security.css (part 10 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+@media (max-width: 768px) {
+  .sec-footprint-section {
+    padding: 80px 20px;
+  }
+
+  .sec-footprint-title {
+    font-size: 32px;
+  }
+
+  .sec-footprint-graph-wrapper {
+    padding: 20px;
+  }
+
+  /* Switch to vertical layout */
+  .sec-footprint-graph {
+    height: auto;
+    display: block;
+    padding: 30px 0;
+  }
+
+  .sec-center-node {
+    position: relative;
+    margin: 0 auto 40px;
+  }
+
+  .sec-threat-card {
+    position: relative;
+    transform: none !important;
+    top: auto;
+    left: auto;
+    margin: 20px auto;
+    max-width: 240px;
+  }
+
+  .sec-threat-connector {
+    display: none;
+  }
+
+  .sec-threat-content {
+    width: 100%;
+  }
+}
+
+.sec-mobile-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 100%;
+  background: #0e0e0e;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.sec-mobile-menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.sec-mobile-menu-item {
+  margin: 1rem 0;
+}
+
+.sec-mobile-menu-link {
+  color: #fff;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: color 0.2s ease-in-out;
+}
+
+.sec-mobile-menu-link:hover {
+  color: #00bcd4;
+}
+
+.sec-active {
+  color: #c73a54;
+  font-weight: 600;
+}
+
+.sec-login-btn {
+  border: 1px solid #c73a54;
+  padding: 0.5rem 2rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.sec-get-started-btn {
+  background: #c73a54;
+  color: white;
+  padding: 0.5rem 2rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+/* Revenue Leaks motion: transforms and opacity only; final geometry stays unchanged. */
+.sec-footprint-graph .sec-threat-card {
+  opacity: 0;
+}
+
+.sec-footprint-graph .sec-threat-connector {
+  clip-path: inset(0 100% 0 0);
+}
+
+.sec-footprint-graph--active .sec-threat-card {
+  animation: sec-threat-card-enter 420ms cubic-bezier(0.2, 0.9, 0.25, 1.18)
+    calc(170ms + var(--threat-order) * 75ms) both;
+}
+
+.sec-footprint-graph--active .sec-threat-connector {
+  animation: sec-threat-connector-enter 280ms ease-out
+    calc(70ms + var(--threat-order) * 75ms) both;
+}
+
+.sec-footprint-graph--active .sec-center-node {
+  animation: sec-center-wake 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sec-revenue-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.sec-revenue-bar--active {
+  animation: sec-revenue-bar-rise 720ms cubic-bezier(0.16, 1, 0.3, 1)
+    calc(80ms + var(--bar-order) * 105ms) both;
+}
+
+@keyframes sec-center-wake {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.96);
+    filter: brightness(0.72);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.018);
+    filter: brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes sec-threat-connector-enter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes sec-threat-card-enter {
+  0% {
+    opacity: 0;
+    scale: 0.88;
+  }
+  72% {
+    opacity: 1;
+    scale: 1.025;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes sec-revenue-bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-footprint-graph .sec-threat-card,
+  .sec-footprint-graph .sec-threat-connector,
+  .sec-footprint-graph--active .sec-center-node,
+  .sec-revenue-bar--active {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+    scale: 1;
+    transform: none;
+  }
+}

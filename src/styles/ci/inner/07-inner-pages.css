@@ -1,0 +1,275 @@
+/* Ported from Calls Insight src/security/Security.css (part 7 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.sec-locker-shield-img-1 {
+  top: 1px;
+  left: 0;
+  width: 330px;
+  height: 390px;
+  opacity: 0.3;
+}
+
+.sec-locker-shield-img-2 {
+  top: 165.16px;
+  left: 263.21px;
+  width: 60.07px;
+  height: 162.3px;
+}
+
+.sec-locker-shield-img-3 {
+  top: 1px;
+  left: 0;
+  width: 165px;
+  height: 62.1px;
+}
+
+.sec-locker-shield-img-4 {
+  top: 1px;
+  left: 0;
+  width: 330px;
+  height: 390px;
+}
+
+.sec-locker-img {
+  top: 108.1px;
+  left: 111.8px;
+  width: 111.9px;
+  height: 151.1px;
+}
+
+@media (max-width: 1200px) {
+  .sec-cta-secure-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 60px;
+    padding: 80px 40px;
+  }
+  .sec-cta-secure-content {
+    align-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .sec-cta-secure-section {
+    padding: 80px 20px;
+    margin: auto;
+  }
+  .sec-cta-secure-container {
+    padding: 60px 20px;
+  }
+  .sec-cta-secure-title {
+    font-size: 36px;
+  }
+}
+
+/* CSS for section:testimonials */
+.sec-testimonials-section {
+  background-color: #f6f6f6;
+  padding: 140px 80px;
+  color: #232323;
+}
+
+.sec-testimonials-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+}
+
+.sec-testimonials-header {
+  text-align: center;
+  max-width: 847px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sec-testimonials-subtitle {
+  color: #82c441;
+  font-size: 20px;
+}
+
+.sec-testimonials-title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sec-testimonials-description {
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(35, 35, 35, 0.7);
+}
+
+.sec-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 1280px;
+}
+
+.sec-testimonial-card {
+  background-color: #ffffff;
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-shadow: 0px 4px 80px 0px rgba(15, 26, 67, 0.05);
+}
+
+.sec-stars {
+  display: flex;
+  gap: 4px;
+}
+
+.sec-stars img {
+  width: 24px;
+  height: 24px;
+}
+
+.sec-testimonial-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(35, 35, 35, 0.7);
+  flex-grow: 1;
+}
+
+.sec-testimonial-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sec-user-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.sec-user-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+  .sec-testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sec-testimonials-section {
+    padding: 80px 20px;
+  }
+  .sec-testimonials-title {
+    font-size: 36px;
+  }
+}
+
+/* CSS for section:cta-activate */
+.sec-cta-activate-section {
+  padding: 140px 80px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sec-cta-activate-container {
+  background-color: #353848;
+  border-radius: 24px;
+  padding: 100px 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 80px;
+  overflow: hidden;
+}
+
+.sec-cta-activate-content {
+  max-width: 628px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sec-cta-activate-subtitle {
+  color: #cfe4ba;
+  font-size: 20px;
+}
+
+.sec-cta-activate-title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: white;
+}
+
+.sec-cta-activate-description {
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sec-cta-activate-image-wrapper {
+  position: relative;
+  width: 523px;
+  height: 470px;
+  flex-shrink: 0;
+}
+
+.sec-person-shield-container {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 100%;
+  height: 100%;
+}
+
+.sec-person-shield-container img {
+  position: absolute;
+}
+
+.sec-person-shield-bg {
+  top: 61px;
+  left: 0;
+  width: 288px;
+  height: 340px;
+  opacity: 0.1;
+}
+
+.sec-person-img {
+  top: 0;
+  left: 162px;
+  width: 362px;
+  height: 467px;
+  -webkit-mask-image: url("../../../assets/ci/security/123_2333.svg");
+  mask-image: url("../../../assets/ci/security/123_2333.svg");
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  object-fit: cover;
+}
+
+.sec-person-logo-icon {
+  top: 0;
+  left: 217px;
+  width: 80px;
+  height: 80px;
+}
+
+.sec-person-logo-detail {
+  top: 24.92px;
+  left: 244.63px;
+  width: 24.63px;
+  height: 30.19px;
+}
+
+@media (max-width: 1200px) {
+  .sec-cta-activate-container {
+    flex-direction: column-reverse;
+    text-align: center;
+    gap: 60px;
+    padding: 80px 40px;
+  }
+  .sec-cta-activate-content {
+    align-items: center;
+  }
+}

@@ -1,0 +1,55 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 5 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.social-links a {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.social-links a.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.copyright {
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+.footer-links {
+  display: flex;
+  gap: 104px;
+  flex-grow: 1;
+  justify-content: space-between;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-column h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.footer-column ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-column a,
+.footer-column p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.footer-column .cta-button {
+  margin-top: 8px;
+}

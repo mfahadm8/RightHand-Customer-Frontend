@@ -1,0 +1,283 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 6 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+/* ============================================
+   RESPONSIVE STYLES - MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+  /* GLOBAL */
+  .desktop-only {
+    display: none !important;
+  }
+
+  .logo img {
+    height: 18px;
+  }
+
+  .header-actions {
+    gap: 16px;
+  }
+
+  .cta-button {
+    padding: 12px 20px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  /* HERO SECTION */
+  .hero-container {
+    padding: 0 20px;
+    flex-direction: column;
+    text-align: center;
+    gap: 40px;
+  }
+
+  .hero-content {
+    align-items: center;
+    gap: 32px;
+    padding: 40px 0 20px;
+  }
+
+  .hero-content h1 {
+    font-size: 36px;
+    line-height: 1.2;
+  }
+
+  .hero-description {
+    text-align: center;
+  }
+
+  .hero-description .subtitle {
+    font-size: 18px;
+  }
+
+  .hero-description .text {
+    font-size: 16px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .cta-button-large {
+    width: 100%;
+    padding: 18px 32px;
+    font-size: 16px;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .video-link {
+    justify-content: center;
+  }
+
+  .play-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  .hero-image-area {
+    width: 100%;
+    padding: 20px 0 !important;
+    margin-left: 0 !important;
+  }
+
+  .hero-image-area img {
+    max-width: 100%;
+    height: auto;
+    background: transparent !important;
+  }
+
+  /* PEACE OF MIND */
+  .peace-of-mind-container {
+    flex-direction: column;
+    padding: 0 20px;
+    gap: 40px;
+  }
+
+  .peace-of-mind-content {
+    padding-top: 60px;
+    padding-bottom: 0;
+    text-align: center;
+    align-items: center;
+  }
+
+  .shield-bg {
+    display: none;
+  }
+
+  .section-subtitle,
+  .section-subtitle-green {
+    font-size: 16px;
+  }
+
+  .section-title,
+  .section-title-dark {
+    font-size: 32px;
+    line-height: 1.2;
+  }
+
+  .section-description,
+  .section-description-dark {
+    font-size: 14px;
+  }
+
+  .peace-of-mind-cards {
+    height: auto;
+    overflow: visible;
+    padding-top: 0;
+    gap: 24px;
+  }
+
+  .feature-card {
+    padding: 24px;
+  }
+
+  .feature-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+
+  .feature-card h3 {
+    font-size: 20px;
+  }
+
+  .feature-card p {
+    font-size: 14px;
+  }
+
+  .video-button {
+    padding: 14px 9px 14px 24px;
+    font-size: 16px;
+    max-width: 200px;
+  }
+
+  .play-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  /* UNLOCK INSIGHTS */
+  .unlock-insights-section {
+    padding: 60px 0 0;
+  }
+
+  .unlock-insights-header {
+    padding: 40px 0 20px;
+    margin-bottom: 40px;
+    gap: 16px;
+  }
+
+  .ai-logo-top {
+    width: 100px;
+    height: 100px;
+    top: -50px;
+  }
+
+  .ai-logo-circle {
+    width: 100px;
+    height: 100px;
+    border: 6px solid #f6f6f6;
+  }
+
+  .ai-logo-circle img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .insights-container {
+    padding: 0 40px;
+    gap: 32px;
+  }
+
+  .insights-column.left,
+  .insights-column.right {
+    gap: 32px;
+  }
+
+  .insight-card {
+    padding: 32px 24px;
+    max-width: 100%;
+  }
+
+  .insight-card h3 {
+    font-size: 20px;
+  }
+
+  .insight-card p {
+    font-size: 14px;
+  }
+
+  /* TRANSFORM ORGANIZATION */
+  .transform-org-section {
+    padding: 60px 20px;
+  }
+
+  .transform-org-header {
+    margin-bottom: 40px;
+    gap: 16px;
+  }
+
+  .transform-org-body {
+    gap: 12px;
+  }
+
+  .transform-card {
+    padding: 20px;
+    min-height: auto !important;
+  }
+
+  .transform-card.card-primary {
+    padding: 40px 24px;
+    gap: 24px;
+    flex: 0 0 auto;
+  }
+
+  .transform-card.card-secondary {
+    padding: 40px 24px;
+  }
+
+  .card-content h4 {
+    font-size: 24px;
+  }
+
+  .card-content p {
+    font-size: 14px;
+  }
+
+  .card-content-top {
+    /* flex-direction: column; */
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .card-content-bottom {
+    position: static !important;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px !important;
+  }
+
+  .card-content-bottom > div {
+    width: 100% !important;
+  }
+
+  /* CTA TRIAL */
+  .cta-trial-section {
+    padding: 60px 20px;
+  }
+
+  .cta-trial-container {
+    flex-direction: column;
+  }
+
+  .cta-content-side {
+    padding: 40px 24px;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+}

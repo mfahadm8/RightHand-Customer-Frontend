@@ -1,0 +1,280 @@
+/* Ported from Calls Insight src/home/HomeMotion.css (part 3 of 6). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.home-proof-conclusion-visual .proof-layer,
+.home-proof-conclusion-visual .proof-check,
+.home-proof-conclusion-visual .proof-transcript-row,
+.home-proof-conclusion-visual .proof-transcript-shell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-proof-conclusion-visual .proof-layer--headline-pill,
+.home-proof-conclusion-visual .proof-layer--headline-copy {
+  opacity: 0;
+  transform: translateY(-10px) scale(.96);
+}
+
+.home-proof-motion.is-visible .proof-layer--headline-pill {
+  animation: home-proof-receipt-pill-in .48s .72s cubic-bezier(.2, 1.32, .42, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-layer--headline-copy {
+  animation: home-proof-receipt-copy-in .4s .84s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--network {
+  opacity: 0;
+  clip-path: circle(0% at 38% 45%);
+  transform-origin: 36% 45%;
+}
+
+.home-proof-motion.is-visible .proof-layer--network {
+  animation:
+    home-proof-receipt-network-reveal .88s .92s cubic-bezier(.22, 1, .36, 1) forwards,
+    home-proof-receipt-network-breathe 7s 1.9s ease-in-out infinite;
+}
+
+.home-proof-conclusion-visual .proof-layer--ai-chip,
+.home-proof-conclusion-visual .proof-layer--ai-glyph {
+  opacity: 0;
+  transform: scale(.62) rotate(-5deg);
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-chip {
+  animation:
+    home-proof-receipt-chip-in .42s 1.04s cubic-bezier(.18, 1.42, .42, 1) forwards,
+    home-proof-receipt-chip-pulse 5.8s 1.8s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-glyph {
+  animation: home-proof-receipt-glyph-in .32s 1.18s cubic-bezier(.2, 1.3, .42, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--ai-pin {
+  opacity: 0;
+  transform: scale(.35);
+}
+
+.home-proof-motion.is-visible .proof-layer--ai-pin {
+  animation: home-proof-receipt-pin-in .25s cubic-bezier(.18, 1.45, .42, 1) forwards;
+  animation-delay: calc(1.08s + var(--proof-pin-index) * 24ms);
+}
+
+.home-proof-conclusion-visual .proof-layer--transcript {
+  opacity: 0;
+  transform: translate(-14px, 10px) scale(.965);
+  transform-origin: center bottom;
+}
+
+.home-proof-motion.is-visible .proof-layer--transcript {
+  animation: home-proof-receipt-transcript-in .64s 1.42s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-transcript-row {
+  opacity: .16;
+  transform: translateX(-13px) scaleX(.93);
+  transform-origin: left center;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--1 {
+  animation: home-proof-receipt-row-in .38s 1.86s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--2 {
+  animation:
+    home-proof-receipt-row-in .38s 2.04s cubic-bezier(.22, 1, .36, 1) forwards,
+    home-proof-receipt-row-focus 4.6s 2.7s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .proof-transcript-row--3 {
+  animation: home-proof-receipt-row-in .38s 2.22s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--scorecard {
+  opacity: 0;
+  transform: translate(16px, 9px) scale(.96);
+  transform-origin: center bottom;
+}
+
+.home-proof-motion.is-visible .proof-layer--scorecard {
+  animation: home-proof-receipt-scorecard-in .58s 1.76s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--meter-arc {
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.home-proof-motion.is-visible .proof-layer--meter-arc-secondary {
+  animation: home-proof-receipt-meter-draw .9s 2.04s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-layer--meter-arc-primary,
+.home-proof-motion.is-visible .proof-layer--meter-arc-highlight {
+  animation: home-proof-receipt-meter-draw .78s 2.2s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--score-value,
+.home-proof-conclusion-visual .proof-layer--score-badge,
+.home-proof-conclusion-visual .proof-layer--score-badge-copy {
+  opacity: 0;
+  transform: scale(.7);
+}
+
+.home-proof-motion.is-visible .proof-layer--score-value {
+  animation: home-proof-receipt-number-in .38s 2.48s cubic-bezier(.18, 1.42, .42, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-layer--score-badge,
+.home-proof-motion.is-visible .proof-layer--score-badge-copy {
+  animation: home-proof-receipt-badge-in .28s 2.58s cubic-bezier(.18, 1.42, .42, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-check {
+  opacity: 0;
+}
+
+.home-proof-conclusion-visual .proof-check--1 { --proof-check-delay: 2.66s; }
+
+.home-proof-conclusion-visual .proof-check--2 { --proof-check-delay: 2.9s; }
+
+.home-proof-conclusion-visual .proof-check--3 { --proof-check-delay: 3.14s; }
+
+.home-proof-motion.is-visible .proof-check-chip {
+  animation: home-proof-receipt-failure-chip .26s var(--proof-check-delay) cubic-bezier(.18, 1.42, .42, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-check-x {
+  animation: home-proof-receipt-failure-x .2s calc(var(--proof-check-delay) + 90ms) cubic-bezier(.18, 1.42, .42, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-check-line--long {
+  animation: home-proof-receipt-failure-line .3s calc(var(--proof-check-delay) + 120ms) cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .proof-check-line--short {
+  animation: home-proof-receipt-failure-line .28s calc(var(--proof-check-delay) + 190ms) cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-conclusion-visual .proof-layer--brand {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+.home-proof-motion.is-visible .proof-layer--brand {
+  animation: home-proof-receipt-brand-in .5s 3.46s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-visual,
+.home-proof-visual svg {
+  display: block;
+  width: 100%;
+}
+
+.home-proof-visual svg {
+  height: auto;
+}
+
+.home-proof-visual svg > g > circle:nth-of-type(1),
+.home-proof-visual svg > g > circle:nth-of-type(2) {
+  transform-box: view-box;
+  transform-origin: 50% -10.3%;
+}
+
+.home-proof-motion.is-visible .home-proof-visual svg > g > circle:nth-of-type(1) {
+  animation: home-proof-orbit-drift 24s 1.1s linear infinite;
+}
+
+.home-proof-motion.is-visible .home-proof-visual svg > g > circle:nth-of-type(2) {
+  animation: home-proof-orbit-drift-reverse 31s 1.1s linear infinite;
+}
+
+.home-proof-visual svg > g > circle:nth-of-type(3),
+.home-proof-visual svg > g > circle:nth-of-type(4) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-proof-motion.is-visible .home-proof-visual svg > g > circle:nth-of-type(3) {
+  animation: home-proof-node-drift 5.4s 1.35s ease-in-out infinite;
+}
+
+.home-proof-motion.is-visible .home-proof-visual svg > g > circle:nth-of-type(4) {
+  animation: home-proof-node-drift 5.4s 1.75s ease-in-out infinite reverse;
+}
+
+.home-proof-visual rect[x="257"][y="105"],
+.home-proof-visual rect[x="257"][y="105"] + path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-proof-motion.is-visible .home-proof-visual rect[x="257"][y="105"],
+.home-proof-motion.is-visible .home-proof-visual rect[x="257"][y="105"] + path {
+  animation: home-proof-badge-pulse 5.2s 1.5s ease-in-out infinite;
+}
+
+.home-proof-visual--conversation path[d^="M28.0887"],
+.home-proof-visual--conversation path[d^="M50.3387"],
+.home-proof-visual--conversation path[d^="M72.5887"] {
+  opacity: .2;
+  transform: scaleY(.25);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--conversation path[d^="M28.0887"] {
+  animation: home-proof-bar-rise .68s .82s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--conversation path[d^="M50.3387"] {
+  animation: home-proof-bar-rise .72s .94s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--conversation path[d^="M72.5887"] {
+  animation: home-proof-bar-rise .64s 1.06s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--conversation path[d^="M208.907"] {
+  animation: home-proof-chart-focus 4.8s 1.7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-proof-visual--evidence path[d^="M127.261"],
+.home-proof-visual--evidence path[d^="M90.3806"],
+.home-proof-visual--evidence path[d^="M36.3157"],
+.home-proof-visual--evidence path[stroke="#CFE4BA"] {
+  opacity: .28;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--evidence path[d^="M127.261"] {
+  animation: home-proof-piece-settle-one .72s .76s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--evidence path[d^="M90.3806"] {
+  animation: home-proof-piece-settle-two .72s .88s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--evidence path[d^="M36.3157"] {
+  animation: home-proof-piece-settle-three .72s 1s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.home-proof-motion.is-visible .home-proof-visual--evidence path[stroke="#CFE4BA"] {
+  animation:
+    home-proof-piece-active-in .78s 1.08s cubic-bezier(.22, 1, .36, 1) forwards,
+    home-proof-piece-active-drift 6.2s 2s ease-in-out infinite;
+}
+
+.home-portrait-motion .home-portrait-motion-image,
+.home-portrait-motion .home-portrait-motion-copy > * {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.home-portrait-motion.is-visible .home-portrait-motion-image,
+.home-portrait-motion.is-visible .home-portrait-motion-copy > * {
+  animation: home-detail-rise .68s cubic-bezier(.22, 1, .36, 1) forwards;
+}

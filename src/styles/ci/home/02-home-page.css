@@ -1,0 +1,277 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 2 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+.ai-logo-top {
+  position: absolute;
+  top: -75px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+  background: none;
+}
+
+.ai-logo-circle {
+  width: 150px;
+  height: 150px;
+  background: #111;
+  border: 8px solid #f6f6f6;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.insights-container {
+  display: grid;
+  grid-template-columns: 1fr 200px 1fr;
+  gap: 40px;
+  max-width: 1440px;
+  padding: 0 80px;
+  margin: 0 auto;
+}
+
+.insights-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.insights-column.left {
+  gap: 140px;
+}
+
+.insights-column.middle {
+  position: relative;
+  border-left: 2px solid #a8cc84;
+  margin: 0 auto;
+}
+
+.insights-column.right {
+  gap: 140px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-53%);
+  width: 30px;
+  height: 30px;
+  border-radius: 24px;
+  background: var(--Gray-Gray-700, #353848);
+  border: 6px solid #f6f6f6;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.insight-card {
+  background-color: var(--color-dark-bg);
+  color: var(--color-text-light);
+  border-radius: 24px;
+  padding: 48px;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.insight-card h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.insight-card p {
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.video-thumbnail {
+  position: relative;
+  cursor: pointer;
+}
+
+.video-thumbnail img {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.play-button-small {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  background-color: var(--color-primary);
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chat-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-bubble-demo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.agent-bubble {
+  background-color: var(--color-primary);
+  border-radius: 30px 30px 30px 0;
+}
+
+.agent-bubble p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.agent-avatar-demo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: #dc425f;
+  border: 3px solid #c12e4a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 46px;
+}
+
+.agent-avatar-demo img {
+  display: block;
+  width: 22px;
+  height: 18px;
+  flex: none;
+}
+
+.user-bubble {
+  background-color: #fff;
+  border-radius: 30px 30px 0 30px;
+  justify-content: start;
+  color: #232323;
+}
+
+.user-bubble .chat-typewriter-text,
+.user-bubble .chat-typewriter-character {
+  color: #232323 !important;
+}
+
+.user-avatar-demo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.user-avatar-demo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-container-guidance {
+  position: relative;
+  margin-top: 24px;
+}
+
+.image-container-guidance img {
+  border-radius: 16px;
+  width: 100%;
+}
+
+/* ============================================
+   TRANSFORM ORGANIZATION SECTION
+   ============================================ */
+.transform-org-section {
+  padding: 140px 80px;
+}
+
+.transform-org-header {
+  text-align: center;
+  max-width: 821px;
+  margin: 0 auto 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.transform-org-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.transform-row {
+  display: flex;
+  gap: 16px;
+}
+
+.transform-card {
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.transform-card.card-dark {
+  background-color: var(--color-dark-bg);
+  color: var(--color-text-light);
+  flex: 1;
+}
+
+.tranform-bg {
+  background-image: url("../../../assets/ci/images/playbook-steps.svg");
+  background-repeat: no-repeat;
+  background-size: 100%;
+  background-position: bottom;
+}
+
+/* RH: .subscribe-bg dropped (unused in CI markup, 1.2 MB image). */
+
+.transform-card.card-primary {
+  background-color: var(--color-primary);
+  color: var(--color-text-light);
+  flex: 0 0 416px;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 36px;
+}
+
+.transform-card.card-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-text-dark);
+  flex: 1;
+  padding: 72px 56px;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-content h4 {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.card-content p {
+  font-size: 16px;
+  opacity: 0.7;
+  line-height: 1.5;
+}

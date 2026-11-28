@@ -1,0 +1,280 @@
+/* Ported from Calls Insight src/home/HomePage.css (part 9 of 10). Copied verbatim except where marked RH:. Do not edit by hand; see docs/website/build-contract.md. */
+/* ============================================
+   MOBILE RESPONSIVE (max-width: 768px)
+   ============================================ */
+@media screen and (max-width: 768px) {
+  .pricing-plans {
+    gap: 30px;
+  }
+
+  .logo img {
+    height: 18px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+  .cta-button {
+    padding: 12px 20px !important;
+    font-size: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  /* HERO */
+  .hero-container {
+    padding: 40px 20px !important;
+    flex-direction: column !important;
+    text-align: center;
+    gap: 40px;
+  }
+
+  .hero-content {
+    align-items: center;
+    gap: 32px;
+  }
+
+  .hero-content h1 {
+    font-size: 36px !important;
+    line-height: 1.2 !important;
+  }
+
+  .hero-description {
+    text-align: center;
+  }
+
+  .hero-description .subtitle {
+    font-size: 18px !important;
+  }
+
+  .hero-description .text {
+    font-size: 16px !important;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .cta-button-large {
+    width: 100%;
+    padding: 18px 32px !important;
+    font-size: 16px !important;
+    text-align: center;
+  }
+
+  .hero-image-area {
+    width: 100%;
+    margin-left: 0 !important;
+    background: transparent !important;
+  }
+
+  /* PEACE OF MIND */
+  .peace-of-mind-container {
+    flex-direction: column !important;
+    padding: 60px 20px !important;
+    gap: 40px;
+  }
+
+  .peace-of-mind-content {
+    padding-top: 0 !important;
+    text-align: center;
+    align-items: center;
+  }
+
+  .shield-bg {
+    display: none !important;
+  }
+
+  .section-title,
+  .section-title-dark {
+    font-size: 32px !important;
+    line-height: 1.2 !important;
+  }
+
+  .section-subtitle,
+  .section-subtitle-green {
+    font-size: 16px !important;
+  }
+
+  .section-description,
+  .section-description-dark {
+    font-size: 14px !important;
+  }
+
+  .peace-of-mind-cards {
+    height: auto !important;
+    overflow: visible !important;
+    padding-top: 0 !important;
+    gap: 24px;
+  }
+
+  .feature-card {
+    padding: 24px !important;
+  }
+
+  .feature-card h3 {
+    font-size: 20px !important;
+  }
+
+  .feature-card p {
+    font-size: 14px !important;
+  }
+
+  /* UNLOCK INSIGHTS */
+  .unlock-insights-section {
+    padding: 0px 0 0 !important;
+  }
+
+  .unlock-insights-header {
+    padding: 40px 20px 0;
+    margin-bottom: 40px;
+  }
+
+  .ai-logo-top {
+    width: 100px !important;
+    height: 100px !important;
+    top: -50px !important;
+  }
+
+  .ai-logo-circle {
+    width: 100px !important;
+    height: 100px !important;
+  }
+
+  .insights-container {
+    padding: 60px 20px 0 !important;
+  }
+
+  .insight-card {
+    padding: 32px 24px !important;
+    max-width: 100% !important;
+  }
+
+  .insight-card h3 {
+    font-size: 20px !important;
+  }
+
+  .insight-card p {
+    font-size: 14px !important;
+  }
+
+  /* TRANSFORM */
+  .transform-org-section {
+    padding: 60px 20px !important;
+  }
+
+  .transform-row {
+    flex-direction: column !important;
+  }
+
+  .transform-card {
+    padding: 20px !important;
+  }
+
+  .transform-card.card-primary {
+    padding: 40px 24px !important;
+  }
+
+  .card-content h4 {
+    font-size: 24px !important;
+  }
+
+  .card-content p {
+    font-size: 14px !important;
+  }
+
+  /* CTA TRIAL */
+  .cta-trial-section {
+    padding: 60px 20px !important;
+  }
+
+  .cta-trial-container {
+    flex-direction: column !important;
+  }
+
+  .cta-content-side {
+    padding: 40px 24px !important;
+    text-align: center;
+    align-items: center;
+  }
+
+  /* PRICING */
+  .pricing-section {
+    padding: 60px 20px !important;
+  }
+
+  .pricing-plans {
+    max-width: 100% !important;
+  }
+
+  .plan-card {
+    padding: 24px !important;
+  }
+
+  .plan-description {
+    font-size: 14px !important;
+  }
+
+  .features-list li {
+    font-size: 14px !important;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-section {
+    padding: 60px 20px !important;
+  }
+
+  .testimonials-grid {
+    max-width: 100% !important;
+  }
+
+  .testimonial-card {
+    padding: 24px !important;
+  }
+
+  .testimonial-card h4 {
+    font-size: 20px !important;
+  }
+
+  .testimonial-card p {
+    font-size: 14px !important;
+  }
+
+  /* SUBSCRIBE */
+  .subscribe-section {
+    padding: 0 20px !important;
+  }
+
+  .subscribe-container {
+    flex-direction: column !important;
+  }
+
+  .subscribe-content {
+    padding: 40px 24px !important;
+    text-align: center;
+    align-items: center;
+  }
+
+  .subscribe-image {
+    display: none !important;
+  }
+
+  .subscribe-form {
+    flex-direction: column;
+    max-width: 100% !important;
+    border: none !important;
+  }
+
+  .subscribe-form input {
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  .subscribe-form button {
+    width: 100%;
+    justify-content: center;
+  }
+}
