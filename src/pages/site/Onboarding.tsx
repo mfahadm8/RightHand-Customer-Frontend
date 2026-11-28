@@ -73,8 +73,8 @@ const Onboarding = () => (
         <CtaButton context="onboarding" label={cta.onboardingLabel} />
       </div>
     </Section>
-    <PricingBlock />
-    <Section id="faq" tone="light" title={onboardingFaq.title}>
+    <PricingBlock tone="light" />
+    <Section id="faq" tone="muted" title={onboardingFaq.title}>
       <div className="max-w-[860px]">
         <FaqAccordion items={onboardingFaq.items} />
       </div>

@@ -47,8 +47,8 @@ export const PromiseBox = () => (
 );
 
 /** Pricing block (spec 5.1): heading, two plans, the chip strip and the promise. */
-export const PricingBlock = ({ id = "pricing" }: { id?: string }) => (
-  <Section id={id} tone="muted" title={pricing.title} sub={pricing.sub}>
+export const PricingBlock = ({ id = "pricing", tone = "muted" }: { id?: string; tone?: "light" | "muted" }) => (
+  <Section id={id} tone={tone} title={pricing.title} sub={pricing.sub}>
     <div className="grid gap-5 md:grid-cols-2">
       {pricing.plans.map((plan) => (
         <PricingCard key={plan.name} plan={plan} />
@@ -57,7 +57,7 @@ export const PricingBlock = ({ id = "pricing" }: { id?: string }) => (
     <ul className="mt-6 flex flex-wrap gap-2">
       {pricing.strip.map((item) => (
         <li key={item}>
-          <Chip tone="light" className="px-3 py-1.5 text-[13px]">
+          <Chip tone="light" className="rounded-lg px-3 py-1.5 text-[13px]">
             {item}
           </Chip>
         </li>

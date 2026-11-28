@@ -39,7 +39,7 @@ export const RiskStrip = () => (
     <ul className="site-container flex flex-wrap justify-center gap-2 md:gap-3">
       {riskStrip.map((item) => (
         <li key={item}>
-          <Chip tone="mint" className="px-3.5 py-1.5 text-[13px] md:text-[14px]">
+          <Chip tone="mint" className="rounded-lg px-3.5 py-1.5 text-[13px] md:text-[14px]">
             <span>
               <RichText text={item} />
             </span>
