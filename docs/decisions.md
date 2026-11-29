@@ -4,6 +4,7 @@ Newest first. Open questions live in the planning doc's Interview section until 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | Virtual tours: Sweet Home 3D (or a plain plan) for the overview, Photo Sphere Viewer with the Markers and Video plugins for rooms, one static `tour.json` per listing made with the tour kit; not the Virtual Tour or Map plugins, no paid tour tools | Fahad's choice; the overview with room pins is the main view, the kit's editor already writes `tour.json`, and the Map plugin needs GPS coordinates |
 | 2026-11-26 | UI design system: copied verbatim from Calls Insight (Varcaz product); no new components | Fahad's instruction; one Varcaz look |
 | 2026-11-26 | AWS access through the local CLI profile `callsinsight`; external signups done by Fahad in the browser, guided by the agent | Credentials stay with Fahad |
 | 2026-11-26 | Admin app state: TanStack Query for server data, Zustand for UI state, no Redux | Less code; caching built in |
