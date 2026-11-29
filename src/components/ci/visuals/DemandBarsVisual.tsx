@@ -1,28 +1,129 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import "./DemandBarsVisual.css";
+
 export interface DemandBarsVisualProps {
-  /** Extra classes from the slot (sizing only). The visual must fill its slot width and keep its own aspect. */
+  /** Extra classes from the slot (sizing only). The visual fills its slot width; its height follows the mock. */
   className?: string;
 }
 
+interface HotRow {
+  unit: string;
+  demand: string;
+  questions: number;
+  confirmed: string;
+  /** The unit whose lower demand triggers the buyer-match line at the end. */
+  match?: boolean;
+}
+
+/** Mock hot list (listing details only, never performance figures). Up to 8 units in the product; 4 shown here. */
+const ROWS: HotRow[] = [
+  { unit: "#12 DHA 6, 10 marla", demand: "4.2 cr", questions: 4, confirmed: "confirmed today" },
+  { unit: "#15 Bahria Town, 5 marla", demand: "1.45 cr", questions: 3, confirmed: "confirmed yesterday", match: true },
+  { unit: "#08 Gulberg, 1 kanal", demand: "12 cr", questions: 2, confirmed: "confirmed 3 days ago" },
+  { unit: "#21 Johar Town, 7 marla", demand: "2.6 cr", questions: 1, confirmed: "confirmed 2 days ago" },
+];
+
+const MAX_QUESTIONS = Math.max(...ROWS.map((row) => row.questions));
+
 /**
- * DemandBarsVisual (STUB, owned by its builder; see docs/website/build-contract.md).
+ * DemandBarsVisual: the hot list the dealer gets when he types `hot` on RightHand's number (product-facts 2.5):
+ * the units buyers asked about most in the last 3 days, each with its demand, how many questions and when it was
+ * last confirmed, drawn as CI pill bars that grow with the Calls Insight cost-bar timing (720 ms, 105 ms stagger).
+ * It ends on the match line from 2.9: after the dealer lowers #15's demand (read back, [Theek hai] tapped),
+ * RightHand says "N buyers ne milta julta poocha tha — 'buyers <code>' likhein" and the #15 bar is highlighted.
+ * Not a morning push (that is coming soon).
  *
- * What it shows: The hot list the dealer gets when he types `hot`: up to 8 units buyers asked about most in the last 3 days, each with its demand, how many questions and when last confirmed, as labelled bars. Mock UI, "Illustrative" tag, no percentages. Not a morning push (that is coming soon).
  * Where it is used: Home: AfterReplySection benchmarkVisual (dark card). Features: FeatureRowsSection row "hotlist".
  *
- * Rules: CI visual language only (copy CI markup/CSS patterns, no new component designs); CSS in an optional
- * sibling DemandBarsVisual.css with classes prefixed "rh-demand-bars-";
- * motion starts when an ancestor [data-reveal] has .is-visible, or on its own IntersectionObserver;
- * reduced motion shows the final frame; Roman Urdu only inside chat bubbles; mock text is listing details,
- * never performance figures; SSR safe (no window/document during render).
+ * Motion starts when an ancestor [data-reveal] gets .is-visible, or on the visual's own IntersectionObserver.
+ * Reduced motion (or no IntersectionObserver) shows the final frame. SSR safe: browser APIs only in the effect.
  */
-export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => (
-  <div
-    className={`flex aspect-[4/3] w-full items-center justify-center rounded-3xl border border-dashed border-[#82C441] bg-[#f6f6f6] p-6 text-center text-sm text-[#6A6969] ${className}`}
-    role="img"
-    aria-label="DemandBarsVisual placeholder"
-  >
-    DemandBarsVisual
-  </div>
-);
+export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setOn(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setOn(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.25 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={rootRef}
+      className={`rh-demand-bars ${on ? "is-on" : ""} ${className}`}
+      role="img"
+      aria-label="Illustrative WhatsApp mock: the dealer types hot and gets the units buyers asked about most in the last 3 days, each with its demand, number of questions and when it was confirmed. After he lowers one demand, RightHand says 2 buyers asked for something similar."
+    >
+      <div className="rh-demand-bars-panel" aria-hidden="true">
+        <span className="rh-demand-bars-tag">Illustrative</span>
+
+        <div className="rh-demand-bars-msg rh-demand-bars-msg--out rh-demand-bars-step rh-demand-bars-step--0">
+          hot
+        </div>
+
+        <div className="rh-demand-bars-card rh-demand-bars-step rh-demand-bars-step--1">
+          <div className="rh-demand-bars-head">
+            <span className="rh-demand-bars-title">Hot list</span>
+            <span className="rh-demand-bars-sub">last 3 days</span>
+          </div>
+
+          <ul className="rh-demand-bars-list">
+            {ROWS.map((row, index) => (
+              <li
+                key={row.unit}
+                className={`rh-demand-bars-row ${row.match ? "rh-demand-bars-row--match" : ""}`}
+                style={{ "--bar-order": index, "--bar-w": `${(row.questions / MAX_QUESTIONS) * 100}%` } as CSSProperties}
+              >
+                <div className="rh-demand-bars-line">
+                  <span className="rh-demand-bars-unit">{row.unit}</span>
+                  <span className="rh-demand-bars-demand">demand {row.demand}</span>
+                </div>
+                <div className="rh-demand-bars-track">
+                  <span className="rh-demand-bars-bar" />
+                </div>
+                <div className="rh-demand-bars-meta">
+                  {row.questions} {row.questions === 1 ? "question" : "questions"} · {row.confirmed}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="rh-demand-bars-buttons">
+            <span>Sab theek</span>
+            <span>Badlo</span>
+          </div>
+        </div>
+
+        <div className="rh-demand-bars-msg rh-demand-bars-msg--out rh-demand-bars-step rh-demand-bars-step--2">
+          15 ka 1.4 crore
+        </div>
+
+        <div className="rh-demand-bars-msg rh-demand-bars-msg--in rh-demand-bars-match rh-demand-bars-step rh-demand-bars-step--3">
+          <span className="rh-demand-bars-tapped">Theek hai ✓</span>
+          <span>
+            2 buyers ne milta julta poocha tha — <b className="rh-demand-bars-code">'buyers 15'</b> likhein
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default DemandBarsVisual;

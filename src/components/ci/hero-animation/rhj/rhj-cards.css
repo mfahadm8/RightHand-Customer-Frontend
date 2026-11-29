@@ -1,0 +1,208 @@
+/* RightHandHeroAnimation: floating cards and chips (CI popup surfaces: filled tints, 5cqw radius, soft shadow). */
+.rhj-clock {
+  position: absolute;
+  left: 4cqw;
+  top: 3.6cqw;
+  z-index: 8;
+  display: flex;
+  padding: 1.1cqw 2.8cqw 1.1cqw 2.2cqw;
+  align-items: center;
+  gap: 1.4cqw;
+  border-radius: 99px;
+  color: #fff;
+  background: #232323;
+  font-size: 2.5cqw;
+  font-weight: 600;
+}
+.rhj-clock--day { color: #326d21; background: #d3edc0; }
+.rhj-clock svg { width: 3cqw; height: 3cqw; }
+
+.rhj-card {
+  position: absolute;
+  z-index: 6;
+  padding: 3.6cqw 3.8cqw;
+  border-radius: 5cqw;
+  background: #fff;
+  box-shadow: 0 3cqw 9cqw rgba(31,33,35,.14), 0 .4cqw 1.2cqw rgba(31,33,35,.06);
+}
+.rhj-kicker {
+  display: block;
+  width: max-content;
+  color: #4f8f2e;
+  font-size: 2.2cqw;
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.rhj-card-copy { margin-top: 1.6cqw; font-size: 3cqw; font-weight: 600; line-height: 1.38; }
+.rhj-btns { display: flex; margin-top: 2.6cqw; flex-wrap: wrap; gap: 1.4cqw; }
+.rhj-btn {
+  --rhj-btn-bg: #f1f3ee;
+  --rhj-btn-fg: #232323;
+  --rhj-btn-on: #82c441;
+  position: relative;
+  display: inline-flex;
+}
+.rhj-btn > b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 1.4cqw 2.6cqw;
+  border-radius: 2.4cqw;
+  color: var(--rhj-btn-fg);
+  background: var(--rhj-btn-bg);
+  font-size: 2.45cqw;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rhj-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 8cqw;
+  height: 8cqw;
+  margin: -4cqw 0 0 -4cqw;
+  border: .6cqw solid rgba(130,196,65,.9);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.rhj-foot {
+  display: block;
+  width: max-content;
+  margin-top: 2.2cqw;
+  color: #4f8f2e;
+  font-size: 2.2cqw;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 3. One-tap ask, on RightHand's own number, to every registered phone. */
+.rhj-ask { right: 3cqw; top: 44cqw; width: 72cqw; }
+
+/* 4. Proof chip under the quote. */
+.rhj-proof {
+  position: absolute;
+  right: 3cqw;
+  bottom: 6.5cqw;
+  z-index: 7;
+  display: flex;
+  padding: 1.4cqw 3cqw 1.4cqw 1.6cqw;
+  align-items: center;
+  gap: 1.4cqw;
+  border-radius: 99px;
+  color: #326d21;
+  background: #d3edc0;
+  font-size: 2.4cqw;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rhj-proof i,
+.rhj-callout i {
+  display: grid;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #5ca638;
+  font-size: 2.2cqw;
+  font-style: normal;
+}
+
+/* 5. Handoff card (CI dark caller surface, red action). */
+.rhj-hand { right: 3cqw; top: 46cqw; width: 76cqw; color: #fff; background: #232323; }
+.rhj-hand-k {
+  display: inline-block;
+  padding: .8cqw 2.2cqw;
+  border-radius: 99px;
+  color: #fff;
+  background: #dc425f;
+  font-size: 2.2cqw;
+  font-weight: 700;
+}
+.rhj-hand .rhj-card-copy { margin-top: 2.2cqw; color: #fff; }
+.rhj-hand .rhj-btn { --rhj-btn-bg: #dc425f; --rhj-btn-fg: #fff; --rhj-btn-on: #c93451; }
+.rhj-hand .rhj-btn + .rhj-btn { --rhj-btn-bg: rgba(255,255,255,.12); --rhj-btn-fg: rgba(255,255,255,.86); }
+.rhj-hand .rhj-ripple { border-color: rgba(255,255,255,.8); }
+
+/* 6. Next morning: "hot" typed to RightHand's number, the hot list comes back. */
+.rhj-me {
+  position: absolute;
+  right: 4cqw;
+  top: 26cqw;
+  z-index: 6;
+  padding: 1.5cqw 2.6cqw 1.2cqw;
+  border-radius: 3.2cqw 3.2cqw .8cqw 3.2cqw;
+  color: #fff;
+  background: #232323;
+  font-size: var(--rhj-fs);
+  text-align: right;
+}
+.rhj-me small { display: block; color: rgba(255,255,255,.6); font-size: 1.85cqw; }
+.rhj-hot { right: 3cqw; top: 41cqw; width: 80cqw; }
+.rhj-hot-row {
+  display: flex;
+  margin-top: 1.8cqw;
+  padding: 2cqw 2.4cqw;
+  align-items: center;
+  gap: 2cqw;
+  border-radius: 3cqw;
+  background: #f6f6f6;
+}
+.rhj-hot-row:first-of-type { margin-top: 2.4cqw; background: #fff0f3; }
+.rhj-hot-row > span { flex: 1; min-width: 0; }
+.rhj-hot-row strong { display: block; font-size: 2.8cqw; font-weight: 700; white-space: nowrap; }
+.rhj-hot-row small { display: block; color: #6a6969; font-size: 2.1cqw; white-space: nowrap; }
+.rhj-hot-row em {
+  flex: none;
+  padding: .8cqw 1.8cqw;
+  border-radius: 99px;
+  color: #326d21;
+  background: #d3edc0;
+  font-size: 2.1cqw;
+  font-style: normal;
+  font-weight: 700;
+}
+.rhj-hot-row:first-of-type em { color: #fff; background: #dc425f; }
+.rhj-callout {
+  position: absolute;
+  left: 4cqw;
+  top: 87cqw;
+  z-index: 8;
+  display: flex;
+  padding: 1.6cqw 3.2cqw 1.6cqw 1.8cqw;
+  align-items: center;
+  gap: 1.4cqw;
+  border-radius: 99px;
+  color: #fff;
+  background: #dc425f;
+  box-shadow: 0 2cqw 6cqw rgba(220,66,95,.28);
+  font-size: 2.6cqw;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rhj-callout i { color: #dc425f; background: #fff; }
+
+/* Narrow slots (phones): bigger type, wider cards, same story. */
+@container (max-width: 380px) {
+  .rhj-stage { --rhj-fs: 2.95cqw; }
+  .rhj-phone { left: 4cqw; width: 70cqw; }
+  .rhj-ask { width: 80cqw; }
+  .rhj-hand { width: 84cqw; }
+  .rhj-hot { width: 88cqw; }
+  .rhj-card-copy { font-size: 3.25cqw; }
+  .rhj-kicker, .rhj-foot, .rhj-meta, .rhj-phone-head small { font-size: 2.4cqw; }
+  .rhj-btn > b { font-size: 2.7cqw; }
+  .rhj-hot-row strong { font-size: 3cqw; }
+  .rhj-hot-row small { font-size: 2.35cqw; }
+}
+
+/* Reduced motion: the loop holds its resolved closing frame (the morning hot list, t = 14 s). */
+@media (prefers-reduced-motion: reduce) {
+  .rhj-stage:not([data-seek]) {
+    --rhj-delay: -14s !important;
+    --rhj-play-state: paused !important;
+  }
+}

@@ -1,28 +1,173 @@
+import { useEffect, useRef, useState } from "react";
+import "./OnboardingPhoneVisual.css";
+
 export interface OnboardingPhoneVisualProps {
-  /** Extra classes from the slot (sizing only). The visual must fill its slot width and keep its own aspect. */
+  /** Extra classes from the slot (sizing only). The visual fills its slot width and keeps its own aspect. */
   className?: string;
 }
 
+const STEPS = [
+  "Tap the link we send on WhatsApp",
+  "Confirm your business number",
+  "Keep using WhatsApp Business",
+  "RightHand is on",
+];
+
 /**
- * OnboardingPhoneVisual (STUB, owned by its builder; see docs/website/build-contract.md).
+ * OnboardingPhoneVisual
  *
- * What it shows: Connecting on the dealer's own phone: a "Connect WhatsApp" message in his WhatsApp Business app, Facebook login, confirm; no QR code; past chats imported; same number and app.
- * Where it is used: Onboarding: PageHeroSection visual (right column).
+ * What it shows: connecting on the dealer's own phone in four looping screens (product-facts 2.12 and 5):
+ * 1. a "Connect WhatsApp" message from RightHand in his WhatsApp Business app (link works once, 15 minutes);
+ * 2. Facebook login done, his business number, tap Continue;
+ * 3. the same WhatsApp Business app, past chats coming in;
+ * 4. connected: same number, same app, he still sees every message.
+ * No QR code. A step rail beside the phone tracks the active screen. Tagged "Illustrative".
+ * Where it is used: Onboarding, PageHeroSection visual (right column).
  *
- * Rules: CI visual language only (copy CI markup/CSS patterns, no new component designs); CSS in an optional
- * sibling OnboardingPhoneVisual.css with classes prefixed "rh-onboarding-phone-";
- * motion starts when an ancestor [data-reveal] has .is-visible, or on its own IntersectionObserver;
- * reduced motion shows the final frame; Roman Urdu only inside chat bubbles; mock text is listing details,
- * never performance figures; SSR safe (no window/document during render).
+ * Motion: CSS keyframes on a 20 s loop (CI cih3 phone/card language, cqw sizing). Starts when the visual
+ * enters view (own IntersectionObserver), pauses off screen. The root carries `ci-motion-own`; without JS or
+ * under reduced motion it shows the final frame (connected). SSR safe: browser APIs only inside useEffect.
  */
-export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualProps) => (
-  <div
-    className={`flex aspect-[4/3] w-full items-center justify-center rounded-3xl border border-dashed border-[#82C441] bg-[#f6f6f6] p-6 text-center text-sm text-[#6A6969] ${className}`}
-    role="img"
-    aria-label="OnboardingPhoneVisual placeholder"
-  >
-    OnboardingPhoneVisual
-  </div>
-);
+export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualProps) => {
+  const ref = useRef<HTMLElement>(null);
+  const [state, setState] = useState<"idle" | "play" | "paused">("idle");
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setState((prev) => (entry.isIntersecting ? "play" : prev === "idle" ? "idle" : "paused"));
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const stateClass =
+    state === "play" ? " rh-onboarding-phone--play" : state === "paused" ? " rh-onboarding-phone--play rh-onboarding-phone--paused" : "";
+
+  return (
+    <figure
+      ref={ref}
+      className={`rh-onboarding-phone ci-motion-own${stateClass} ${className}`}
+      role="img"
+      aria-label="Illustration: connecting RightHand on your own phone. Tap the Connect WhatsApp link RightHand sends, log in to Facebook and confirm your business number, keep using your WhatsApp Business app while past chats come in, and RightHand is connected. No QR code."
+    >
+      <div className="rh-onboarding-phone__stage" aria-hidden="true">
+        <span className="rh-onboarding-phone__glow" />
+
+        <div className="rh-onboarding-phone__device">
+          <span className="rh-onboarding-phone__notch" />
+          <div className="rh-onboarding-phone__screen">
+            {/* 1. Connect link arrives in WhatsApp Business */}
+            <div className="rh-onboarding-phone__scene rh-onboarding-phone__scene--1">
+              <div className="rh-onboarding-phone__bar">
+                <span className="rh-onboarding-phone__avatar">RH</span>
+                <span>
+                  <b>RightHand</b>
+                  <small>WhatsApp Business</small>
+                </span>
+              </div>
+              <div className="rh-onboarding-phone__chat">
+                <div className="rh-onboarding-phone__bubble">
+                  Assalam o alaikum! Apna WhatsApp yahan se connect karein. Link sirf ek baar chalega, 15 minute tak.
+                  <span className="rh-onboarding-phone__linkbtn">
+                    Connect WhatsApp
+                    <i className="rh-onboarding-phone__tap" />
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Facebook login, business number, Continue */}
+            <div className="rh-onboarding-phone__scene rh-onboarding-phone__scene--2">
+              <p className="rh-onboarding-phone__kicker">Connect WhatsApp</p>
+              <div className="rh-onboarding-phone__row rh-onboarding-phone__row--done">
+                <span className="rh-onboarding-phone__tick" />
+                Logged in with Facebook
+              </div>
+              <div className="rh-onboarding-phone__numcard">
+                <small>Your business number</small>
+                <b>Same number you use today</b>
+                <span className="rh-onboarding-phone__numline" />
+              </div>
+              <span className="rh-onboarding-phone__cta">
+                Continue
+                <i className="rh-onboarding-phone__tap" />
+              </span>
+            </div>
+
+            {/* 3. Same WhatsApp Business app, past chats come in */}
+            <div className="rh-onboarding-phone__scene rh-onboarding-phone__scene--3">
+              <div className="rh-onboarding-phone__bar rh-onboarding-phone__bar--app">
+                <b>WhatsApp Business</b>
+              </div>
+              <div className="rh-onboarding-phone__import">
+                <small>Past chats coming in</small>
+                <span className="rh-onboarding-phone__progress">
+                  <i />
+                </span>
+              </div>
+              <ul className="rh-onboarding-phone__list">
+                <li>
+                  <span className="rh-onboarding-phone__dot" />
+                  <span>
+                    <b>Buyer</b>
+                    <small>10 marla Bahria, demand kya hai?</small>
+                  </span>
+                </li>
+                <li>
+                  <span className="rh-onboarding-phone__dot rh-onboarding-phone__dot--b" />
+                  <span>
+                    <b>Owner</b>
+                    <small>DHA Phase 6 wala 1 kanal abhi hai</small>
+                  </span>
+                </li>
+                <li>
+                  <span className="rh-onboarding-phone__dot rh-onboarding-phone__dot--c" />
+                  <span>
+                    <b>Munshi</b>
+                    <small>File ka token aa gaya</small>
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            {/* 4. Connected */}
+            <div className="rh-onboarding-phone__scene rh-onboarding-phone__scene--4">
+              <span className="rh-onboarding-phone__check" />
+              <b className="rh-onboarding-phone__done-title">Connected</b>
+              <ul className="rh-onboarding-phone__facts">
+                <li>Same number, same app</li>
+                <li>You still see every message</li>
+                <li>Old clients stay yours</li>
+              </ul>
+            </div>
+          </div>
+          <div className="rh-onboarding-phone__status">
+            <span className="rh-onboarding-phone__pulse" />
+            <span>RightHand is on</span>
+          </div>
+        </div>
+
+        <div className="rh-onboarding-phone__rail">
+          <span className="rh-onboarding-phone__chip">Illustrative</span>
+          <ol>
+            {STEPS.map((label, i) => (
+              <li key={label} className={`rh-onboarding-phone__step rh-onboarding-phone__step--${i + 1}`}>
+                <span className="rh-onboarding-phone__num">{i + 1}</span>
+                <span className="rh-onboarding-phone__label">{label}</span>
+              </li>
+            ))}
+          </ol>
+          <span className="rh-onboarding-phone__chip rh-onboarding-phone__chip--green">No QR code</span>
+        </div>
+      </div>
+    </figure>
+  );
+};
 
 export default OnboardingPhoneVisual;

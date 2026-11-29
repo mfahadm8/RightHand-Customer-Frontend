@@ -1,0 +1,173 @@
+/* AmountCheckVisual: CI ShowMeProof receipt language on the red band. Prefix rh-amount-check-. */
+.rh-amount-check {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.rh-amount-check-stage { padding: 0 0 32px; }
+
+.rh-amount-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(23, 24, 28, .18);
+  color: #17181c;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rh-amount-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rh-amount-check-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #17181c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rh-amount-check-tag {
+  padding: 2px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 999px;
+  color: #6a6969;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.rh-amount-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f6f6f6;
+}
+
+.rh-amount-check-label { color: #30333a; font-size: 13px; }
+
+.rh-amount-check-value {
+  flex: 0 0 auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #cfe4ba;
+  color: #2f4a14;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rh-amount-check-draft,
+.rh-amount-check-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+}
+
+.rh-amount-check-draft p,
+.rh-amount-check-sent p { margin: 0; }
+
+.rh-amount-check-draft {
+  border: 1px dashed #dc425f;
+  background: #fdf0f2;
+  color: #6a6969;
+}
+
+.rh-amount-check-draft s {
+  color: #dc425f;
+  text-decoration-thickness: 2px;
+}
+
+.rh-amount-check-stop {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dc425f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rh-amount-check-sent {
+  background: #f6f6f6;
+  color: #17181c;
+}
+
+.rh-amount-check-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4f7f22;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rh-amount-check-ok svg {
+  padding: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #82c441;
+  color: #fff;
+}
+
+.rh-amount-check-foot {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed #d9d9d9;
+  color: #6a6969;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rh-amount-check-stage:not(.is-visible) .rh-amount-check-card { opacity: 0; transform: translateY(24px); }
+  .rh-amount-check-stage:not(.is-visible) [class*="rh-amount-check-i"] { opacity: 0; }
+
+  .rh-amount-check-stage.is-visible .rh-amount-check-card {
+    animation: rh-amount-check-rise .7s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .rh-amount-check-stage.is-visible [class*="rh-amount-check-i"] {
+    animation: rh-amount-check-pop .55s cubic-bezier(.16, .9, .22, 1.12) both;
+  }
+  .rh-amount-check-stage.is-visible .rh-amount-check-i1 { animation-delay: .35s; }
+  .rh-amount-check-stage.is-visible .rh-amount-check-i2 { animation-delay: .8s; }
+  .rh-amount-check-stage.is-visible .rh-amount-check-i3 { animation-delay: 1.6s; }
+  .rh-amount-check-stage.is-visible .rh-amount-check-i4 { animation-delay: 2.1s; }
+  .rh-amount-check-stage.is-visible .rh-amount-check-draft s {
+    text-decoration-color: transparent;
+    animation: rh-amount-check-strike .4s ease-out 1.2s both;
+  }
+}
+
+@keyframes rh-amount-check-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rh-amount-check-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(.96); filter: blur(4px); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes rh-amount-check-strike {
+  to { text-decoration-color: #dc425f; }
+}

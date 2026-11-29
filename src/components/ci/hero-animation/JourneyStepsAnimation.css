@@ -1,0 +1,285 @@
+/* JourneyStepsAnimation: /how-it-works dark hero. One 48s CSS loop, ported from CI CallsInsightHeroAnimation
+   (scene gates, blur-pop, clip-path typewriter). Storyboard: docs/website/motion/journey.md.
+   Every element starts at calc(--rhjs-delay + --rhjs-o); --rhjs-o is its global start second. */
+
+.rhjs-shell {
+  --rhjs-delay: 0s;
+  --rhjs-play: running;
+  width: min(560px, calc(100vw - 80px)); /* definite width: the hero column sizes to its content */
+  max-width: 100%;
+  margin: 0;
+  container: rhjs / inline-size;
+}
+
+.rhjs-stage {
+  --u: calc(100cqw / 560);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+  padding: calc(22 * var(--u));
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: calc(32 * var(--u));
+  background: #1c1d21;
+  box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .35);
+  color: #fff;
+  font-family: "Poppins", Arial, sans-serif;
+  text-align: left;
+}
+.rhjs-stage *, .rhjs-stage *::before, .rhjs-stage *::after { box-sizing: border-box; }
+.rhjs-stage p, .rhjs-stage ol, .rhjs-stage ul { margin: 0; padding: 0; list-style: none; }
+
+/* Shared timing */
+.rhjs-scene, .rhjs-rail-fill, .rhjs-step-on, .rhjs-ring, .rhjs-bubble, .rhjs-type, .rhjs-rule, .rhjs-ask,
+.rhjs-btn--yes, .rhjs-tap, .rhjs-badge, .rhjs-handoff, .rhjs-hot, .rhjs-hot li, .rhjs-loop {
+  animation-duration: 48s;
+  animation-delay: calc(var(--rhjs-delay) + var(--rhjs-o, 0s));
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-play-state: var(--rhjs-play);
+}
+
+/* Track: horizontal by default */
+.rhjs-track { position: relative; }
+.rhjs-track ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(4 * var(--u)); }
+.rhjs-rail {
+  position: absolute;
+  top: calc(14 * var(--u));
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: calc(2 * var(--u));
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .12);
+}
+.rhjs-rail-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #82c441;
+  transform-origin: left center;
+  animation-name: rhjs-rail-x;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+.rhjs-step { position: relative; }
+.rhjs-step-face { display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); text-align: center; }
+.rhjs-step-on { position: absolute; inset: 0; opacity: 0; }
+.rhjs-dot {
+  position: relative;
+  display: grid;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  place-items: center;
+  border: calc(1.5 * var(--u)) solid rgba(255, 255, 255, .25);
+  border-radius: 50%;
+  background: #1c1d21;
+  color: rgba(255, 255, 255, .55);
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+}
+.rhjs-label { color: rgba(255, 255, 255, .45); font-size: calc(11 * var(--u)); font-weight: 600; line-height: 1.3; }
+.rhjs-step-on .rhjs-dot { border-color: #82c441; background: #82c441; color: #131313; font-weight: 700; }
+.rhjs-step-on .rhjs-label { color: #fff; }
+.rhjs-step-on--1 { animation-name: rhjs-n1; }
+.rhjs-step-on--2 { animation-name: rhjs-n2; }
+.rhjs-step-on--3 { animation-name: rhjs-n3; }
+.rhjs-step-on--4 { animation-name: rhjs-n4; }
+.rhjs-step-on--5 { animation-name: rhjs-n5; }
+.rhjs-step-on--6 { animation-name: rhjs-n6; }
+.rhjs-ring { position: absolute; inset: calc(-6 * var(--u)); border: calc(2 * var(--u)) solid rgba(130, 196, 65, .7); border-radius: 50%; animation-name: rhjs-cur; }
+.rhjs-ring::after {
+  content: "";
+  position: absolute;
+  inset: calc(-2 * var(--u));
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(130, 196, 65, .45);
+  animation: rhjs-pulse 1.6s ease-out infinite;
+  animation-play-state: var(--rhjs-play);
+}
+
+/* Screen and scenes */
+.rhjs-screen { position: relative; height: calc(316 * var(--u)); overflow: hidden; border-radius: calc(24 * var(--u)); background: #f6f6f6; color: #232323; }
+.rhjs-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+  opacity: 0;
+  visibility: hidden;
+  animation-name: rhjs-gate;
+}
+.rhjs-scene--last { animation-name: rhjs-gate-last; }
+.rhjs-sh { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--u)); color: #6a6969; font-size: calc(11 * var(--u)); font-weight: 600; }
+.rhjs-tag {
+  flex: none;
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+  border: 1px solid #d9d9d9;
+  border-radius: 99px;
+  color: #8a8a8a;
+  font-size: calc(9 * var(--u));
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* Elements that pop in (CI blur-pop) */
+.rhjs-bubble, .rhjs-rule, .rhjs-ask, .rhjs-badge, .rhjs-handoff, .rhjs-hot, .rhjs-hot li { animation-name: rhjs-pop; }
+.rhjs-type { animation-name: rhjs-type; }
+
+.rhjs-bubble {
+  max-width: 80%;
+  padding: calc(9 * var(--u)) calc(13 * var(--u)) calc(7 * var(--u));
+  border-radius: calc(16 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.45;
+  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(31, 33, 35, .06);
+}
+.rhjs-bubble time { display: block; margin-top: calc(2 * var(--u)); font-size: calc(9.5 * var(--u)); text-align: right; opacity: .55; }
+.rhjs-bubble--in { align-self: flex-start; border-bottom-left-radius: calc(4 * var(--u)); background: #fff; }
+.rhjs-bubble--out { align-self: flex-end; border-bottom-right-radius: calc(4 * var(--u)); background: #cfe4ba; color: #1f2a14; }
+.rhjs-bubble--past { padding-bottom: calc(9 * var(--u)); opacity: .55; font-size: calc(11 * var(--u)); }
+
+.rhjs-stage .rhjs-rule {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin-top: auto;
+  padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+  border-radius: 99px;
+  background: #232323;
+  color: #fff;
+  font-size: calc(11 * var(--u));
+  line-height: 1.35;
+}
+.rhjs-rule i, .rhjs-badge i {
+  display: grid;
+  flex: none;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  place-items: center;
+  border-radius: 50%;
+  background: #82c441;
+  color: #fff;
+  font-size: calc(10 * var(--u));
+  font-style: normal;
+}
+
+.rhjs-ask, .rhjs-hot, .rhjs-handoff {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  padding: calc(14 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(31, 33, 35, .1);
+}
+.rhjs-ask small, .rhjs-hot small, .rhjs-handoff small { color: #dc425f; font-size: calc(10 * var(--u)); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.rhjs-ask p, .rhjs-handoff p { font-size: calc(13.5 * var(--u)); font-weight: 600; line-height: 1.4; }
+.rhjs-btns { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.rhjs-btn {
+  position: relative;
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  border: 1px solid #e1e1e1;
+  border-radius: 99px;
+  background: #f6f6f6;
+  color: #232323;
+  font-size: calc(11.5 * var(--u));
+  font-weight: 600;
+}
+.rhjs-btn--yes { animation-name: rhjs-chosen; }
+.rhjs-btn--yes-static { border-color: #82c441; background: #82c441; color: #fff; }
+.rhjs-tap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  background: rgba(220, 66, 95, .45);
+  pointer-events: none;
+  animation-name: rhjs-tap;
+}
+.rhjs-badge {
+  display: inline-flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+  border-radius: 99px;
+  background: #fff;
+  color: #3d6b12;
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(31, 33, 35, .08);
+}
+.rhjs-handoff { margin-top: auto; background: #232323; color: #fff; }
+.rhjs-handoff small { color: #f08aa0; }
+.rhjs-btn--take { border-color: #dc425f; background: #dc425f; color: #fff; }
+.rhjs-btn--ghost { border-color: rgba(255, 255, 255, .25); background: transparent; color: #fff; }
+
+.rhjs-hot { gap: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); }
+.rhjs-hot li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(2 * var(--u)) calc(8 * var(--u));
+  padding: calc(5 * var(--u)) 0;
+  border-bottom: 1px solid #efefef;
+  font-size: calc(11.5 * var(--u));
+}
+.rhjs-hot li b { font-weight: 700; }
+.rhjs-hot li span { color: #3d6b12; font-weight: 600; }
+.rhjs-hot li em { margin-left: auto; color: #6a6969; font-size: calc(10.5 * var(--u)); font-style: normal; }
+.rhjs-hot li.rhjs-hot-stale em { color: #dc425f; }
+
+.rhjs-loop {
+  position: absolute;
+  left: 50%;
+  top: calc(12 * var(--u));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border-radius: 99px;
+  background: #232323;
+  color: #fff;
+  font-size: calc(11 * var(--u));
+  white-space: nowrap;
+  opacity: 0;
+  animation-name: rhjs-loop;
+}
+.rhjs-loop i {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, .2);
+  border-top-color: #82c441;
+  border-radius: 50%;
+  animation: rhjs-spin 1.2s linear infinite;
+  animation-play-state: var(--rhjs-play);
+}
+
+.rhjs-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Vertical track in narrow slots (phones) */
+@container rhjs (max-width: 479px) {
+  .rhjs-stage { --u: calc(100cqw / 300); gap: calc(14 * var(--u)); padding: calc(14 * var(--u)); border-radius: calc(24 * var(--u)); }
+  .rhjs-track ol { grid-template-columns: minmax(0, 1fr); gap: calc(6 * var(--u)); }
+  .rhjs-rail { top: calc(12 * var(--u)); bottom: calc(12 * var(--u)); left: calc(12 * var(--u)); right: auto; width: calc(2 * var(--u)); height: auto; }
+  .rhjs-rail-fill { transform-origin: center top; animation-name: rhjs-rail-y; }
+  .rhjs-step-face { flex-direction: row; gap: calc(10 * var(--u)); text-align: left; }
+  .rhjs-dot { width: calc(26 * var(--u)); height: calc(26 * var(--u)); font-size: calc(11 * var(--u)); }
+  .rhjs-label { font-size: calc(12.5 * var(--u)); }
+  .rhjs-screen { height: calc(430 * var(--u)); border-radius: calc(18 * var(--u)); }
+  .rhjs-scene { padding: calc(12 * var(--u)); gap: calc(8 * var(--u)); }
+  .rhjs-bubble { max-width: 88%; }
+}
+
+/* Reduced motion: freeze on the resolved frame (all six steps lit, hot list on screen). */
+@media (prefers-reduced-motion: reduce) {
+  .rhjs-shell { --rhjs-delay: -44.5s !important; --rhjs-play: paused !important; }
+}
+

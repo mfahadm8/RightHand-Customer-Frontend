@@ -1,28 +1,88 @@
+import { useId } from "react";
+import { useScrollReveal } from "../useScrollReveal";
+import "./OneTapConfirmVisual.css";
+
 export interface OneTapConfirmVisualProps {
-  /** Extra classes from the slot (sizing only). The visual must fill its slot width and keep its own aspect. */
+  /** Extra classes from the slot (sizing only). The visual fills its slot width and keeps its own aspect. */
   className?: string;
 }
 
 /**
- * OneTapConfirmVisual (STUB, owned by its builder; see docs/website/build-contract.md).
+ * OneTapConfirmVisual: the one-tap stock check on the dealer's phone.
  *
- * What it shows: One-tap stock check sent to the dealer: a WhatsApp ask such as "Still 1.5 cr?" ("Buyer waiting: #12 <unit> still PKR 1.5 crore?") with [Haan] [Rate badla] [Bik gaya], one tapped, the 10-minute Undo, and the buyer then hearing the demand with its confirm time.
- * Where it is used: Home: AfterReplySection practiceVisual (red card). Features: FeatureRowsSection row "confirm".
+ * What it shows (product-facts.md 2.3, 2.4, 2.2): RightHand's own number asks the dealer
+ * "Buyer waiting: #12 <unit> still PKR 1.5 crore?" with [Haan] [Rate badla] [Bik gaya]; a finger taps [Haan],
+ * the tap lands as the dealer's reply, RightHand saves it with a 10-minute Undo, and the waiting buyer then
+ * hears the demand with its confirm time ("token se pehle tak"). Tagged "Illustrative".
+ * Where it is used: Home AfterReplySection `practiceVisual` (red card); Features FeatureRowsSection row "confirm".
  *
- * Rules: CI visual language only (copy CI markup/CSS patterns, no new component designs); CSS in an optional
- * sibling OneTapConfirmVisual.css with classes prefixed "rh-one-tap-confirm-";
- * motion starts when an ancestor [data-reveal] has .is-visible, or on its own IntersectionObserver;
- * reduced motion shows the final frame; Roman Urdu only inside chat bubbles; mock text is listing details,
- * never performance figures; SSR safe (no window/document during render).
+ * Motion: a one-shot sequence in the CI reveal style (HomeMotion curves). It starts when its own [data-reveal]
+ * stage gets .is-visible from useScrollReveal (scoped to this instance), or when an ancestor [data-reveal]
+ * is visible. Reduced motion shows the final frame. SSR safe: nothing reads window/document during render.
  */
-export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps) => (
-  <div
-    className={`flex aspect-[4/3] w-full items-center justify-center rounded-3xl border border-dashed border-[#82C441] bg-[#f6f6f6] p-6 text-center text-sm text-[#6A6969] ${className}`}
-    role="img"
-    aria-label="OneTapConfirmVisual placeholder"
-  >
-    OneTapConfirmVisual
-  </div>
-);
+export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps) => {
+  const id = useId();
+  useScrollReveal(`[data-rh-one-tap-confirm="${id}"]`);
+
+  return (
+    <figure
+      className={`rh-one-tap-confirm ${className}`}
+      data-rh-one-tap-confirm={id}
+      aria-label="Illustrative: RightHand asks the dealer on WhatsApp whether unit #12 is still PKR 1.5 crore. He taps Haan, and the waiting buyer is told the demand with the time it was confirmed."
+    >
+      <div className="rh-one-tap-confirm-stage" data-reveal aria-hidden="true">
+        <span className="rh-one-tap-confirm-tag">Illustrative</span>
+
+        <div className="rh-one-tap-confirm-phone">
+          <div className="rh-one-tap-confirm-head">
+            <span className="rh-one-tap-confirm-avatar">RH</span>
+            <span className="rh-one-tap-confirm-head-text">
+              <strong>RightHand</strong>
+              <small>to the dealer</small>
+            </span>
+          </div>
+
+          <div className="rh-one-tap-confirm-chat">
+            <div className="rh-one-tap-confirm-ask">
+              <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--in">
+                Buyer waiting: #12 DHA 6, 10 marla still PKR 1.5 crore?
+                <time>11:40</time>
+              </p>
+              <div className="rh-one-tap-confirm-buttons">
+                <span className="rh-one-tap-confirm-btn rh-one-tap-confirm-btn--tap">
+                  Haan
+                  <i className="rh-one-tap-confirm-ripple" />
+                </span>
+                <span className="rh-one-tap-confirm-btn">Rate badla</span>
+                <span className="rh-one-tap-confirm-btn">Bik gaya</span>
+                <span className="rh-one-tap-confirm-finger" />
+              </div>
+            </div>
+
+            <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--out">
+              Haan
+              <time>11:42 <b>✓✓</b></time>
+            </p>
+
+            <div className="rh-one-tap-confirm-saved">
+              <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--in">
+                #12 confirmed at PKR 1.5 crore.
+                <time>11:42</time>
+              </p>
+              <span className="rh-one-tap-confirm-undo">
+                Undo <em>10 min</em>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rh-one-tap-confirm-buyer">
+          <span className="rh-one-tap-confirm-buyer-label">Buyer's chat</span>
+          <p>Demand PKR 1.5 crore, confirmed today 11:42. Token se pehle tak.</p>
+        </div>
+      </div>
+    </figure>
+  );
+};
 
 export default OneTapConfirmVisual;

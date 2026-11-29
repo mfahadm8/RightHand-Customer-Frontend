@@ -1,0 +1,292 @@
+/* OneTapConfirmVisual: CI reveal language (HomeMotion curves, chat-in, bar-pop). Prefix rh-one-tap-confirm-. */
+.rh-one-tap-confirm {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  font-family: inherit;
+}
+
+.rh-one-tap-confirm-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rh-one-tap-confirm-tag {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  z-index: 3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #17181c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.rh-one-tap-confirm-phone {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(23, 24, 28, .18);
+  color: #17181c;
+  text-align: left;
+}
+
+.rh-one-tap-confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #17181c;
+  color: #fff;
+}
+
+.rh-one-tap-confirm-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #82c441;
+  color: #17181c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rh-one-tap-confirm-head-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.rh-one-tap-confirm-head-text strong { font-size: 14px; font-weight: 700; }
+.rh-one-tap-confirm-head-text small { font-size: 11px; color: rgba(255, 255, 255, .65); }
+
+.rh-one-tap-confirm-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px 16px;
+  background: #f6f6f6;
+}
+
+.rh-one-tap-confirm-bubble {
+  position: relative;
+  max-width: 88%;
+  margin: 0;
+  padding: 8px 11px 18px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.rh-one-tap-confirm-bubble time {
+  position: absolute;
+  right: 9px;
+  bottom: 4px;
+  font-size: 10px;
+  color: #8a8d93;
+}
+
+.rh-one-tap-confirm-bubble time b { color: #53bdeb; font-weight: 600; }
+
+.rh-one-tap-confirm-bubble--in {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, .08);
+}
+
+.rh-one-tap-confirm-bubble--out {
+  align-self: flex-end;
+  min-width: 92px;
+  border-top-right-radius: 4px;
+  background: #e2f3cf;
+}
+
+.rh-one-tap-confirm-ask,
+.rh-one-tap-confirm-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 88%;
+}
+
+.rh-one-tap-confirm-ask .rh-one-tap-confirm-bubble,
+.rh-one-tap-confirm-saved .rh-one-tap-confirm-bubble { max-width: 100%; }
+
+.rh-one-tap-confirm-buttons {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rh-one-tap-confirm-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, .08);
+  color: #2f8f5b;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rh-one-tap-confirm-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: rgba(130, 196, 65, .35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rh-one-tap-confirm-undo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, .08);
+  color: #2f8f5b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rh-one-tap-confirm-undo em { color: #8a8d93; font-style: normal; font-weight: 500; }
+
+.rh-one-tap-confirm-finger {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(23, 24, 28, .35);
+  box-shadow: 0 4px 12px rgba(23, 24, 28, .25);
+  opacity: 0;
+  pointer-events: none;
+  /* rests over [Haan], the first of the three grid columns */
+  left: calc(16.66% - 13px);
+  top: 50%;
+  margin-top: -13px;
+}
+
+.rh-one-tap-confirm-buyer {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #17181c;
+  color: #fff;
+  text-align: left;
+}
+
+.rh-one-tap-confirm-buyer-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #82c441;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.rh-one-tap-confirm-buyer p { margin: 0; font-size: 13px; line-height: 1.4; }
+
+/* Final frame: Haan chosen. Shown statically by default and under reduced motion. */
+.rh-one-tap-confirm-btn--tap { background: #82c441; color: #17181c; }
+
+/* ---------- Motion (only when the viewer allows it) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rh-one-tap-confirm-ask,
+  .rh-one-tap-confirm-bubble--out,
+  .rh-one-tap-confirm-saved,
+  .rh-one-tap-confirm-buyer {
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+  }
+
+  .rh-one-tap-confirm-btn { opacity: 0; transform: scaleY(0); transform-origin: top; }
+  .rh-one-tap-confirm-btn--tap { background: #fff; color: #2f8f5b; }
+
+  .is-visible .rh-one-tap-confirm-ask {
+    animation: rh-one-tap-confirm-in .62s cubic-bezier(.22, 1, .36, 1) .2s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-btn {
+    animation: rh-one-tap-confirm-pop .5s cubic-bezier(.22, 1.35, .36, 1) forwards;
+  }
+  .is-visible .rh-one-tap-confirm-btn:nth-child(1) { animation-delay: .7s; }
+  .is-visible .rh-one-tap-confirm-btn:nth-child(2) { animation-delay: .78s; }
+  .is-visible .rh-one-tap-confirm-btn:nth-child(3) { animation-delay: .86s; }
+
+  .is-visible .rh-one-tap-confirm-btn--tap {
+    animation:
+      rh-one-tap-confirm-pop .5s cubic-bezier(.22, 1.35, .36, 1) .7s forwards,
+      rh-one-tap-confirm-chosen .3s ease-out 1.95s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-finger {
+    animation: rh-one-tap-confirm-finger 1.4s cubic-bezier(.22, 1, .36, 1) 1.2s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-ripple {
+    animation: rh-one-tap-confirm-ripple .7s ease-out 1.9s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-bubble--out {
+    animation: rh-one-tap-confirm-in .55s cubic-bezier(.22, 1.35, .36, 1) 2.45s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-saved {
+    animation: rh-one-tap-confirm-in .6s cubic-bezier(.22, 1, .36, 1) 3.05s forwards;
+  }
+
+  .is-visible .rh-one-tap-confirm-buyer {
+    animation: rh-one-tap-confirm-in .65s cubic-bezier(.22, 1, .36, 1) 3.75s forwards;
+  }
+}
+
+@keyframes rh-one-tap-confirm-in {
+  72% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes rh-one-tap-confirm-pop {
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes rh-one-tap-confirm-chosen {
+  0% { background: #fff; color: #2f8f5b; transform: scale(1); }
+  45% { transform: scale(.94); }
+  to { background: #82c441; color: #17181c; transform: scale(1); opacity: 1; }
+}
+
+@keyframes rh-one-tap-confirm-finger {
+  0% { opacity: 0; transform: translate(70px, 60px) scale(1.15); }
+  35% { opacity: 1; }
+  52% { opacity: 1; transform: translate(0, 0) scale(1.15); }
+  62% { transform: translate(0, 0) scale(.85); }
+  74% { opacity: 1; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(20px, 30px) scale(1); }
+}
+
+@keyframes rh-one-tap-confirm-ripple {
+  0% { opacity: .9; transform: scale(.2); }
+  to { opacity: 0; transform: scale(1.8); }
+}

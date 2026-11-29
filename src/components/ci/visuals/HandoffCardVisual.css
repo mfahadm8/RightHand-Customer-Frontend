@@ -1,0 +1,210 @@
+/* HandoffCardVisual (visual-handoff builder). Calls Insight post-call card language: white card, green kicker,
+   coral action, dark #353848 panel, 24px radii, Poppins, CI easings. All classes prefixed rh-handoff-card-. */
+.rh-handoff-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 78% 30%, rgba(130, 196, 65, .14), transparent 42%),
+    #353848;
+  font-family: Poppins, sans-serif;
+  color: #232323;
+}
+
+/* Inside the home dark coach card the card itself is the panel; fill the half-column like the CI ladder did. */
+.transform-card--coach .rh-handoff-card {
+  max-width: 360px; /* 6/5 aspect: 300px tall, the coach card's fixed height */
+  margin-left: auto;
+  background: transparent;
+}
+@media (max-width: 767px) {
+  .transform-card--coach .rh-handoff-card { display: none; }
+}
+
+.rh-handoff-card__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6cqw 6cqw 4cqw;
+}
+
+.rh-handoff-card__tag {
+  position: absolute;
+  top: 4cqw;
+  right: 5cqw;
+  padding: .6cqw 2.2cqw;
+  border-radius: 999px;
+  background: rgba(246, 246, 246, .12);
+  color: #cfe4ba;
+  font-size: max(9px, 2.4cqw);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+/* Buyer chat: the trigger and the line the buyer gets */
+.rh-handoff-card__chat {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+}
+.rh-handoff-card__bubble {
+  position: relative;
+  max-width: 72%;
+  margin: 0;
+  padding: 1.6cqw 3cqw;
+  border-radius: 3.2cqw;
+  font-size: max(10px, 3.1cqw);
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(8px);
+}
+.rh-handoff-card__bubble--buyer {
+  align-self: flex-start;
+  border-top-left-radius: .8cqw;
+  background: #f6f6f6;
+}
+.rh-handoff-card__bubble--bot {
+  align-self: flex-end;
+  border-top-right-radius: .8cqw;
+  background: #cfe4ba;
+  color: #305f21;
+}
+.rh-handoff-card__trigger {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 2cqw);
+  padding: .4cqw 1.8cqw;
+  border-radius: 999px;
+  background: #dc425f;
+  color: #fff;
+  font-size: max(9px, 2.3cqw);
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-50%) scale(.6);
+}
+
+/* Hand-off pulse from the chat to the dealer's WhatsApp */
+.rh-handoff-card__link {
+  position: relative;
+  align-self: center;
+  width: 2px;
+  height: 4cqw;
+  margin: 1cqw 0;
+  background: rgba(207, 228, 186, .25);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.rh-handoff-card__link i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  margin-left: -.9cqw;
+  border-radius: 50%;
+  background: #82c441;
+  opacity: 0;
+}
+
+/* The card on the dealer's WhatsApp */
+.rh-handoff-card__card {
+  display: flex;
+  flex-direction: column;
+  padding: 3.4cqw 4cqw 3.8cqw;
+  border-radius: 5cqw;
+  background: #fff;
+  box-shadow: 0 3cqw 9cqw rgba(31, 33, 35, .28);
+  opacity: 0;
+  transform: translateY(18px) scale(.96);
+}
+.rh-handoff-card__head {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding-bottom: 2cqw;
+  border-bottom: 1px solid #ececec;
+}
+.rh-handoff-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 6cqw;
+  height: 6cqw;
+  border-radius: 50%;
+  background: #82c441;
+  color: #fff;
+  font-size: max(8px, 2.2cqw);
+  font-weight: 700;
+}
+.rh-handoff-card__head strong { font-size: max(10px, 3.2cqw); font-weight: 700; }
+.rh-handoff-card__head small { margin-left: auto; color: #8a8d93; font-size: max(9px, 2.4cqw); }
+
+.rh-handoff-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+  margin: 2.2cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rh-handoff-card__row {
+  display: grid;
+  grid-template-columns: 13cqw 1fr;
+  align-items: baseline;
+  gap: 2cqw;
+  opacity: 0;
+}
+.rh-handoff-card__row small {
+  color: #4f8f2e;
+  font-size: max(9px, 2.4cqw);
+  font-weight: 600;
+}
+.rh-handoff-card__row span {
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: max(10px, 3.6cqw);
+  font-weight: 600;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+}
+.rh-handoff-card__row:first-child span { font-weight: 700; }
+
+.rh-handoff-card__actions {
+  display: flex;
+  gap: 2cqw;
+  margin-top: 3cqw;
+}
+.rh-handoff-card__btn {
+  position: relative;
+  flex: 1;
+  padding: 1.6cqw 1cqw;
+  overflow: hidden;
+  border: 1px solid #dfe1e4;
+  border-radius: 999px;
+  color: #353848;
+  font-size: max(9px, 2.7cqw);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.rh-handoff-card__btn--take { border-color: #dc425f; color: #dc425f; }
+.rh-handoff-card__tap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10cqw;
+  height: 10cqw;
+  margin: -5cqw 0 0 -5cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .55);
+  opacity: 0;
+  transform: scale(0);
+}

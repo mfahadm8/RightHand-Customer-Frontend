@@ -1,0 +1,295 @@
+/* OnboardingPhoneVisual: CI cih3 phone/card language (dark device, white cards, cqw sizing, #82C441 accent).
+   Base state = final frame (connected). .rh-onboarding-phone--play runs a 20 s loop; four scenes of 5 s each
+   share one set of keyframes, offset by --rh-op-d (negative delays). */
+.rh-onboarding-phone {
+  margin: 0;
+  width: 100%;
+  max-width: 560px;
+  --rh-op-cycle: 20s;
+  --rh-op-d: 0s;
+  container-type: inline-size;
+}
+.rh-onboarding-phone__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 9;
+  color: #232323;
+}
+.rh-onboarding-phone__glow {
+  position: absolute;
+  left: 4%;
+  top: 14%;
+  width: 52%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(130,196,65,.28) 0%, rgba(130,196,65,0) 70%);
+  filter: blur(4cqw);
+}
+
+/* Device */
+.rh-onboarding-phone__device {
+  position: absolute;
+  left: 4%;
+  top: 3%;
+  width: 50%;
+  height: 94%;
+  padding: 2.2cqw;
+  border-radius: 7cqw;
+  background: #23242a;
+  box-shadow: 0 3cqw 9cqw rgba(31,33,35,.24);
+}
+.rh-onboarding-phone__notch {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 3.4cqw;
+  width: 12cqw;
+  height: 2.6cqw;
+  border-radius: 99px;
+  background: #23242a;
+  transform: translateX(-50%);
+}
+.rh-onboarding-phone__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 5.2cqw;
+  background: #f6f6f6;
+}
+.rh-onboarding-phone__scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 8cqw 3cqw 13cqw;
+  flex-direction: column;
+  gap: 2.4cqw;
+  font-size: max(9px, 2.6cqw);
+  line-height: 1.35;
+  opacity: 0;
+}
+.rh-onboarding-phone__scene--1 { --rh-op-d: 0s; }
+.rh-onboarding-phone__scene--2 { --rh-op-d: -15s; }
+.rh-onboarding-phone__scene--3 { --rh-op-d: -10s; }
+.rh-onboarding-phone__scene--4 { --rh-op-d: -5s; opacity: 1; align-items: center; justify-content: center; text-align: center; }
+.rh-onboarding-phone b { font-weight: 700; }
+.rh-onboarding-phone small { display: block; color: #6a6969; font-size: max(8px, 2.2cqw); }
+
+/* Scene 1: chat */
+.rh-onboarding-phone__bar { display: flex; align-items: center; gap: 2cqw; padding-bottom: 2cqw; border-bottom: 1px solid #e4e4e4; }
+.rh-onboarding-phone__bar span:last-child { display: block; }
+.rh-onboarding-phone__avatar {
+  display: grid;
+  width: 7cqw;
+  height: 7cqw;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #82c441;
+  font-size: max(8px, 2.2cqw);
+  font-weight: 700;
+}
+.rh-onboarding-phone__bubble {
+  position: relative;
+  padding: 2.6cqw;
+  border-radius: 0 3cqw 3cqw 3cqw;
+  background: #fff;
+  box-shadow: 0 1cqw 3cqw rgba(31,33,35,.08);
+}
+.rh-onboarding-phone__linkbtn,
+.rh-onboarding-phone__cta {
+  position: relative;
+  display: block;
+  margin-top: 2cqw;
+  padding: 1.8cqw;
+  border-radius: 2.4cqw;
+  color: #fff;
+  background: #82c441;
+  font-weight: 700;
+  text-align: center;
+}
+.rh-onboarding-phone__tap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8cqw;
+  height: 8cqw;
+  margin: -4cqw 0 0 -4cqw;
+  border-radius: 50%;
+  background: rgba(35,36,42,.35);
+  opacity: 0;
+}
+
+/* Scene 2: Facebook login + number */
+.rh-onboarding-phone__kicker { margin: 0; color: #82a85d; font-weight: 700; }
+.rh-onboarding-phone__row { display: flex; align-items: center; gap: 1.6cqw; padding: 2cqw; border-radius: 2.4cqw; background: #fff; }
+.rh-onboarding-phone__tick,
+.rh-onboarding-phone__check {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 50%;
+  background: #82c441;
+}
+.rh-onboarding-phone__tick::after,
+.rh-onboarding-phone__check::after {
+  content: "";
+  position: absolute;
+  left: 34%;
+  top: 22%;
+  width: 26%;
+  height: 44%;
+  border: solid #fff;
+  border-width: 0 .5cqw .5cqw 0;
+  transform: rotate(45deg);
+}
+.rh-onboarding-phone__numcard { padding: 2.6cqw; border-radius: 3cqw; background: #fff; box-shadow: 0 1cqw 3cqw rgba(31,33,35,.08); }
+.rh-onboarding-phone__numline { display: block; height: 1.6cqw; margin-top: 1.6cqw; border-radius: 99px; background: repeating-linear-gradient(90deg,#d9dbd9 0 2cqw,transparent 2cqw 3cqw); }
+.rh-onboarding-phone__cta { margin-top: auto; }
+
+/* Scene 3: app + import */
+.rh-onboarding-phone__bar--app { color: #fff; margin: -8cqw -3cqw 0; padding: 8cqw 3cqw 2cqw; background: #4f7d2a; border: 0; }
+.rh-onboarding-phone__import { padding: 2cqw; border-radius: 2.4cqw; background: #fff; }
+.rh-onboarding-phone__progress { display: block; height: 1.4cqw; margin-top: 1.2cqw; overflow: hidden; border-radius: 99px; background: #e4e8e4; }
+.rh-onboarding-phone__progress i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #82c441; }
+.rh-onboarding-phone__list { display: grid; gap: 1.6cqw; margin: 0; padding: 0; list-style: none; }
+.rh-onboarding-phone__list li { display: flex; align-items: center; gap: 1.8cqw; padding: 1.6cqw; border-radius: 2.4cqw; background: #fff; }
+.rh-onboarding-phone__list small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30cqw; }
+.rh-onboarding-phone__dot { width: 5.4cqw; height: 5.4cqw; flex: none; border-radius: 50%; background: #c8cbd0; }
+.rh-onboarding-phone__dot--b { background: #a9d47e; }
+.rh-onboarding-phone__dot--c { background: #e0e5e1; }
+
+/* Scene 4: connected */
+.rh-onboarding-phone__check { width: 13cqw; height: 13cqw; box-shadow: 0 0 0 2.4cqw rgba(130,196,65,.18); }
+.rh-onboarding-phone__check::after { border-width: 0 1.2cqw 1.2cqw 0; }
+.rh-onboarding-phone__done-title { margin-top: 2cqw; font-size: max(12px, 4cqw); }
+.rh-onboarding-phone__facts { display: grid; gap: 1.2cqw; margin: 0; padding: 0; list-style: none; color: #6a6969; }
+
+/* Status pill (CI cih3-status) */
+.rh-onboarding-phone__status {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 5%;
+  display: flex;
+  min-height: 8%;
+  padding: 0 3cqw;
+  align-items: center;
+  gap: 1.8cqw;
+  border-radius: 7cqw;
+  color: #fff;
+  background: #23242a;
+  box-shadow: 0 2cqw 6cqw rgba(20,21,23,.24);
+  font-size: max(9px, 2.6cqw);
+  font-weight: 700;
+  --rh-op-d: -5s;
+}
+.rh-onboarding-phone__pulse { width: 2cqw; height: 2cqw; flex: none; border-radius: 50%; background: #82c441; box-shadow: 0 0 0 1cqw rgba(130,196,65,.22); }
+
+/* Step rail */
+.rh-onboarding-phone__rail { position: absolute; right: 0; top: 50%; width: 41%; transform: translateY(-50%); }
+.rh-onboarding-phone__rail ol { display: grid; gap: 2.4cqw; margin: 3cqw 0; padding: 0; list-style: none; }
+.rh-onboarding-phone__step {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2cqw;
+  border-radius: 3cqw;
+  background: #fff;
+  box-shadow: 0 1cqw 3cqw rgba(31,33,35,.06);
+  font-size: max(9px, 2.6cqw);
+  line-height: 1.3;
+  color: #6a6969;
+}
+.rh-onboarding-phone__step--1 { --rh-op-d: 0s; }
+.rh-onboarding-phone__step--2 { --rh-op-d: -15s; }
+.rh-onboarding-phone__step--3 { --rh-op-d: -10s; }
+.rh-onboarding-phone__step--4 { --rh-op-d: -5s; color: #232323; box-shadow: 0 0 0 .4cqw #82c441, 0 2cqw 5cqw rgba(31,33,35,.12); }
+.rh-onboarding-phone__num { display: grid; width: 5.6cqw; height: 5.6cqw; flex: none; place-items: center; border-radius: 50%; background: #e4e8e4; color: #232323; font-weight: 700; }
+.rh-onboarding-phone__step--4 .rh-onboarding-phone__num { color: #fff; background: #82c441; }
+.rh-onboarding-phone__chip { display: inline-block; padding: .8cqw 2cqw; border-radius: 99px; background: #fff; color: #6a6969; font-size: max(8px, 2.2cqw); font-weight: 700; }
+.rh-onboarding-phone__chip--green { color: #4f7d2a; background: rgba(130,196,65,.16); }
+
+/* Loop */
+.rh-onboarding-phone--play .rh-onboarding-phone__scene,
+.rh-onboarding-phone--play .rh-onboarding-phone__status { animation: rh-onboarding-phone-scene var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__tap { animation: rh-onboarding-phone-tap var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__linkbtn,
+.rh-onboarding-phone--play .rh-onboarding-phone__cta { animation: rh-onboarding-phone-press var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__progress i { animation: rh-onboarding-phone-fill var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__list li { animation: rh-onboarding-phone-row var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__list li:nth-child(2) { animation-name: rh-onboarding-phone-row-2; }
+.rh-onboarding-phone--play .rh-onboarding-phone__list li:nth-child(3) { animation-name: rh-onboarding-phone-row-3; }
+.rh-onboarding-phone--play .rh-onboarding-phone__check { animation: rh-onboarding-phone-pop var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__step { animation: rh-onboarding-phone-step var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--play .rh-onboarding-phone__num { animation: rh-onboarding-phone-num var(--rh-op-cycle) var(--rh-op-d) linear infinite both; }
+.rh-onboarding-phone--paused * { animation-play-state: paused !important; }
+
+/* Local timeline: 0-25% of the cycle is this element's 5 s window. */
+@keyframes rh-onboarding-phone-scene {
+  0% { opacity: 0; transform: translateY(3cqw) scale(.97); filter: blur(.4cqw); }
+  3% { opacity: 1; transform: none; filter: none; }
+  22% { opacity: 1; transform: none; }
+  25%, 100% { opacity: 0; transform: translateY(-2cqw); }
+}
+@keyframes rh-onboarding-phone-tap {
+  0%, 12% { opacity: 0; transform: scale(.2); }
+  13% { opacity: 1; transform: scale(.4); }
+  17%, 100% { opacity: 0; transform: scale(2); }
+}
+@keyframes rh-onboarding-phone-press {
+  0%, 13% { transform: none; background: #82c441; }
+  14%, 16% { transform: scale(.95); background: #6aa832; }
+  18%, 100% { transform: none; background: #82c441; }
+}
+@keyframes rh-onboarding-phone-fill {
+  0%, 3% { width: 6%; }
+  20%, 100% { width: 100%; }
+}
+@keyframes rh-onboarding-phone-row {
+  0%, 4% { opacity: 0; transform: translateX(-3cqw); }
+  7%, 100% { opacity: 1; transform: none; }
+}
+@keyframes rh-onboarding-phone-row-2 {
+  0%, 8% { opacity: 0; transform: translateX(-3cqw); }
+  11%, 100% { opacity: 1; transform: none; }
+}
+@keyframes rh-onboarding-phone-row-3 {
+  0%, 12% { opacity: 0; transform: translateX(-3cqw); }
+  15%, 100% { opacity: 1; transform: none; }
+}
+@keyframes rh-onboarding-phone-pop {
+  0%, 2% { transform: scale(0); }
+  5% { transform: scale(1.15); }
+  7%, 100% { transform: scale(1); }
+}
+@keyframes rh-onboarding-phone-step {
+  0%, 24% { color: #232323; box-shadow: 0 0 0 .4cqw #82c441, 0 2cqw 5cqw rgba(31,33,35,.12); transform: translateX(-1cqw); }
+  26%, 100% { color: #6a6969; box-shadow: 0 1cqw 3cqw rgba(31,33,35,.06); transform: none; }
+}
+@keyframes rh-onboarding-phone-num {
+  0%, 24% { color: #fff; background: #82c441; }
+  26%, 100% { color: #232323; background: #e4e8e4; }
+}
+
+/* Narrow slots (phones): rail moves under the device as a 2x2 grid. */
+@container (max-width: 440px) {
+  .rh-onboarding-phone__stage { aspect-ratio: 10 / 15; }
+  .rh-onboarding-phone__glow { left: 14%; width: 72%; height: 60%; }
+  .rh-onboarding-phone__device { left: 18%; width: 64%; height: 68%; top: 1%; }
+  .rh-onboarding-phone__scene { padding: 10cqw 4cqw 16cqw; gap: 3cqw; font-size: max(10px, 3.3cqw); }
+  .rh-onboarding-phone small { font-size: max(9px, 2.8cqw); }
+  .rh-onboarding-phone__status { font-size: max(10px, 3.3cqw); }
+  .rh-onboarding-phone__rail { top: auto; bottom: 0; width: 100%; transform: none; text-align: center; }
+  .rh-onboarding-phone__rail ol { grid-template-columns: 1fr 1fr; gap: 2cqw; margin: 2cqw 0; text-align: left; }
+  .rh-onboarding-phone__step { font-size: max(10px, 3.2cqw); }
+}
+
+/* Reduced motion: final frame (connected), no loop. */
+@media (prefers-reduced-motion: reduce) {
+  .rh-onboarding-phone *,
+  .rh-onboarding-phone *::before,
+  .rh-onboarding-phone *::after { animation: none !important; transition: none !important; }
+}

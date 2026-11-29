@@ -1,34 +1,218 @@
+import { useId, type CSSProperties } from "react";
 import "./RightHandHeroAnimation.css";
+import "./rhj/rhj-cards.css";
+import "./rhj/rhj-timeline-1.css";
+import "./rhj/rhj-timeline-2.css";
 
 export interface RightHandHeroAnimationProps {
   /**
-   * Freeze the loop at this second (CI ?ciHeroTime equivalent): sets the delay to -(seek % duration)s and pauses.
-   * Used for static frames (StepsSection detail panels). Omit to play.
+   * Freeze the loop at this point on the 64-unit storyboard scale the pages use (CI ?ciHeroTime equivalent).
+   * The real loop is 16 s, so the frame shown is t = (seek / 4) % 16 s. Home renders [4, 12, 20, 28, 44, 52]
+   * = the six steps (buyer asks, reply, one tap, confirmed demand, handoff, hot list). Omit to play.
    */
   seek?: number;
   className?: string;
 }
 
-/**
- * RightHandHeroAnimation (STUB, owned by its builder; see docs/website/build-contract.md).
- *
- * What it shows: Home hero: the complete journey in one 64s CSS loop (port of CI CallsInsightHeroAnimation, cih3- renamed rhj-): buyer message at night, one-tap ask to the dealer, quote of confirmed demand, warm buyers, handoff card, hot list (dealer types hot), new stock matched to past buyers (dealer sends the ready message himself).
- * Where it is used: HomeHeroSection visual; also StepsSection stepVisuals on Home (paused frames via seek).
- *
- * Rules: pure CSS keyframes (no framer-motion), classes and keyframes prefixed "rhj-"; root element carries
- * "ci-motion-own" and handles prefers-reduced-motion itself (show the final resolved scene); one aria-label tells
- * the whole story; container-query sizing so it scales with the slot; SSR safe.
- */
-export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAnimationProps) => (
-  <figure
-    className={`rhj-shell ci-motion-own ${className}`}
-    data-seek={seek}
-    aria-label="RightHandHeroAnimation placeholder"
-  >
-    <div className="flex aspect-[422/634] w-full items-center justify-center rounded-3xl border border-dashed border-[#82C441] bg-[#f6f6f6] p-6 text-center text-sm text-[#6A6969]">
-      RightHandHeroAnimation
-    </div>
-  </figure>
+/** Real loop length in seconds (must equal DURATION in rhj/timeline.mjs). */
+const LOOP = 16;
+/** Pages pass seek on CI's 64 s storyboard scale; this loop runs the same six beats in 16 s. */
+const SEEK_SCALE = LOOP / 64;
+
+const STORY =
+  "Illustrative. At 11:40 pm a buyer asks on the dealer's WhatsApp number for the demand on a 10 marla in DHA 6. " +
+  "RightHand replies in the dealer's tone that it will confirm with the owner, and sends the dealer a one-tap check: " +
+  "still PKR 1.5 crore? The dealer taps Haan. The buyer gets the demand, confirmed at 11:42 pm. When the buyer wants a " +
+  "Saturday visit and asks for the owner, the dealer gets a short handoff card and takes the chat. Next morning he types " +
+  "hot and sees that 3 buyers asked about this unit.";
+
+/** Frame-specific labels for the paused step frames (seek seconds on the 64 scale). */
+const FRAME_LABELS: [number, string][] = [
+  [2.2, "Illustrative: at 11:40 pm a buyer asks for the demand on a DHA 6, 10 marla."],
+  [3.6, "Illustrative: RightHand replies on the dealer's number that it will confirm with the owner."],
+  [6.1, "Illustrative: the dealer gets a one-tap check, still PKR 1.5 crore, and taps Haan."],
+  [9.5, "Illustrative: the buyer gets the demand, PKR 1.5 crore, confirmed at 11:42 pm."],
+  [12.2, "Illustrative: the buyer asks for the owner, and the dealer gets a short handoff card."],
+  [LOOP, "Illustrative: next morning the hot list shows 3 buyers asked about this unit."],
+];
+
+const frameLabel = (t: number) => FRAME_LABELS.find(([end]) => t < end)?.[1] ?? STORY;
+
+/** One pre-broken chat line, typed on the master clock (CI clip-path typewriter). */
+const Line = ({ k, children }: { k: string; children: string }) => (
+  <span className={`rhj-line rhj-a rhj-k-${k}`}>{children}</span>
 );
+
+const Btn = ({ k, label, press }: { k: string; label: string; press?: string }) => (
+  <span className={`rhj-btn rhj-a rhj-k-${k}`}>
+    <b className={press ? `rhj-a rhj-k-${press}-press` : undefined}>{label}</b>
+    {press ? <i className={`rhj-ripple rhj-a rhj-k-${press}-rip`} /> : null}
+  </span>
+);
+
+const Moon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z" /></svg>
+);
+const Sun = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.6" fill="currentColor" />
+    <path stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" />
+  </svg>
+);
+
+/**
+ * RightHandHeroAnimation: the complete journey for one buyer, in one 16 s CSS loop.
+ *
+ * What it shows: 11:40 pm buyer message on the dealer's number -> RightHand typing and holding line ->
+ * one-tap ask "Buyer waiting: #12 DHA 6, 10 marla still PKR 1.5 crore?" with Haan tapped -> buyer gets the
+ * confirmed demand -> handoff card "Ali (…4521): DHA 6, 10 marla, ~1.5 cr cash, Sat visit." taken by the
+ * dealer -> next morning he types hot, the hot list shows 3 buyers asked about #12.
+ * Where it is used: HomeHeroSection visual (442px max, aspect 422/634) and the Home StepsSection detail panel
+ * (paused frames via seek).
+ *
+ * Technique (port of CI CallsInsightHeroAnimation, cih3- -> rhj-): pure CSS keyframes on one master clock,
+ * timing in keyframe percentages generated by rhj/timeline.mjs, CI popup easing and clip-path typewriter,
+ * cqw sizing. Root carries "ci-motion-own"; reduced motion holds the closing frame. SSR safe (no window use).
+ */
+export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAnimationProps) => {
+  const uid = `rhj${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const hasSeek = typeof seek === "number" && Number.isFinite(seek) && seek >= 0;
+  const t = hasSeek ? (seek * SEEK_SCALE) % LOOP : 0;
+  const stageStyle = hasSeek
+    ? ({ "--rhj-delay": `${-t}s`, "--rhj-play-state": "paused" } as CSSProperties)
+    : undefined;
+
+  return (
+    <figure className={`rhj-shell ci-motion-own ${className}`}>
+      <div
+        className="rhj-stage"
+        style={stageStyle}
+        data-seek={hasSeek ? seek : undefined}
+        role="img"
+        aria-label={hasSeek ? frameLabel(t) : STORY}
+      >
+        <svg className="rhj-origin" viewBox="0 0 422 634" aria-hidden="true">
+          <defs>
+            <filter id={`${uid}-halo`} x="64.7" y="19.7" width="344.6" height="613.6" filterUnits="userSpaceOnUse">
+              <feDropShadow dx="7" dy="16" stdDeviation="15.65" floodColor="#CFE4BA" floodOpacity=".46" />
+            </filter>
+            <clipPath id={`${uid}-clip`}><rect x="89" y="35" width="282" height="551" rx="141" /></clipPath>
+          </defs>
+          <g className="rhj-capsule rhj-a rhj-k-capsule" filter={`url(#${uid}-halo)`}>
+            <rect x="89" y="35" width="282" height="551" rx="141" fill="#CFE4BA" />
+          </g>
+          <g clipPath={`url(#${uid}-clip)`} fill="#82C441" opacity=".16">
+            <rect x="131" y="296.964" width="20" height="161.978" rx="10" />
+            <rect x="166" y="363.955" width="21" height="94.987" rx="10.5" />
+            <rect x="202" y="228.974" width="20" height="229.969" rx="10" />
+            <rect x="239" y="185.979" width="20" height="272.963" rx="10" />
+          </g>
+        </svg>
+
+        <span className="rhj-tag" aria-hidden="true">Illustrative</span>
+        <span className="rhj-clock rhj-a rhj-k-night" aria-hidden="true"><Moon />11:40 pm</span>
+        <span className="rhj-clock rhj-clock--day rhj-a rhj-k-day" aria-hidden="true"><Sun />Next morning, 9:15 am</span>
+
+        <div className="rhj-phone rhj-a rhj-k-phone" aria-hidden="true">
+          <div className="rhj-phone-in rhj-a rhj-k-phone-in">
+            <div className="rhj-phone-head">
+              <span className="rhj-avatar">A</span>
+              <span><strong>Ali (…4521)</strong><small>New buyer · on your WhatsApp number</small></span>
+            </div>
+            <div className="rhj-thread">
+              <div className="rhj-row rhj-row--in rhj-a rhj-k-m1-row">
+                <p className="rhj-bubble rhj-a rhj-k-m1">
+                  <Line k="m1-l1">DHA 6 mein 10 marla?</Line>
+                  <Line k="m1-l2">demand kya hai?</Line>
+                  <small className="rhj-meta">11:40 pm</small>
+                </p>
+              </div>
+              <div className="rhj-row rhj-row--out rhj-a rhj-k-m2-row">
+                <p className="rhj-bubble rhj-a rhj-k-m2"><span className="rhj-dots"><i /><i /><i /></span></p>
+              </div>
+              <div className="rhj-row rhj-row--out rhj-a rhj-k-m3-row">
+                <p className="rhj-bubble rhj-a rhj-k-m3">
+                  <Line k="m3-l1">Ji, main owner se confirm</Line>
+                  <Line k="m3-l2">karke yahin batata hoon.</Line>
+                  <small className="rhj-meta">RightHand · 11:40 pm</small>
+                </p>
+              </div>
+              <div className="rhj-row rhj-row--out rhj-a rhj-k-m4-row">
+                <p className="rhj-bubble rhj-a rhj-k-m4">
+                  <Line k="m4-l1">Demand PKR 1.5 crore hai,</Line>
+                  <Line k="m4-l2">confirmed 11:42 pm.</Line>
+                  <Line k="m4-l3">Token se pehle tak.</Line>
+                  <small className="rhj-meta">RightHand · 11:42 pm</small>
+                </p>
+              </div>
+              <div className="rhj-row rhj-row--in rhj-a rhj-k-m5-row">
+                <p className="rhj-bubble rhj-a rhj-k-m5">
+                  <Line k="m5-l1">Cash hai. Saturday dekhne</Line>
+                  <Line k="m5-l2">aaunga. Malik se baat</Line>
+                  <Line k="m5-l3">karwa dein.</Line>
+                  <small className="rhj-meta">11:44 pm</small>
+                </p>
+              </div>
+              <div className="rhj-row rhj-row--out rhj-a rhj-k-m6-row">
+                <p className="rhj-bubble rhj-a rhj-k-m6">
+                  <Line k="m6-l1">Rana sahib khud yahan</Line>
+                  <Line k="m6-l2">jawab denge.</Line>
+                  <small className="rhj-meta">RightHand · 11:44 pm</small>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rhj-card rhj-ask rhj-a rhj-k-ask" aria-hidden="true">
+          <span className="rhj-kicker rhj-a rhj-k-ask-l0">RightHand · to your phones</span>
+          <p className="rhj-card-copy">
+            <Line k="ask-l1">Buyer waiting: #12 DHA 6,</Line>
+            <Line k="ask-l2">10 marla still PKR 1.5 crore?</Line>
+          </p>
+          <div className="rhj-btns">
+            <Btn k="ask-b1" label="Haan" press="ask" />
+            <Btn k="ask-b2" label="Rate badla" />
+            <Btn k="ask-b3" label="Bik gaya" />
+          </div>
+          <span className="rhj-foot rhj-a rhj-k-ask-foot">✓ Confirmed 11:42 pm · Undo for 10 min</span>
+        </div>
+
+        <span className="rhj-proof rhj-a rhj-k-proof" aria-hidden="true"><i>✓</i>Quotes only the demand you confirmed</span>
+
+        <div className="rhj-card rhj-hand rhj-a rhj-k-hand" aria-hidden="true">
+          <span className="rhj-hand-k rhj-a rhj-k-hand-k">Warm buyer · handoff</span>
+          <p className="rhj-card-copy">
+            <Line k="hand-l1">Ali (…4521): DHA 6, 10 marla,</Line>
+            <Line k="hand-l2">~1.5 cr cash, Sat visit.</Line>
+          </p>
+          <div className="rhj-btns">
+            <Btn k="hand-b1" label="Main sambhalta hoon" press="hand" />
+            <Btn k="hand-b2" label="Bot continue" />
+          </div>
+        </div>
+
+        <p className="rhj-me rhj-a rhj-k-me" aria-hidden="true"><small>To RightHand · 9:15 am</small>hot</p>
+        <div className="rhj-card rhj-hot rhj-a rhj-k-hot" aria-hidden="true">
+          <span className="rhj-kicker rhj-a rhj-k-hot-k">Hot list · last 3 days</span>
+          <div className="rhj-hot-row rhj-a rhj-k-hot-r1">
+            <span><strong>#12 DHA 6, 10 marla</strong><small>PKR 1.5 crore · confirmed 11:42 pm</small></span>
+            <em>3 sawal</em>
+          </div>
+          <div className="rhj-hot-row rhj-a rhj-k-hot-r2">
+            <span><strong>#15 Bahria Town, 5 marla</strong><small>PKR 85 lakh · confirmed kal</small></span>
+            <em>1 sawal</em>
+          </div>
+          <div className="rhj-btns">
+            <Btn k="hot-b1" label="Sab theek" />
+            <Btn k="hot-b2" label="Badlo" />
+          </div>
+        </div>
+        <span className="rhj-callout rhj-a rhj-k-callout" aria-hidden="true"><i>3</i>3 buyers asked about #12</span>
+      </div>
+      <figcaption className="rhj-sr-only">{STORY}</figcaption>
+    </figure>
+  );
+};
 
 export default RightHandHeroAnimation;
