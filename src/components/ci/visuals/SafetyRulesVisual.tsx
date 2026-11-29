@@ -55,7 +55,7 @@ const rules: Rule[] = [
     ),
     lines: [
       { speaker: "buyer", text: "Final kitna karenge?" },
-      { speaker: "bot", text: "Imran will reply here personally. Imran khud yahan jawab denge." },
+      { speaker: "bot", text: "Imran sahab khud yahan jawab denge." },
     ],
     result: "Bargaining goes to you",
   },
@@ -97,7 +97,7 @@ const rules: Rule[] = [
         <path d="M8.5 12l2.4 2.4 4.6-4.8" />
       </Icon>
     ),
-    lines: [{ speaker: "bot", text: "Demand PKR 1.5 crore, aaj 11:42 confirm hui, token se pehle tak." }],
+    lines: [{ speaker: "bot", text: "Demand PKR 1.5 crore hai, confirmed aaj 6:10 pm. Token se pehle tak." }],
     result: "No confirmed demand, no figure",
   },
 ];
@@ -115,8 +115,9 @@ const REPLY_SLOTS = 9;
  * as a confirmed demand with its time. Tagged "Illustrative".
  * Where it is used: How it works: SplitNoteSection visual (right column, 523px wide slot on #353848).
  *
- * Motion: starts when an ancestor [data-reveal] gets .is-visible, or on its own IntersectionObserver (one pass, then
- * a slow guard-light sweep). Server render and no-JS show the final frame; reduced motion shows the final frame.
+ * Motion: starts when an ancestor [data-reveal] gets .is-visible, or on its own IntersectionObserver (one pass with
+ * every card started by ~1.3s, MOTION-SPEC budget; then two slow guard-light sweeps that stop, so nothing loops
+ * forever without a pause control, WCAG 2.2.2). Server render and no-JS show the final frame; reduced motion shows the final frame.
  * SSR safe (window only inside useEffect).
  */
 export const SafetyRulesVisual = ({ className = "" }: SafetyRulesVisualProps) => {
@@ -145,7 +146,7 @@ export const SafetyRulesVisual = ({ className = "" }: SafetyRulesVisualProps) =>
           observer.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0, rootMargin: "0px 0px 15% 0px" },
     );
     observer.observe(root);
     return () => observer.disconnect();

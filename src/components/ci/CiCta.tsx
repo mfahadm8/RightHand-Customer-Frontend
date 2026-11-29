@@ -1,4 +1,4 @@
-import { ctaHref, type CtaContext } from "@/config/site";
+import { CTA_SR_SUFFIX, ctaHref, ctaLabel, type CtaContext } from "@/config/site";
 
 export interface CiCtaProps {
   context: CtaContext;
@@ -11,12 +11,12 @@ export interface CiCtaProps {
 
 /**
  * The one primary CTA ("Start on WhatsApp"). Renders an external link to ctaHref(context), which falls back to
- * email when VITE_SALES_WHATSAPP is not set. Styling comes entirely from the CI class passed in.
+ * email (labelled "Email us") when VITE_SALES_WHATSAPP is not set. Styling comes entirely from the CI class passed in.
  */
 export const CiCta = ({ context, label, className, marker = "section" }: CiCtaProps) => (
   <a href={ctaHref(context)} target="_blank" rel="noopener" className={className} data-cta={marker}>
-    {label}
-    <span className="ci-sr-only"> (opens WhatsApp in a new tab)</span>
+    {ctaLabel(label)}
+    <span className="ci-sr-only">{CTA_SR_SUFFIX}</span>
   </a>
 );
 

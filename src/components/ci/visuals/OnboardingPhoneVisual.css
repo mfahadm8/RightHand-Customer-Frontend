@@ -2,6 +2,7 @@
    Base state = final frame (connected). .rh-onboarding-phone--play runs a 20 s loop; four scenes of 5 s each
    share one set of keyframes, offset by --rh-op-d (negative delays). */
 .rh-onboarding-phone {
+  position: relative;
   margin: 0;
   width: 100%;
   max-width: 560px;
@@ -276,16 +277,49 @@
 
 /* Narrow slots (phones): rail moves under the device as a 2x2 grid. */
 @container (max-width: 440px) {
-  .rh-onboarding-phone__stage { aspect-ratio: 10 / 16; }
-  .rh-onboarding-phone__glow { left: 14%; width: 72%; height: 60%; }
-  .rh-onboarding-phone__device { left: 14%; width: 72%; height: 66%; top: 1%; }
-  .rh-onboarding-phone__scene { padding: 10cqw 4cqw 16cqw; gap: 3cqw; font-size: max(12px, 3.3cqw); }
-  .rh-onboarding-phone small { font-size: max(11px, 2.8cqw); }
+  .rh-onboarding-phone__stage { aspect-ratio: 10 / 14.5; }
+  .rh-onboarding-phone__glow { left: 14%; width: 72%; height: 54%; }
+  .rh-onboarding-phone__device { left: 14%; width: 72%; height: 60%; top: 1%; }
+  .rh-onboarding-phone__scene { padding: 10cqw 4cqw 14cqw; gap: 3cqw; font-size: max(13px, 3.4cqw); }
+  .rh-onboarding-phone small { font-size: max(12px, 2.9cqw); }
+  .rh-onboarding-phone__avatar { font-size: 12px; width: 9cqw; height: 9cqw; }
   .rh-onboarding-phone__status { font-size: max(12px, 3.3cqw); }
   .rh-onboarding-phone__rail { top: auto; bottom: 0; width: 100%; transform: none; text-align: center; }
   .rh-onboarding-phone__rail ol { grid-template-columns: 1fr 1fr; gap: 2cqw; margin: 2cqw 0; text-align: left; }
   .rh-onboarding-phone__step { font-size: max(12px, 3.2cqw); }
-  .rh-onboarding-phone__chip { font-size: max(11px, 2.8cqw); }
+  .rh-onboarding-phone__chip { font-size: max(12px, 2.8cqw); }
+}
+
+/* Pause / play (WCAG 2.2.2), the home hero's .rhj-pause pattern. */
+.rh-onboarding-phone__pause {
+  /* top-right corner: empty in both the wide layout (rail sits mid-right) and the narrow one (rail below) */
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #232323;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 2px 10px rgba(31,33,35,.14);
+  cursor: pointer;
+}
+.rh-onboarding-phone__pause svg { width: 18px; height: 18px; }
+.rh-onboarding-phone__pause:focus-visible { outline: 3px solid #232323; outline-offset: 2px; }
+.rh-onboarding-phone__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Reduced motion: final frame (connected), no loop. */
@@ -293,4 +327,5 @@
   .rh-onboarding-phone *,
   .rh-onboarding-phone *::before,
   .rh-onboarding-phone *::after { animation: none !important; transition: none !important; }
+  .rh-onboarding-phone__pause { display: none; }
 }

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { useScrollReveal } from "../useScrollReveal";
+import { useVisualReveal } from "./useVisualReveal";
 import { armedClass, useArmed } from "./useArmed";
 import "./FeatureTilesVisual.css";
 
@@ -12,10 +12,10 @@ export interface FeatureTilesVisualProps {
  * FeatureTilesVisual: seven small animated tiles, one per built feature group, in the Calls Insight
  * dark card language (UnlockInsights insight-card, ShowMeProof #353848 cards, chat-in / bar-pop reveal curves).
  *
- * What it shows (product-facts.md section 2, all "Ready for pilot"):
+ * What it shows (product-facts.md section 2, built features only):
  *  1. Replies in your style, on your own number (2.1): a typing indicator becomes one qualifying question.
  *  2. One-tap confirm (2.3): "Still PKR 1.5 crore?" with [Haan] [Rate badla] [Bik gaya]; Haan is tapped.
- *  3. Confirmed demand (2.2): "Demand PKR 1.5 crore, confirmed 11:42, token se pehle tak".
+ *  3. Confirmed demand (2.2): "Demand PKR 1.5 crore, confirmed 6:10 pm, token se pehle tak".
  *  4. Handoff card (2.10): "Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit." [Main sambhalta hoon].
  *  5. Hot list (2.5): appears when the dealer types `hot` (not pushed by itself); bars of the most-asked units.
  *  6. Buyer matching (2.9): "N buyers ne milta julta poocha tha — 'buyers 12' likhein".
@@ -30,7 +30,7 @@ export interface FeatureTilesVisualProps {
 export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) => {
   const id = useId();
   const armed = useArmed();
-  useScrollReveal(`[data-rh-feature-tiles="${id}"]`);
+  useVisualReveal(`[data-rh-feature-tiles="${id}"]`);
 
   return (
     <figure
@@ -45,7 +45,7 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
           <div className="rh-feature-tiles-head">
             <span className="rh-feature-tiles-logo">RH</span>
             <strong>RightHand</strong>
-            <span className="rh-feature-tiles-status">Ready for pilot</span>
+            <span className="rh-feature-tiles-status">On your number</span>
           </div>
 
           <div className="rh-feature-tiles-grid">
@@ -81,7 +81,7 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
               <div className="rh-feature-tiles-demand">
                 <span className="rh-feature-tiles-demand-amount">PKR 1.5 crore</span>
                 <span className="rh-feature-tiles-demand-meta">
-                  <CheckBadge /> demand, confirmed 11:42
+                  <CheckBadge /> demand, confirmed 6:10 pm
                 </span>
                 <span className="rh-feature-tiles-demand-foot">token se pehle tak</span>
               </div>
@@ -111,7 +111,7 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
                         <span className="rh-feature-tiles-bar" style={{ width: `${(asks / 4) * 100}%` }} />
                       </span>
                       <small>
-                        {asks} {asks === 1 ? "ask" : "asks"}
+                        {asks} {asks === 1 ? "buyer" : "buyers"}
                       </small>
                     </span>
                   ))}
@@ -148,7 +148,7 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
   );
 };
 
-/** Same units and ask counts as the DemandBarsVisual hot list (one shared mock fixture). */
+/** Same units and buyer counts as the DemandBarsVisual hot list (one shared mock fixture). */
 const HOT_ROWS = [
   ["#12", 4],
   ["#15", 3],

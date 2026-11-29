@@ -21,9 +21,29 @@
   background: transparent;
 }
 /* Phones: keep the card (the product's key artefact) instead of hiding it like the CI ladder did. */
+/* Phones (QA round 2): drop the fixed 6/5 aspect so the card grows with its content (no clipped rows or buttons),
+   12px floor for labels and badges, 13px+ for chat text. */
 @media (max-width: 767px) {
   .transform-card--coach .rh-handoff-card { max-width: 100%; margin: 16px auto 0; }
-  .rh-handoff-card__btn { padding-inline: .5cqw; font-size: max(10px, 2.5cqw); }
+  /* inline-size containment gives the card no intrinsic width, so a shrink-to-fit slot (Features rows stack with
+     items-start) collapsed it to 0px wide. Give it a phone-width floor; the home coach card already has a width. */
+  .rh-handoff-card { aspect-ratio: auto; min-width: min(calc(100vw - 40px), 448px); }
+  .transform-card--coach .rh-handoff-card { min-width: 0; }
+  .rh-handoff-card .rh-handoff-card__stage { position: relative; inset: auto; padding: 48px 16px 18px; }
+  .rh-handoff-card .rh-handoff-card__tag { top: 14px; right: 16px; }
+  .rh-handoff-card .rh-handoff-card__tag,
+  .rh-handoff-card .rh-handoff-card__trigger,
+  .rh-handoff-card .rh-handoff-card__avatar,
+  .rh-handoff-card .rh-handoff-card__head small,
+  .rh-handoff-card .rh-handoff-card__row small,
+  .rh-handoff-card .rh-handoff-card__btn { font-size: 12px; }
+  .rh-handoff-card .rh-handoff-card__bubble,
+  .rh-handoff-card .rh-handoff-card__row span { font-size: 13px; }
+  .rh-handoff-card .rh-handoff-card__head strong { font-size: 14px; }
+  .rh-handoff-card .rh-handoff-card__avatar { width: 24px; height: 24px; }
+  .rh-handoff-card .rh-handoff-card__row { grid-template-columns: 56px 1fr; }
+  .rh-handoff-card .rh-handoff-card__actions { flex-wrap: wrap; gap: 6px; }
+  .rh-handoff-card .rh-handoff-card__btn { flex: 1 0 auto; padding: 8px 12px; }
 }
 
 .rh-handoff-card__stage {
@@ -80,7 +100,7 @@
   left: calc(100% + 2cqw);
   padding: .4cqw 1.8cqw;
   border-radius: 999px;
-  background: #dc425f;
+  background: #c8304e;
   color: #fff;
   font-size: max(9px, 2.3cqw);
   font-style: normal;
@@ -188,7 +208,7 @@
   white-space: nowrap;
 }
 /* Final frame (default): the dealer has taken the buyer, so the button is filled coral. */
-.rh-handoff-card__btn--take { border-color: #dc425f; background: #dc425f; color: #fff; }
+.rh-handoff-card__btn--take { border-color: #c8304e; background: #c8304e; color: #fff; }
 .rh-handoff-card__tap {
   position: absolute;
   left: 50%;

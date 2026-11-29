@@ -56,9 +56,9 @@ export const ProofSection = ({ content, cardVisuals = [], bandVisual }: ProofSec
         </div>
       </div>
 
-      <div className="home-proof-conclusion bg-[#DC425F] text-white rounded-3xl p-8 !pb-0 md:p-12 mt-9 max-w-6xl flex flex-col md:flex-row-reverse gap-8 items-center">
+      <div className="home-proof-conclusion bg-[#C8304E] text-white rounded-3xl p-8 !pb-0 md:p-12 mt-9 max-w-6xl flex flex-col md:flex-row-reverse gap-8 items-center">
         <div className="flex-1 text-center md:text-left pb-8">
-          <p className="opacity-90 text-base md:text-lg leading-relaxed">{content.band}</p>
+          <p className="text-base md:text-lg leading-relaxed">{content.band}</p>
         </div>
         <div className="flex justify-center md:w-1/2">
           {bandVisual ?? (

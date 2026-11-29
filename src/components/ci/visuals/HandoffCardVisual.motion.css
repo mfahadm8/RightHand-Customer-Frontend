@@ -1,4 +1,4 @@
-/* HandoffCardVisual motion (one pass, about 4 s). The base CSS is the final frame, so SSR, no-JS and reduced motion
+/* HandoffCardVisual motion (one pass, last entry starts by ~1.3s, take tap at ~1.6s). The base CSS is the final frame, so SSR, no-JS and reduced motion
    show the finished card. Start states below apply only under .rh-armed (set once JS runs with motion allowed);
    the pass starts on .rh-handoff-card--on (own observer) or an ancestor [data-reveal].is-visible. */
 .rh-armed .rh-handoff-card__bubble { opacity: 0; transform: translateY(8px); }
@@ -31,33 +31,33 @@
 .rh-handoff-card--on .rh-handoff-card__bubble,
 [data-reveal].is-visible .rh-handoff-card__bubble { animation-name: rh-handoff-card-rise; }
 .rh-handoff-card--on .rh-handoff-card__bubble--buyer,
-[data-reveal].is-visible .rh-handoff-card__bubble--buyer { animation-delay: .2s; }
+[data-reveal].is-visible .rh-handoff-card__bubble--buyer { animation-delay: .05s; }
 .rh-handoff-card--on .rh-handoff-card__bubble--bot,
-[data-reveal].is-visible .rh-handoff-card__bubble--bot { animation-delay: .8s; }
+[data-reveal].is-visible .rh-handoff-card__bubble--bot { animation-delay: .35s; }
 
 .rh-handoff-card--on .rh-handoff-card__trigger,
 [data-reveal].is-visible .rh-handoff-card__trigger {
   animation-name: rh-handoff-card-pop;
-  animation-delay: .5s;
+  animation-delay: .2s;
   animation-timing-function: cubic-bezier(.16, .9, .22, 1.12);
 }
 
 .rh-handoff-card--on .rh-handoff-card__link,
 [data-reveal].is-visible .rh-handoff-card__link {
   animation-name: rh-handoff-card-grow;
-  animation-delay: 1.2s;
-  animation-duration: .4s;
+  animation-delay: .55s;
+  animation-duration: .3s;
 }
 .rh-handoff-card--on .rh-handoff-card__link i,
 [data-reveal].is-visible .rh-handoff-card__link i {
-  animation: rh-handoff-card-drop .6s 1.25s ease-in both;
+  animation: rh-handoff-card-drop .45s .58s ease-in both;
 }
 
 .rh-handoff-card--on .rh-handoff-card__card,
 [data-reveal].is-visible .rh-handoff-card__card {
   animation-name: rh-handoff-card-land;
-  animation-delay: 1.5s;
-  animation-duration: .8s;
+  animation-delay: .65s;
+  animation-duration: .7s;
   animation-timing-function: cubic-bezier(.16, .9, .22, 1.12);
 }
 
@@ -73,35 +73,35 @@
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(1),
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(1) span,
 [data-reveal].is-visible .rh-handoff-card__row:nth-child(1),
-[data-reveal].is-visible .rh-handoff-card__row:nth-child(1) span { animation-delay: 1.9s; }
+[data-reveal].is-visible .rh-handoff-card__row:nth-child(1) span { animation-delay: .82s; }
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(2),
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(2) span,
 [data-reveal].is-visible .rh-handoff-card__row:nth-child(2),
-[data-reveal].is-visible .rh-handoff-card__row:nth-child(2) span { animation-delay: 2.25s; }
+[data-reveal].is-visible .rh-handoff-card__row:nth-child(2) span { animation-delay: .92s; }
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(3),
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(3) span,
 [data-reveal].is-visible .rh-handoff-card__row:nth-child(3),
-[data-reveal].is-visible .rh-handoff-card__row:nth-child(3) span { animation-delay: 2.6s; }
+[data-reveal].is-visible .rh-handoff-card__row:nth-child(3) span { animation-delay: 1.02s; }
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(4),
 .rh-handoff-card--on .rh-handoff-card__row:nth-child(4) span,
 [data-reveal].is-visible .rh-handoff-card__row:nth-child(4),
-[data-reveal].is-visible .rh-handoff-card__row:nth-child(4) span { animation-delay: 2.95s; }
+[data-reveal].is-visible .rh-handoff-card__row:nth-child(4) span { animation-delay: 1.12s; }
 
 .rh-handoff-card--on .rh-handoff-card__btn,
-[data-reveal].is-visible .rh-handoff-card__btn { animation-name: rh-handoff-card-rise; animation-delay: 3.35s; }
+[data-reveal].is-visible .rh-handoff-card__btn { animation-name: rh-handoff-card-rise; animation-delay: 1.22s; }
 .rh-handoff-card--on .rh-handoff-card__btn + .rh-handoff-card__btn,
-[data-reveal].is-visible .rh-handoff-card__btn + .rh-handoff-card__btn { animation-delay: 3.45s; }
+[data-reveal].is-visible .rh-handoff-card__btn + .rh-handoff-card__btn { animation-delay: 1.3s; }
 
 /* The dealer takes it: tap ripple, then the button fills coral */
 .rh-handoff-card--on .rh-handoff-card__btn--take,
 [data-reveal].is-visible .rh-handoff-card__btn--take {
   animation-name: rh-handoff-card-rise, rh-handoff-card-take;
-  animation-delay: 3.35s, 4s;
+  animation-delay: 1.22s, 1.7s;
   animation-duration: .6s, .45s;
 }
 .rh-handoff-card--on .rh-handoff-card__tap,
 [data-reveal].is-visible .rh-handoff-card__tap {
-  animation: rh-handoff-card-ripple .6s 3.85s ease-out both;
+  animation: rh-handoff-card-ripple .55s 1.55s ease-out both;
 }
 
 @keyframes rh-handoff-card-rise {
@@ -135,7 +135,7 @@
 }
 @keyframes rh-handoff-card-take {
   from { background: transparent; color: #dc425f; }
-  to { background: #dc425f; color: #fff; opacity: 1; transform: none; }
+  to { background: #c8304e; color: #fff; opacity: 1; transform: none; }
 }
 @keyframes rh-handoff-card-ripple {
   0% { opacity: 0; transform: scale(0); }

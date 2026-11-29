@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logoForLight from "@/assets/brand/righthand-logo-dark.svg";
 import logoForDark from "@/assets/brand/righthand-logo-light.svg";
-import { ctaHref } from "@/config/site";
+import { CTA_SR_SUFFIX, ctaHref, ctaLabel } from "@/config/site";
 import { headerCta, nav, navLinks } from "@/content/site/v2/common";
 import { routeCtaContext } from "./routeCtaContext";
 import { useOtherCtaInView } from "./useOtherCtaInView";
@@ -59,8 +59,8 @@ export const Header = ({ tone = "light" }: HeaderProps) => {
             aria-hidden={ctaHidden || undefined}
             tabIndex={ctaHidden ? -1 : undefined}
           >
-            {headerCta.label}
-            <span className="ci-sr-only"> (opens WhatsApp in a new tab)</span>
+            {ctaLabel(headerCta.label)}
+            <span className="ci-sr-only">{CTA_SR_SUFFIX}</span>
           </a>
           <button
             type="button"

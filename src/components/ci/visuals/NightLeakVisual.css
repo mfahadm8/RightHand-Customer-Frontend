@@ -1,5 +1,5 @@
-/* NightLeakVisual: CI "where revenue leaks" language (dark #232323 panel, coral #dc425f for loss,
-   24px radii, Poppins). Final state is the static frame; motion only runs once armed by JS. */
+/* NightLeakVisual ("Replies when you're busy"): CI dark-panel language (#232323 panel, green for a reply sent,
+   amber for "confirming, no figure", 24px radii, Poppins). Final state is the static frame; motion only once armed. */
 
 .rh-night-leak {
   --rh-night-leak-ease: var(--ci-ease-out, cubic-bezier(.22, 1, .36, 1));
@@ -25,7 +25,7 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 66, 95, .22), rgba(220, 66, 95, 0) 70%);
+  background: radial-gradient(circle, rgba(130, 196, 65, .2), rgba(130, 196, 65, 0) 70%);
   pointer-events: none;
 }
 
@@ -105,9 +105,8 @@
   padding: 10px 12px;
 }
 
-.rh-night-leak-row--lost {
-  border-color: rgba(220, 66, 95, .55);
-  background: rgba(220, 66, 95, .08);
+.rh-night-leak-row--hold {
+  border-color: rgba(240, 180, 80, .35);
 }
 
 .rh-night-leak-avatar {
@@ -159,15 +158,22 @@
   color: #fff;
 }
 
-.rh-night-leak-seen {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, .55);
+.rh-night-leak-reply {
+  position: relative;
+  align-self: flex-end;
+  max-width: 92%;
+  border-radius: 14px 4px 14px 14px;
+  background: #d9fdd3;
+  padding: 7px 11px 18px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #17181c;
 }
 
 .rh-night-leak-ticks {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
   width: 16px;
   height: 10px;
   fill: none;
@@ -177,57 +183,67 @@
   stroke-linejoin: round;
 }
 
-.rh-night-leak-lost {
+.rh-night-leak-note {
+  align-self: flex-end;
   border-radius: 999px;
-  background: #dc425f;
+  background: rgba(130, 196, 65, .18);
   padding: 3px 10px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: #fff;
+  color: #b6e08a;
 }
 
-/* Stale demand strip */
-.rh-night-leak-stale {
+.rh-night-leak-row--hold .rh-night-leak-note {
+  background: rgba(240, 180, 80, .16);
+  color: #f3c77a;
+}
+
+/* Day rule strip */
+.rh-night-leak-day {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
   margin-top: 12px;
-  border: 1px dashed rgba(220, 66, 95, .6);
+  border: 1px dashed rgba(130, 196, 65, .55);
   border-radius: 16px;
   padding: 9px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
-.rh-night-leak-stale-label {
+.rh-night-leak-day-label {
   font-weight: 600;
-  color: rgba(255, 255, 255, .6);
+  color: rgba(255, 255, 255, .7);
 }
 
-.rh-night-leak-stale-unit {
-  color: #fff;
-  text-decoration: line-through;
-  text-decoration-color: rgba(220, 66, 95, .8);
-}
+.rh-night-leak-day-text { color: #fff; }
 
-.rh-night-leak-stale-age {
+.rh-night-leak-day-end {
   margin-left: auto;
   font-weight: 600;
-  color: #dc425f;
+  color: #b6e08a;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 479px) {
   .rh-night-leak-panel { padding: 14px; }
-  .rh-night-leak-bubble { font-size: 12px; }
-  .rh-night-leak-stale-age { margin-left: 0; }
+  .rh-night-leak-head-sub,
+  .rh-night-leak-tag,
+  .rh-night-leak-avatar,
+  .rh-night-leak-meta,
+  .rh-night-leak-note,
+  .rh-night-leak-day { font-size: 12px; }
+  .rh-night-leak-bubble,
+  .rh-night-leak-reply { font-size: 13px; }
+  .rh-night-leak-day-end { margin-left: 0; }
 }
 
-/* Motion: hidden start state only when armed (JS ran, motion allowed). */
+/* Motion: hidden start state only when armed (JS ran, motion allowed). Every beat starts within ~1.3s. */
 .rh-night-leak--armed .rh-night-leak-row,
-.rh-night-leak--armed .rh-night-leak-stale,
-.rh-night-leak--armed .rh-night-leak-lost {
+.rh-night-leak--armed .rh-night-leak-reply,
+.rh-night-leak--armed .rh-night-leak-note,
+.rh-night-leak--armed .rh-night-leak-day {
   opacity: 0;
 }
 
@@ -237,26 +253,21 @@
 
 .rh-night-leak--armed.rh-night-leak--active .rh-night-leak-row {
   animation: rh-night-leak-pop .5s var(--rh-night-leak-pop) both;
-  animation-delay: calc(.2s + var(--rh-night-leak-order, 0) * .38s);
+  animation-delay: calc(.1s + var(--rh-night-leak-order, 0) * .2s);
 }
 
-.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-ticks {
-  animation: rh-night-leak-seen .4s ease-out both;
-  animation-delay: calc(.6s + var(--rh-night-leak-order, 0) * .38s);
+.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-reply {
+  animation: rh-night-leak-pop .5s var(--rh-night-leak-pop) both;
+  animation-delay: calc(.4s + var(--rh-night-leak-order, 0) * .2s);
 }
 
-.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-stale {
-  animation: rh-night-leak-pop .5s var(--rh-night-leak-pop) 1.45s both;
+.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-note {
+  animation: rh-night-leak-pop .4s var(--rh-night-leak-pop) both;
+  animation-delay: calc(.6s + var(--rh-night-leak-order, 0) * .2s);
 }
 
-.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-row--lost {
-  animation:
-    rh-night-leak-pop .5s var(--rh-night-leak-pop) .2s both,
-    rh-night-leak-flag .6s var(--rh-night-leak-ease) 1.9s both;
-}
-
-.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-lost {
-  animation: rh-night-leak-pop .45s var(--rh-night-leak-pop) 1.95s both;
+.rh-night-leak--armed.rh-night-leak--active .rh-night-leak-day {
+  animation: rh-night-leak-pop .5s var(--rh-night-leak-pop) 1.2s both;
 }
 
 @keyframes rh-night-leak-rise {
@@ -269,20 +280,11 @@
   to { opacity: 1; transform: none; }
 }
 
-@keyframes rh-night-leak-seen {
-  from { stroke: rgba(255, 255, 255, .45); }
-  to { stroke: #53bdeb; }
-}
-
-@keyframes rh-night-leak-flag {
-  from { border-color: transparent; background: rgba(255, 255, 255, .04); }
-  to { border-color: rgba(220, 66, 95, .55); background: rgba(220, 66, 95, .08); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rh-night-leak .rh-night-leak-row,
-  .rh-night-leak .rh-night-leak-stale,
-  .rh-night-leak .rh-night-leak-lost {
+  .rh-night-leak .rh-night-leak-reply,
+  .rh-night-leak .rh-night-leak-note,
+  .rh-night-leak .rh-night-leak-day {
     opacity: 1;
     animation: none;
   }

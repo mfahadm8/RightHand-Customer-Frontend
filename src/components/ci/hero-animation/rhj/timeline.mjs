@@ -103,13 +103,15 @@ const PHONE_ON = "transform:none;";
 const PHONE_DIM = "transform:scale(.97);";
 const PHONE_FAR = "transform:scale(.95);";
 const IN_ON = "opacity:1;";
-const IN_DIM = "opacity:.72;";
-const IN_FAR = "opacity:.6;";
+const IN_DIM = "opacity:.5;"; // MOTION-SPEC focus beats: the chat steps back to about 40-50% under a card
+const IN_FAR = "opacity:.4;";
 
 /** Focus windows (seconds) when a card sits over the phone: [in, out], and when the morning starts. */
 const ASK = [9.4, 17.0];
 const HAND = [27.4, 33.4];
 const HOT = 33.7;
+/** The dealer taps Haan. */
+const TAP = 12.3;
 
 const focus = (on, dim, far) => [
   [0, on], [ASK[0] - 0.1, on, GROW_EASE], [ASK[0] + 0.25, dim], [ASK[1], dim, GROW_EASE], [ASK[1] + 0.3, on],
@@ -137,6 +139,13 @@ export const TIMELINE = {
     [END + 0.5, "opacity:1; transform:none;"], [DURATION, "opacity:1; transform:none;"],
   ],
   day: pop(HOT, END, "left"),
+  // The time inside the night chip moves with the story: 11:40 (buyer asks), 11:42 (Haan tapped), 11:44 (visit ask).
+  t40: [
+    [0, "opacity:1;"], [TAP - 0.15, "opacity:1;"], [TAP, "opacity:0;"],
+    [END + 0.1, "opacity:0;"], [END + 0.5, "opacity:1;"], [DURATION, "opacity:1;"],
+  ],
+  t42: [[0, "opacity:0;"], [TAP - 0.15, "opacity:0;"], [TAP, "opacity:1;"], [22.0, "opacity:1;"], [22.15, "opacity:0;"], [DURATION, "opacity:0;"]],
+  t44: [[0, "opacity:0;"], [22.0, "opacity:0;"], [22.15, "opacity:1;"], [END, "opacity:1;"], [END + 0.1, "opacity:0;"], [DURATION, "opacity:0;"]],
 
   // 1. Buyer at 11:40 pm: m1 is static (seeded) in the component.
 
@@ -154,8 +163,8 @@ export const TIMELINE = {
   "ask-b1": pop(11.4, ASK[1], "up"),
   "ask-b2": pop(11.5, ASK[1], "up"),
   "ask-b3": pop(11.6, ASK[1], "up"),
-  "ask-rip": ripple(12.3),
-  "ask-press": press(12.32, ASK[1] + 0.3),
+  "ask-rip": ripple(TAP),
+  "ask-press": press(TAP + 0.02, ASK[1] + 0.3),
   "ask-foot": type(12.65, 34, ASK[1] + 0.3),
 
   // 4. Buyer gets the confirmed demand, then asks for a visit and the owner
@@ -185,7 +194,6 @@ export const TIMELINE = {
   "hot-r2": pop(34.45, END, "left"),
   "hot-b1": pop(34.6, END, "up"),
   "hot-b2": pop(34.7, END, "up"),
-  callout: pop(35.0, END, "right"),
 };
 
 /** Returns the CSS split into files under 300 lines (repo rule), in clock order. */

@@ -8,28 +8,33 @@ export interface HandoffCardVisualProps {
   className?: string;
 }
 
-/** The handoff card, split into the lines it builds up in. Joined with spaces it reads exactly as product-facts 2.10. */
+/**
+ * The handoff card (product-facts 2.10: "Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit."), split into
+ * labelled lines. QA round 2: no leftover punctuation from the one-line form, and "Visit: Saturday", not "Sat visit".
+ */
 const CARD_ROWS = [
-  { key: "Buyer", text: "Ali (…4521):" },
-  { key: "Wants", text: "DHA 6, 10 marla," },
-  { key: "Budget", text: "~1.5 crore cash," },
-  { key: "Visit", text: "Sat visit." },
+  { key: "Buyer", text: "Ali (…4521)" },
+  { key: "Wants", text: "DHA 6, 10 marla" },
+  { key: "Budget", text: "~1.5 crore cash" },
+  { key: "Visit", text: "Saturday" },
 ] as const;
 
 const ARIA_LABEL =
-  "Illustrative handoff. A buyer asks for a final price, RightHand tells him Imran will reply here personally, " +
-  "and the dealer's WhatsApp gets a short card: Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit. " +
+  "Illustrative handoff. A buyer asks for a final price, RightHand tells him Imran will reply here himself, " +
+  "and the dealer's WhatsApp gets a short card: Ali (…4521), wants DHA 6, 10 marla, budget about 1.5 crore cash, visit Saturday. " +
   "Buttons: Main sambhalta hoon, Bot continue.";
 
 /**
  * HandoffCardVisual: the warm-buyer handoff (product-facts 2.10), in the Calls Insight post-call card language.
  *
- * What it shows: the buyer chat hits a handoff trigger ("final"), the buyer gets the exact handoff line "Imran will
- * reply here personally. Imran khud yahan jawab denge.", then a white card lands on the dealer's WhatsApp and builds
- * up line by line: "Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit." (same buyer as the home hero) with [Main sambhalta hoon] (tapped) / [Bot continue].
+ * What it shows: the buyer chat hits a handoff trigger ("final"), the buyer gets the Roman Urdu half of the handoff
+ * line ("Imran sahab khud yahan jawab denge."; QA round 2: the English + Urdu pair read like a translation bug in a
+ * mockup), then a white card lands on the dealer's WhatsApp and builds up line by line: Buyer Ali (…4521), Wants DHA 6,
+ * 10 marla, Budget ~1.5 crore cash, Visit Saturday (same buyer as the home hero) with [Main sambhalta hoon] (tapped) /
+ * [Bot continue]. Below 768px the card drops its fixed aspect and grows with its content, so nothing is clipped.
  * Where it is used: Home AfterReplySection coachVisual (dark wide card; full width below 768px). Features FeatureRowsSection row "handoff" (light row; the visual brings its own dark panel).
  *
- * Motion: one pass, CSS keyframes, starts when an ancestor [data-reveal] gets .is-visible or on its own
+ * Motion: one pass of about 1.3s to the last entry (MOTION-SPEC budget), CSS keyframes, starts when an ancestor [data-reveal] gets .is-visible or on its own
  * IntersectionObserver. Start states only under .rh-armed, so SSR, no-JS and reduced motion show the final frame.
  */
 export const HandoffCardVisual = ({ className = "" }: HandoffCardVisualProps) => {
@@ -53,7 +58,7 @@ export const HandoffCardVisual = ({ className = "" }: HandoffCardVisualProps) =>
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.25 },
+      { rootMargin: "0px 0px 15% 0px", threshold: 0 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -75,7 +80,7 @@ export const HandoffCardVisual = ({ className = "" }: HandoffCardVisualProps) =>
             <i className="rh-handoff-card__trigger">final</i>
           </p>
           <p className="rh-handoff-card__bubble rh-handoff-card__bubble--bot">
-            Imran will reply here personally. Imran khud yahan jawab denge.
+            Imran sahab khud yahan jawab denge.
           </p>
         </div>
 

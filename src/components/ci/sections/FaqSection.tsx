@@ -58,7 +58,7 @@ export const FaqSection = ({ content, defaultOpen = 1 }: FaqSectionProps) => {
           {content.note.links.map((link, i) => (
             <span key={link.to}>
               {i > 0 && " · "}
-              <Link to={link.to} className="underline underline-offset-4">
+              <Link to={link.to} className="rh-inline-link underline underline-offset-4">
                 {link.label}
               </Link>
             </span>

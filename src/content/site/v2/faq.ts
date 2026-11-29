@@ -50,7 +50,7 @@ export const onboardingFaq: FaqSectionContent = {
   description: "Time, payment, stopping and your data. Settle them here before you message us.",
   items: [
     {
-      q: "How long does setup take?",
+      q: "What does setup involve?",
       a: "Connecting is a few taps on your phone: open our link, log in to Facebook, confirm. Then staff draft your stock from your chats, and nothing is quoted until you confirm it.",
     },
     {

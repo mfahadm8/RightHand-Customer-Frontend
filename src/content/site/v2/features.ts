@@ -12,9 +12,9 @@ const CTA = { label: "Start on WhatsApp", context: "features" } as const;
 export const featuresContent: FeaturesContent = {
   hero: {
     eyebrow: "What RightHand does on your number",
-    title: "One-tap stock checks, handoff cards and a hot list.",
+    title: "Buyers get answers. You get the warm ones.",
     description:
-      "New buyers get a reply on your own WhatsApp number when you can't. These are the tools behind those chats, and what lands on your phone.",
+      "One-tap stock checks, handoff cards and a hot list, all on your own WhatsApp number. Here is what each one does.",
     cta: CTA,
   },
   whoFor: {
@@ -36,7 +36,7 @@ export const featuresContent: FeaturesContent = {
       {
         icon: "coverage",
         title: "Stock that moves every week",
-        body: "Much of your stock is co-broked. Demands change, plots sell elsewhere, and old rates need closing fast.",
+        body: "Much of your stock is co-broked. Demands change, plots sell elsewhere, and old rates need updating fast.",
       },
     ],
   },
@@ -45,7 +45,7 @@ export const featuresContent: FeaturesContent = {
       {
         id: "answer",
         eyebrow: "Buyers get an answer",
-        title: "New buyers get a reply on your number when you can't.",
+        title: "Every new buyer gets a reply on your number.",
         paragraphs: [
           "By day it waits **6 minutes** for you to reply first (you can set 1 to 15). At night it replies in about 15 seconds, one question at a time, in your tone.",
           "Old clients, saved contacts and staff phones stay yours: it never answers them. Asked if it is a bot, it says plainly it is an automated assistant.",
@@ -56,7 +56,7 @@ export const featuresContent: FeaturesContent = {
         eyebrow: "Buyers hear only your demand",
         title: "No buyer hears a demand you didn't confirm.",
         paragraphs: [
-          "Not confirmed in 2 days? Your phones get one ask: **Haan**, **Rate badla** or **Bik gaya**. The first tap, yours or your munshi's, reaches every buyer waiting on that unit.",
+          "Not confirmed in 2 days? Your phone (or your munshi's) gets one ask: **Haan**, **Rate badla** or **Bik gaya**. The first tap, yours or your munshi's, reaches every buyer waiting on that unit.",
           "If nobody taps in 20 minutes, the buyer is told you will reply yourself. To change stock, type `DHA 6 10 marla bik gaya` and tap **Theek hai**.",
           "*Coming soon:* stock updates by voice note.",
         ],
@@ -64,18 +64,18 @@ export const featuresContent: FeaturesContent = {
       {
         id: "handoff",
         eyebrow: "You take the deal talk",
-        title: "When a buyer is ready to deal, the chat comes to you.",
+        title: "Ready to deal? The chat comes to you.",
         paragraphs: [
           "Bargaining, token, a call request or asking for the owner: the buyer is told you will reply personally, and your phones get a short card with area, size, budget and visit day.",
-          "It never bargains and never answers payment, NOC or transfer questions. Voice notes and photos come straight to you.",
+          "It never bargains and never answers payment, NOC or transfer questions. Voice notes and photos without text come straight to you.",
         ],
       },
       {
         id: "hotlist",
         eyebrow: "You know who to call",
-        title: "See which plots buyers want, and which buyers to tell.",
+        title: "See which plots buyers want, and who to tell.",
         paragraphs: [
-          "Type `hot` for the units buyers asked about most in the last 3 days, with demand, asks and when you last confirmed. One tap confirms them all.",
+          "Type `hot` for the units buyers asked about most in the last 3 days, with demand, how many buyers asked, and when you last confirmed. One tap confirms them all.",
           "Add a plot or lower a demand, and type `buyers 12` for up to 5 past buyers who fit, each with a ready message you send yourself.",
           "*Coming soon:* the hot list arriving by itself every morning.",
         ],
@@ -88,6 +88,6 @@ export const featuresContent: FeaturesContent = {
     description:
       "Send us a WhatsApp and we help you connect on your phone. No QR code, no credit card. Then PKR 15,000 a month, or 25,000 for an office. All WhatsApp and server costs are ours.",
     cta: CTA,
-    imageAlt: "Dealer checking a RightHand card on his phone",
+    imageAlt: "Illustrative: a buyer on your WhatsApp number gets your demand, confirmed at 11:42 pm",
   },
 };

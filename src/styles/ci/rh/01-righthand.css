@@ -183,10 +183,11 @@
     padding-bottom: 56px;
     gap: 24px;
   }
-  /* The grey hero panel stopped at the 80px container padding; extend its colour to the viewport edge. */
-  .ci-site .ci-home-hero__visual {
-    box-shadow: 0 0 0 100vmax #f6f6f6;
-    clip-path: inset(0 -100vmax 0 0);
+  /* QA r2 home #12: the grey panel stops at the container like Calls Insight (no bleed to the viewport edge),
+     and the copy is top-aligned so the H1 sits higher instead of floating mid-column. */
+  .ci-site .ci-home-hero__copy {
+    justify-content: flex-start;
+    padding-top: 80px;
   }
 }
 @media (min-width: 768px) {

@@ -29,7 +29,8 @@ const MAX_QUESTIONS = Math.max(...ROWS.map((row) => row.questions));
 /**
  * DemandBarsVisual: the hot list the dealer gets when he types `hot` on RightHand's number (product-facts 2.5):
  * the units buyers asked about most in the last 3 days, each with its demand, how many questions and when it was
- * last confirmed, drawn as CI pill bars that grow with the Calls Insight cost-bar timing (720 ms, 105 ms stagger).
+ * last confirmed ("4 buyers asked", not "4 asks"), drawn as CI pill bars (600 ms grow, 90 ms stagger; the whole
+ * sequence has started by ~1.3s, MOTION-SPEC budget).
  * It ends on the match line from 2.9: after the dealer lowers #15's demand (read back, [Theek hai] tapped),
  * RightHand says "N buyers ne milta julta poocha tha — 'buyers <code>' likhein" and the #15 bar is highlighted.
  * Not a morning push (that is coming soon).
@@ -62,7 +63,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
         setOn(true);
         observer.disconnect();
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.25 },
+      { rootMargin: "0px 0px 15% 0px", threshold: 0 },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -103,7 +104,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
                   <span className="rh-demand-bars-bar" />
                 </div>
                 <div className="rh-demand-bars-meta">
-                  {row.questions} {row.questions === 1 ? "ask" : "asks"} · {row.confirmed}
+                  {row.questions} {row.questions === 1 ? "buyer asked" : "buyers asked"} · {row.confirmed}
                 </div>
               </li>
             ))}

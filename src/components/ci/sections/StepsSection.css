@@ -5,13 +5,14 @@
   justify-content: center;
   align-items: center;
   height: auto;
-  padding: 24px;
+  padding: 40px 24px 24px;
 }
 
+/* QA r2: no overflow clip here. It cut the "Illustrative" tag that sits on the phone's top edge in half. The
+   phone is also larger so it fills the panel instead of floating in a mostly empty dark box. */
 .pricing-image-placeholder.rh-steps-visual > * {
-  width: min(100%, 300px);
+  width: min(100%, 360px);
   border-radius: 16px;
-  overflow: hidden;
 }
 
 /* Fixed panel height on desktop so the detail card does not jump between steps (DemandBars is the tallest). */
@@ -20,6 +21,6 @@
 }
 
 @media (max-width: 480px) {
-  .pricing-image-placeholder.rh-steps-visual { padding: 16px; }
-  .pricing-image-placeholder.rh-steps-visual > * { width: min(100%, 260px); }
+  .pricing-image-placeholder.rh-steps-visual { padding: 32px 12px 16px; }
+  .pricing-image-placeholder.rh-steps-visual > * { width: min(100%, 300px); }
 }

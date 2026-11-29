@@ -34,3 +34,4 @@ import "./inner/09-inner-pages.css";
 import "./inner/10-inner-pages.css";
 import "./about/01-about.css";
 import "./rh/01-righthand.css";
+import "./rh/02-righthand.css";

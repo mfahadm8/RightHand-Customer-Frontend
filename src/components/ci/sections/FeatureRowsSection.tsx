@@ -23,7 +23,7 @@ const Row = ({ row, visual, reverse }: RowProps) => (
     <div className="flex-1 space-y-8 about-text">
       <div>
         <p className="md:text-[20px] mb-3 text-[16px] font-medium text-[#4F7D22]">{row.eyebrow}</p>
-        <h2 className="text-[38px] md:text-[64px] font-[700] text-[#232323] mt-4 leading-[1.2]">{row.title}</h2>
+        <h2 className="text-4xl md:text-5xl font-[700] text-[#232323] mt-4 leading-[1.15]">{row.title}</h2>
       </div>
       <div className="space-y-4 text-[#6A6969] text-[18px] leading-[1.5]">
         {row.paragraphs.map((p) => (

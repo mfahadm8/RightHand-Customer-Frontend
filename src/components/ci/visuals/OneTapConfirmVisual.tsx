@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { useScrollReveal } from "../useScrollReveal";
+import { useVisualReveal } from "./useVisualReveal";
 import { armedClass, useArmed } from "./useArmed";
 import "./OneTapConfirmVisual.css";
 
@@ -17,14 +17,18 @@ export interface OneTapConfirmVisualProps {
  * hears the demand with its confirm time ("token se pehle tak"). Tagged "Illustrative".
  * Where it is used: Home AfterReplySection `practiceVisual` (red card); Features FeatureRowsSection row "confirm".
  *
- * Motion: a one-shot sequence in the CI reveal style (HomeMotion curves). It starts when its own [data-reveal]
+ * Layout (QA round 2): the "Illustrative" tag sits in flow above the phone (never clipped by the slot); the
+ * chip row wraps instead of clipping at 375px; the finger rests at Haan's lower-right and the ripple is a ring,
+ * so the label stays readable. Times are early evening (6:08 / 6:10 pm): the dealer is awake when he taps.
+ *
+ * Motion: a one-shot sequence in the CI reveal style (HomeMotion curves), every beat started within ~1.3s. It starts when its own [data-reveal]
  * stage gets .is-visible from useScrollReveal (scoped to this instance), or when an ancestor [data-reveal]
  * is visible. Reduced motion shows the final frame. SSR safe: nothing reads window/document during render.
  */
 export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps) => {
   const id = useId();
   const armed = useArmed();
-  useScrollReveal(`[data-rh-one-tap-confirm="${id}"]`);
+  useVisualReveal(`[data-rh-one-tap-confirm="${id}"]`);
 
   return (
     <figure
@@ -48,28 +52,28 @@ export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps
             <div className="rh-one-tap-confirm-ask">
               <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--in">
                 Buyer waiting: #12 DHA 6, 10 marla still PKR 1.5 crore?
-                <time>11:40</time>
+                <time>6:08 pm</time>
               </p>
               <div className="rh-one-tap-confirm-buttons">
                 <span className="rh-one-tap-confirm-btn rh-one-tap-confirm-btn--tap">
                   Haan
                   <i className="rh-one-tap-confirm-ripple" />
+                  <span className="rh-one-tap-confirm-finger" />
                 </span>
                 <span className="rh-one-tap-confirm-btn">Rate badla</span>
                 <span className="rh-one-tap-confirm-btn">Bik gaya</span>
-                <span className="rh-one-tap-confirm-finger" />
               </div>
             </div>
 
             <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--out">
               Haan
-              <time>11:42 <b>✓✓</b></time>
+              <time>6:10 pm <b>✓✓</b></time>
             </p>
 
             <div className="rh-one-tap-confirm-saved">
               <p className="rh-one-tap-confirm-bubble rh-one-tap-confirm-bubble--in">
                 #12 confirmed at PKR 1.5 crore.
-                <time>11:42</time>
+                <time>6:10 pm</time>
               </p>
               <span className="rh-one-tap-confirm-undo">
                 Undo <em>10 min</em>
@@ -80,7 +84,7 @@ export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps
 
         <div className="rh-one-tap-confirm-buyer">
           <span className="rh-one-tap-confirm-buyer-label">Buyer's chat</span>
-          <p>Demand PKR 1.5 crore, confirmed today 11:42. Token se pehle tak.</p>
+          <p>Demand PKR 1.5 crore hai, confirmed aaj 6:10 pm. Token se pehle tak.</p>
         </div>
       </div>
     </figure>

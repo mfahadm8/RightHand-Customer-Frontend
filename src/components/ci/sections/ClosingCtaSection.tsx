@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import womanImg from "@/assets/ci/security/image-10.png";
 import type { ClosingCtaContent } from "@/content/site/v2/types";
 import { CiCta } from "../CiCta";
+import { RhPhotoCard } from "../RhPhotoCard";
+import { PortraitBarsVisual } from "./PortraitBarsVisual";
 
 export interface ClosingCtaSectionProps {
   content: ClosingCtaContent;
-  /** Left column (desktop only in CI). Defaults to the CI placeholder photo. */
+  /** Left column (desktop only in CI). Defaults to the CI portrait frame with a RightHand "your number" card (no CI stock photo). */
   visual?: ReactNode;
 }
 
@@ -15,11 +16,21 @@ export const ClosingCtaSection = ({ content, visual }: ClosingCtaSectionProps) =
     <div className="sec-cta-final-container">
       <div className="w-fit md:w-1/2 md:flex justify-center md:justify-start hidden">
         {visual ?? (
-          <img
-            src={womanImg}
+          <PortraitBarsVisual
             alt={content.imageAlt}
-            className="h-[auto] object-contain rounded-[8px] mr-auto max-w-[362px]"
-            loading="lazy"
+            portraitFrame
+            className="mr-auto max-w-[362px]"
+            foreground={
+              <RhPhotoCard
+                centered
+                title="Your number · WhatsApp Business"
+                rows={[
+                  { strong: "Same number", text: "your buyers already have it" },
+                  { strong: "Business app", text: "stays on your phone" },
+                  { strong: "Connected", text: "no QR code, no new number" },
+                ]}
+              />
+            }
           />
         )}
       </div>

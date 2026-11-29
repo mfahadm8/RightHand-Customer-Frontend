@@ -1,0 +1,338 @@
+
+/* =====================================================================================================
+   QA round 2 (shell)
+   ===================================================================================================== */
+
+/* ---------- Contrast: green eyebrows on light backgrounds (motion-a11y #2a) ---------- */
+/* #82c441 on #f6f6f6 was 1.96:1. #3f7a1e is about 5.0:1 on #f6f6f6 and on white. */
+.ci-site .section-subtitle-green {
+  color: #3f7a1e;
+}
+
+/* ---------- Contrast: white text on pink fills (motion-a11y #2b) ---------- */
+/* The "Still PKR 1.5 crore?" chat pill: #dc425f with 70% white text was well under 4.5:1. */
+.ci-site .agent-bubble {
+  background-color: #c8304e;
+}
+.ci-site .agent-bubble p {
+  opacity: 1;
+  color: #fff;
+}
+.ci-site .agent-avatar-demo {
+  background-color: #c8304e;
+  border-color: #a92440;
+}
+/* Pink "Every busy week" kicker on #232323 was 3.73:1 (motion-a11y #2c). */
+.ci-site .sec-stats-highlight p {
+  color: #f07a90;
+}
+/* Stat highlight showed 2s after its section (MOTION-SPEC budget is under 1.3s): show it with the section. */
+.ci-site .sec-stats-highlight {
+  animation-duration: 0.7s;
+  animation-delay: 0.2s;
+}
+
+/* ---------- Home "Asks you before it quotes": chip strip inset and rounded on both sides (home #8) ---------- */
+.ci-site .unlock-card--repeat .user-bubble {
+  border-radius: 24px;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.ci-site .unlock-card--repeat .user-bubble ul li {
+  flex-shrink: 0;
+}
+@media (max-width: 400px) {
+  .ci-site .unlock-card--repeat .user-bubble {
+    padding: 10px;
+  }
+  .ci-site .unlock-card--repeat .user-bubble ul li {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+/* RightHand mark in the timeline hub and the assistant avatar (home #9). */
+.ci-site .rh-mark {
+  display: block;
+  width: 60%;
+  height: auto;
+}
+.ci-site .agent-avatar-demo .rh-mark {
+  width: 24px;
+}
+
+/* ---------- Section headings: readable leading and a gap before subtitles (home #7, #11) ---------- */
+.ci-site :is(.section-title, .section-title-dark, .sec-threatscape-title, .sec-cta-final-title) {
+  line-height: 1.15;
+}
+.ci-site :is(.section-title, .section-title-dark) + :is(.section-description, .section-description-dark) {
+  margin-top: 12px;
+}
+@media (max-width: 768px) {
+  .ci-site :is(.section-title, .section-title-dark) + :is(.section-description, .section-description-dark) {
+    margin-top: 16px;
+  }
+}
+
+/* ---------- Tap targets: logos and inline links (mobile #9) ---------- */
+.ci-site .logo-wrapper,
+.ci-site .footer-logo-wrapper {
+  min-height: 44px;
+  min-width: 44px;
+}
+.ci-site .rh-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------- Steps section: centred header block, list and panel top-aligned (home #5) ---------- */
+.ci-site .pricing-header {
+  text-align: center;
+}
+.ci-site .pricing-header .section-description {
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 769px) {
+  .ci-site .pricing-content {
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Split note / rules card: room for the last row (motion-a11y #10) ---------- */
+.ci-site .sec-cta-activate-image-wrapper {
+  padding-bottom: 32px;
+}
+
+/* ---------- Mobile home hero: less padding so the journey visual starts higher (mobile #1) ---------- */
+@media (max-width: 480px) {
+  .ci-site .ci-home-hero__copy {
+    padding-top: 20px;
+    gap: 14px;
+  }
+  .ci-site .ci-home-hero__visual {
+    padding-top: 12px;
+  }
+}
+
+/* ---------- Cost timeline (replaces the masked figure and rising bars, inner #2) ---------- */
+.rh-cost-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--rh-cost-steps, 6), minmax(0, 1fr));
+  gap: 16px;
+  margin: 48px 0 40px;
+  padding: 0;
+  list-style: none;
+}
+.rh-cost-timeline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), #dc425f);
+}
+.rh-cost-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.15;
+  transform: translateY(12px);
+  transition: opacity 0.65s var(--ci-ease-out), transform 0.75s var(--ci-ease-out);
+  transition-delay: calc(var(--rh-step, 0) * 105ms);
+}
+.rh-cost-timeline.is-on .rh-cost-step {
+  opacity: 1;
+  transform: none;
+}
+.rh-cost-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: #232323;
+}
+.rh-cost-step:last-child .rh-cost-dot {
+  border-color: #f07a90;
+  background: #dc425f;
+  box-shadow: 0 0 18px rgba(220, 66, 95, 0.6);
+}
+.rh-cost-step:last-child {
+  color: #fff;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .rh-cost-timeline {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin: 32px 0;
+  }
+  .rh-cost-timeline::before {
+    left: 11px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), #dc425f);
+  }
+  .rh-cost-step {
+    flex-direction: row;
+    align-items: center;
+  }
+  .rh-cost-dot {
+    flex: 0 0 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh-cost-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+html:not(.js) .rh-cost-step {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- RightHand stand-ins for Calls Insight photos (home #1, inner #1) ---------- */
+/* A product card drawn over the CI portrait-bars and orbit frames, in the slot the CI cut-out photo used. */
+.rh-photo-card {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  z-index: 3;
+  width: min(80%, 320px);
+  transform: translateX(-50%);
+  padding: 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: #232323;
+  box-shadow: 0 18px 48px rgba(17, 18, 24, 0.22);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rh-photo-card--center {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+.rh-photo-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a3d46;
+}
+.rh-photo-card__badge {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 999px;
+  background: #82c441;
+  color: #17181c;
+}
+.rh-photo-card__badge .rh-mark {
+  width: 18px;
+}
+.rh-photo-card__tag {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f2f4;
+  color: #5f6268;
+  font-size: 12px;
+  font-weight: 500;
+}
+.rh-photo-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rh-photo-card__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f6f6f6;
+}
+.rh-photo-card__row b {
+  font-weight: 600;
+}
+.rh-photo-card__check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #3f7a1e;
+}
+
+/* ---------- RightHand mark colour in the timeline hub (home #9) ---------- */
+.ci-site .ai-logo-circle {
+  color: #82c441;
+}
+
+/* ---------- WCAG 2.2.2: decorative Calls Insight loops stop instead of running forever (motion-a11y #1) ---------- */
+/* These loops have no pause control. Each now plays a bounded number of times and rests on its first frame. The
+   hero and journey animations keep their own pause buttons. */
+.ci-site .home-portrait-motion.is-visible .home-portrait-motion-image {
+  animation-iteration-count: 1, 1;
+}
+.ci-site .unlock-motion.is-visible .guidance-orbit-plane {
+  animation-duration: 4.8s;
+  animation-iteration-count: 1;
+}
+.ci-site .home-industry-motion .home-industry-card[data-reveal].is-visible .feature-icon-wrapper {
+  animation-iteration-count: 1, 1;
+}
+.ci-site .home-pricing-motion.is-visible .active-step .pricing-step-number {
+  animation-iteration-count: 2;
+}
+.ci-site .sec-countdown-number {
+  animation-iteration-count: 2;
+}
+
+/* Cost timeline layout: the info box sits in flow above the steps (it floated over the old chart). */
+.ci-site .sec-threatscape-chart-area .sec-info-box {
+  position: relative;
+  top: auto;
+  left: auto;
+  align-self: flex-start;
+  max-width: 520px;
+}
+.ci-site .sec-threatscape-chart-area .rh-cost-timeline {
+  width: 100%;
+}
+@media (max-width: 768px) {
+  .ci-site .sec-threatscape-chart-area .sec-info-box {
+    max-width: 100%;
+  }
+  .ci-site .sec-threatscape-chart-area .sec-countdown-number {
+    font-size: 36px;
+  }
+}
+
+/* ---------- Inner dark heroes on phones: less padding so the visual starts above the fold (mobile #6) ---------- */
+@media (max-width: 480px) {
+  .ci-site .sec-hero-section {
+    padding: 24px 16px 32px;
+  }
+}
+

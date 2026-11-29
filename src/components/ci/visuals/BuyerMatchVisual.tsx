@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { useScrollReveal } from "../useScrollReveal";
+import { useVisualReveal } from "./useVisualReveal";
 import { armedClass, useArmed } from "./useArmed";
 import "./BuyerMatchVisual.css";
 
@@ -26,7 +26,7 @@ const MATCHES = [
 export const BuyerMatchVisual = ({ className = "" }: BuyerMatchVisualProps) => {
   const id = useId();
   const armed = useArmed();
-  useScrollReveal(`[data-rh-buyer-match="${id}"]`);
+  useVisualReveal(`[data-rh-buyer-match="${id}"]`);
 
   return (
     <figure

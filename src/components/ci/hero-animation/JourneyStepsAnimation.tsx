@@ -101,7 +101,7 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
       <div
         className="rhjs-stage"
         role="img"
-        aria-label="Illustrative journey in six steps. At 11:40 pm a new buyer asks about a 10 marla plot in DHA 6 on your WhatsApp number. RightHand replies in your tone within seconds. You confirm the demand with one tap. The buyer gets the demand with the time you confirmed it. When the buyer starts bargaining, you get a short handoff card. When you type hot, you get the units buyers asked about most."
+        aria-label="Illustrative journey in six steps. At 11:40 pm a new buyer asks about a 10 marla plot in DHA 6 on your WhatsApp number. RightHand introduces itself as your assistant, replies in your tone within seconds and says it will confirm the demand. You confirm with one tap. The buyer gets the demand with the time you confirmed it. When the buyer starts bargaining, he is told you will reply personally and you get a short handoff card. When you type hot, you get the units buyers asked about most."
       >
         <div className="rhjs-track" aria-hidden="true">
           <span className="rhjs-rail">
@@ -137,6 +137,11 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
             <Bubble side="in" time="11:40 pm" o={1.4}>
               Cash pe lena hai, is hafte visit kar sakta hoon.
             </Bubble>
+            <div className="rhjs-bubble rhjs-bubble--out rhjs-typing" style={at(2.4)}>
+              <span />
+              <span />
+              <span />
+            </div>
             <Rule o={3.2}>At night it replies in about 15 seconds</Rule>
           </section>
 
@@ -146,7 +151,7 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
               <p>DHA 6 mein 10 marla plot hai? Kitne ka hai?</p>
             </div>
             <Bubble side="out" time="11:40 pm" o={7.9}>
-              Ji zaroor. 10 marla DHA 6 ki demand owner se confirm karke yahin batata hoon. Visit kis din?
+              Ji, main Imran Estate ka assistant hoon. DHA 6, 10 marla ki demand owner se confirm karke yahin batata hoon. Budget kitna hai?
             </Bubble>
             <Rule o={10.2}>On your number, in your tone. By day it waits 6 minutes for you first</Rule>
           </section>
@@ -171,7 +176,7 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
           <section className="rhjs-scene" style={at(STEP * 3)}>
             <SceneHead who="Your WhatsApp number · 11:42 pm" />
             <Bubble side="out" time="11:42 pm" o={21.5}>
-              Demand PKR 1.5 crore hai, aaj 11:42 pm confirm hui, token se pehle tak. Visit kis din karna chahenge?
+              Demand PKR 1.5 crore hai, aaj 11:42 pm confirm hui, token se pehle tak. Is hafte kaunsa din theek rahega?
             </Bubble>
             <span className="rhjs-badge" style={at(23.4)}>
               <i>✓</i>Confirmed 11:42 pm
@@ -182,10 +187,10 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
           <section className="rhjs-scene" style={at(STEP * 4)}>
             <SceneHead who="Buyer bargains · 11:46 pm" />
             <Bubble side="in" time="11:46 pm" o={28.4}>
-              Final kya hai? Thora kam karo.
+              Saturday aa jaunga. Final kya hai? Thora kam karo.
             </Bubble>
             <Bubble side="out" time="11:46 pm" o={29.5}>
-              Imran will reply here personally. Imran khud yahan jawab denge.
+              Imran sahab khud yahan jawab denge.
             </Bubble>
             <div className="rhjs-handoff" style={at(31.2)}>
               <small>Handoff card · to your phone</small>
@@ -208,17 +213,17 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
                 <li style={at(37.1)}>
                   <b>#12 DHA 6, 10 marla</b>
                   <span>1.5 crore</span>
-                  <em>4 asks · confirmed yesterday</em>
+                  <em>4 buyers asked · confirmed yesterday</em>
                 </li>
                 <li style={at(37.6)}>
                   <b>#15 Bahria Town, 5 marla</b>
                   <span>85 lakh</span>
-                  <em>3 asks · confirmed yesterday</em>
+                  <em>3 buyers asked · confirmed yesterday</em>
                 </li>
                 <li style={at(38.1)} className="rhjs-hot-stale">
                   <b>#7 DHA 9 Town, 1 kanal</b>
                   <span>3.2 crore</span>
-                  <em>2 asks · confirmed 4 days ago</em>
+                  <em>2 buyers asked · confirmed 4 days ago</em>
                 </li>
               </ul>
               <div className="rhjs-btns">

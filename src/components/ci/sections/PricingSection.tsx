@@ -14,7 +14,7 @@ const PlanCard = ({ plan, variant }: { plan: PricingPlan; variant: "conversation
   >
     <div className="flex flex-col gap-2">
       <h3 className="text-2xl md:text-3xl font-semibold">{plan.name}</h3>
-      <p className="text-white/70 text-base md:text-lg leading-relaxed">{plan.line}</p>
+      <p className="text-white/70 text-base md:text-lg leading-relaxed lg:min-h-[3.25em]">{plan.line}</p>
     </div>
     <p className="flex items-baseline gap-2">
       <span className="text-3xl md:text-5xl font-[700]">{plan.price}</span>
@@ -43,7 +43,7 @@ export const PricingSection = ({ content, bandVisual }: PricingSectionProps) => 
   >
     <div className="home-proof-heading max-w-4xl">
       <p className="text-[#4F7D22] text-lg md:text-xl font-medium mb-3">{content.eyebrow}</p>
-      <h2 className="text-gray-900 text-2xl md:text-4xl lg:text-5xl font-[700] leading-snug">{content.title}</h2>
+      <h2 className="text-gray-900 text-2xl md:text-4xl lg:text-5xl font-[700] leading-[1.15]">{content.title}</h2>
       <p className="mt-4 text-[#6A6969] text-base md:text-lg leading-relaxed">{content.description}</p>
     </div>
 
@@ -52,10 +52,10 @@ export const PricingSection = ({ content, bandVisual }: PricingSectionProps) => 
       <PlanCard plan={content.plans[1]} variant="evidence" />
     </div>
 
-    <div className="home-proof-conclusion bg-[#DC425F] text-white rounded-3xl p-8 md:p-12 mt-9 w-full max-w-6xl flex flex-col md:flex-row-reverse gap-8 items-center">
+    <div className="home-proof-conclusion bg-[#C8304E] text-white rounded-3xl p-8 md:p-12 mt-9 w-full max-w-6xl flex flex-col md:flex-row-reverse gap-8 items-center">
       <div className="flex-1 flex flex-col items-center md:items-start gap-3 text-center md:text-left">
         {content.band.lines.map((line) => (
-          <p key={line} className="opacity-90 text-base md:text-lg leading-relaxed">
+          <p key={line} className="text-base md:text-lg leading-relaxed">
             {line}
           </p>
         ))}

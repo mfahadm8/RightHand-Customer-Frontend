@@ -18,7 +18,7 @@ export const onboardingContent: OnboardingContent = {
     title: "Connect from your own phone. Keep your number and your app.",
     description:
       "A Connect WhatsApp message arrives in your WhatsApp Business app. Tap it, log in to Facebook and confirm. No QR code and no new number.",
-    details: "First month PKR 5,000 · No credit card · Same number, same phone app",
+    details: "First month PKR 5,000 · No credit card · Same number, WhatsApp Business app",
     cta: CTA,
   },
   setup: {
@@ -29,7 +29,7 @@ export const onboardingContent: OnboardingContent = {
       "A Facebook login, used once for WhatsApp's official connection. Our staff help you create or recover one.",
       "Your stock list or your portal listings, so your plots, files and houses are ready for you to confirm.",
     ],
-    imageAlt: "Person holding a phone, ready to connect",
+    imageAlt: "Illustrative: a one-tap check on your phone, still the same demand, new rate or sold",
   },
   steps: {
     eyebrow: "From first message to first week",
@@ -40,7 +40,7 @@ export const onboardingContent: OnboardingContent = {
     steps: [
       {
         title: "Message us on WhatsApp",
-        body: "Send one message. We show you RightHand on a short call and check it fits how you sell, then agree a time to connect.",
+        body: "Send one message. Our staff reply, answer your questions, and agree a time to connect.",
       },
       {
         title: "Connect on your phone",
@@ -60,7 +60,7 @@ export const onboardingContent: OnboardingContent = {
       },
       {
         title: "Your first week",
-        body: "Type stock changes, tap the checks, type aaj. Staff check replies daily, 10:00 to 23:00. A wrong reply pauses RightHand until fixed.",
+        body: "Type stock changes and tap the checks. Staff check replies daily, 10:00 to 23:00.",
       },
     ],
   },
@@ -69,13 +69,13 @@ export const onboardingContent: OnboardingContent = {
     title: "Your number, your app, your chats and your old clients.",
     description:
       "You still see every message. If you reply in a chat, RightHand sends nothing. Old clients and saved contacts are never answered, and you can switch it off any time.",
-    imageAlt: "Person checking messages on a phone",
+    imageAlt: "Illustrative: your WhatsApp Business inbox, with a saved contact left for you",
   },
   closing: {
-    title: "Bring your WhatsApp. Keep your phone.",
+    title: "Connect today. First month PKR 5,000.",
     description:
-      "Send us one message. We show you RightHand on a short call, then you connect it on your own phone. First month PKR 5,000, no credit card, no lock-in.",
+      "Send us one message. Our staff help you connect on your own phone. No credit card, no lock-in.",
     cta: CTA,
-    imageAlt: "Person sending a message on a phone",
+    imageAlt: "Illustrative: RightHand names past buyers who fit a plot you just added",
   },
 };

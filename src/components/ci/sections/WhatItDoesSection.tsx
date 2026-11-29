@@ -1,20 +1,19 @@
 import type { ReactNode } from "react";
-import aiLogo from "@/assets/ci/images/I1_496_66_633.svg";
-import agentIcon from "@/assets/ci/images/1_517.svg";
-import guidancePerson from "@/assets/ci/images/guidance-person-foreground-v2.png";
 import guidanceOrbitOuter from "@/assets/ci/images/guidance-orbit-outer-complete.svg";
 import guidanceOrbitInner from "@/assets/ci/images/1_589.svg";
 import bookIcon from "@/assets/ci/images/1_595.svg";
 import guidanceNodeLarge from "@/assets/ci/images/1_596.svg";
 import guidanceNodeSmall from "@/assets/ci/images/1_597.svg";
 import type { WhatItDoesContent } from "@/content/site/v2/types";
+import { RhPhotoCard } from "../RhPhotoCard";
+import { RightHandMark } from "../RightHandMark";
 import { TypewriterText } from "../TypewriterText";
 
 export interface WhatItDoesSectionProps {
   content: WhatItDoesContent;
   /** Media slot of the "outcome" card (CI left an empty video thumbnail there). */
   outcomeVisual?: ReactNode;
-  /** Replaces the CI orbit art in the "compare" card. Default keeps the CI art (placeholder photo). */
+  /** Replaces the CI orbit art in the "compare" card. Default keeps the CI orbit art with a RightHand hot-list card. */
   compareVisual?: ReactNode;
 }
 
@@ -24,18 +23,15 @@ const ASK_BUTTONS = ["Haan", "Rate badla", "Bik gaya"] as const;
 /** Ported from Calls Insight home/components/UnlockInsights (classes unchanged). */
 export const WhatItDoesSection = ({ content, outcomeVisual, compareVisual }: WhatItDoesSectionProps) => (
   <section id="unlock-insights" className="unlock-insights-section unlock-motion" data-reveal>
-    <div className="unlock-insights-header">
+    <div className="unlock-insights-header pb-16">
       <p className="section-subtitle-green">{content.eyebrow}</p>
       <h2 className="section-title-dark">{content.title}</h2>
       <p className="section-description-dark">{content.description}</p>
-      <br />
-      <br />
-      <br />
     </div>
     <div className="unlock-insights-body pb-12 pt-16 md:pt-20 ">
       <div className="ai-logo-top" aria-hidden="true">
         <div className="ai-logo-circle">
-          <img src={aiLogo} alt="" />
+          <RightHandMark />
         </div>
       </div>
       <div className="insights-container">
@@ -51,7 +47,7 @@ export const WhatItDoesSection = ({ content, outcomeVisual, compareVisual }: Wha
             <div className="chat-demo space-y-3.5">
               <div className="chat-bubble-demo agent-bubble">
                 <div className="agent-avatar-demo">
-                  <img src={agentIcon} alt="" />
+                  <RightHandMark />
                 </div>
                 <p>
                   <TypewriterText text={content.repeat.chat.assistant} />
@@ -100,14 +96,19 @@ export const WhatItDoesSection = ({ content, outcomeVisual, compareVisual }: Wha
                     <img className="guidance-orbit-node guidance-orbit-node--large" src={guidanceNodeLarge} alt="" />
                     <img className="guidance-orbit-node guidance-orbit-node--small" src={guidanceNodeSmall} alt="" />
                   </div>
-                  <img className="guidance-person-foreground" src={guidancePerson} alt="" loading="lazy" />
+                  {/* RightHand hot list in the slot of the CI stock photo (CI people are not dealers or buyers). */}
+                  <RhPhotoCard
+                    title="RightHand · hot list"
+                    rows={[
+                      { strong: "#12 DHA 6, 10 marla", text: "4 buyers asked" },
+                      { strong: "#7 Bahria Town, 5 marla", text: "2 buyers asked" },
+                    ]}
+                  />
                 </div>
               )}
             </div>
           </div>
         </div>
-        <br />
-        <br />
       </div>
     </div>
   </section>

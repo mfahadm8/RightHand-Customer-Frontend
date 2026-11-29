@@ -18,24 +18,39 @@ export type CtaContext =
   | "planOffice"
   | "notFound";
 
-const HOME_PREFILL = "Assalam o alaikum. I'm a property dealer in ____. I'd like a RightHand demo.";
+/**
+ * Pre-filled first message. It matches the button ("Start on WhatsApp"): the dealer says he wants to start and
+ * names his area. No "____" blanks to edit, no "demo" (the next step is a WhatsApp chat with staff).
+ */
+const HOME_PREFILL = "Assalam o alaikum. I want to start RightHand. My area:";
 
 /** Static prefill text only. Never put personal data in a CTA link. */
 export const PREFILL: Record<CtaContext, string> = {
   home: HOME_PREFILL,
-  howItWorks: "Assalam o alaikum. I read how RightHand works. I'm a dealer in ____ and I'd like a demo.",
-  features: "Assalam o alaikum. I saw the RightHand features page. I'm a dealer in ____ and I'd like a demo.",
-  onboarding: "Assalam o alaikum. I'd like a RightHand demo. I'm a dealer in ____.",
-  planSolo: "Assalam o alaikum. I'm interested in the RightHand Solo plan. I'm a dealer in ____.",
-  planOffice: "Assalam o alaikum. I'm interested in the RightHand Office plan for my office in ____.",
+  howItWorks: "Assalam o alaikum. I read how RightHand works and I want to start. My area:",
+  features: "Assalam o alaikum. I saw the RightHand features and I want to start. My area:",
+  onboarding: HOME_PREFILL,
+  planSolo: "Assalam o alaikum. I want to start RightHand on the Solo plan. My area:",
+  planOffice: "Assalam o alaikum. I want to start RightHand on the Office plan. My office area:",
   notFound: HOME_PREFILL,
 };
+
+/** True when the CTA opens WhatsApp. False on a build without VITE_SALES_WHATSAPP: the CTA then opens email. */
+export const CTA_IS_WHATSAPP: boolean = SALES_WHATSAPP.length > 0;
+
+/** Button label for the one CTA: the content label when WhatsApp is set, an honest "Email us" otherwise. */
+export function ctaLabel(label: string): string {
+  return CTA_IS_WHATSAPP ? label : "Email us";
+}
+
+/** Screen-reader suffix that says where the CTA goes. */
+export const CTA_SR_SUFFIX: string = CTA_IS_WHATSAPP ? " (opens WhatsApp in a new tab)" : " (opens your email app)";
 
 /** The one CTA link: WhatsApp when a sales number is set, otherwise email. It never breaks. */
 export function ctaHref(context: CtaContext): string {
   const text = encodeURIComponent(PREFILL[context]);
   if (SALES_WHATSAPP) return `https://wa.me/${SALES_WHATSAPP}?text=${text}`;
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("RightHand demo")}&body=${text}`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Start RightHand")}&body=${text}`;
 }
 
 /** "+923001234567" style display of the sales number, or "" when unset. */

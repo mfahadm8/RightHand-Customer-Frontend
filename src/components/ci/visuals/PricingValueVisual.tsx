@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { useScrollReveal } from "../useScrollReveal";
+import { useVisualReveal } from "./useVisualReveal";
 import { armedClass, useArmed } from "./useArmed";
 import "./PricingValueVisual.css";
 
@@ -32,7 +32,7 @@ const COVERED = [
 export const PricingValueVisual = ({ className = "" }: PricingValueVisualProps) => {
   const id = useId();
   const armed = useArmed();
-  useScrollReveal(`[data-rh-pricing-value="${id}"]`);
+  useVisualReveal(`[data-rh-pricing-value="${id}"]`);
 
   return (
     <figure

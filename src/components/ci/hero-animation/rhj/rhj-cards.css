@@ -16,6 +16,9 @@
 }
 .rhj-clock--day { color: #326d21; background: #d3edc0; }
 .rhj-clock svg { width: 3cqw; height: 3cqw; }
+/* The time inside the night chip: three stacked labels crossfade on the clock (opacity only). */
+.rhj-clock-t { display: grid; }
+.rhj-clock-t > span { grid-area: 1 / 1; white-space: nowrap; }
 
 .rhj-card {
   position: absolute;
@@ -64,6 +67,7 @@
   height: 8cqw;
   margin: -4cqw 0 0 -4cqw;
   border: .6cqw solid rgba(130,196,65,.9);
+  background: transparent;
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -78,14 +82,15 @@
   white-space: nowrap;
 }
 
-/* 3. One-tap ask, on RightHand's own number, to every registered phone. */
-.rhj-ask { right: 3cqw; top: 44cqw; width: 72cqw; }
+/* 3. One-tap ask, on RightHand's own number, to every registered phone. It covers the empty upper chat, so the
+   buyer's question and the reply stay readable below it. */
+.rhj-ask { right: 4cqw; top: 40cqw; width: 72cqw; }
 
-/* 4. Proof chip under the quote. */
+/* 4. Proof chip, below the phone (never over the confirmed-demand bubble). */
 .rhj-proof {
   position: absolute;
-  right: 3cqw;
-  bottom: 6.5cqw;
+  right: 4cqw;
+  top: 128cqw;
   z-index: 7;
   display: flex;
   padding: 1.4cqw 3cqw 1.4cqw 1.6cqw;
@@ -98,8 +103,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.rhj-proof i,
-.rhj-callout i {
+.rhj-proof i {
   display: grid;
   width: 3.6cqw;
   height: 3.6cqw;
@@ -111,8 +115,9 @@
   font-style: normal;
 }
 
-/* 5. Handoff card (CI dark caller surface, red action). */
-.rhj-hand { right: 3cqw; top: 46cqw; width: 76cqw; color: #fff; background: #232323; }
+/* 5. Handoff card (CI dark caller surface, red action). Docked over the header and the older bubbles, so the confirmed
+   demand, the buyer's visit ask and the handoff line stay visible under it. */
+.rhj-hand { right: 4cqw; top: 15cqw; width: 76cqw; color: #fff; background: #232323; }
 .rhj-hand-k {
   display: inline-block;
   padding: .8cqw 2.2cqw;
@@ -131,7 +136,7 @@
 .rhj-me {
   position: absolute;
   right: 4cqw;
-  top: 26cqw;
+  top: 31cqw;
   z-index: 6;
   padding: 1.5cqw 2.6cqw 1.2cqw;
   border-radius: 3.2cqw 3.2cqw .8cqw 3.2cqw;
@@ -141,7 +146,7 @@
   text-align: right;
 }
 .rhj-me small { display: block; color: rgba(255,255,255,.6); font-size: 1.85cqw; }
-.rhj-hot { right: 3cqw; top: 41cqw; width: 80cqw; }
+.rhj-hot { right: 4cqw; top: 46cqw; width: 80cqw; }
 .rhj-hot-row {
   display: flex;
   margin-top: 1.8cqw;
@@ -166,45 +171,34 @@
   font-weight: 700;
 }
 .rhj-hot-row:first-of-type em { color: #fff; background: #dc425f; }
-.rhj-callout {
-  position: absolute;
-  left: 4cqw;
-  top: 87cqw;
-  z-index: 8;
-  display: flex;
-  padding: 1.6cqw 3.2cqw 1.6cqw 1.8cqw;
-  align-items: center;
-  gap: 1.4cqw;
-  border-radius: 99px;
-  color: #fff;
-  background: #dc425f;
-  box-shadow: 0 2cqw 6cqw rgba(220,66,95,.28);
-  font-size: 2.6cqw;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.rhj-callout i { color: #dc425f; background: #fff; }
 
 /* Narrow slots (phones): bigger type, wider cards, same story. */
+/* Narrow slots (phones, about 340px): meta and badge text at 12px or more, bubble text about 13.5px, and every
+   card inset at least 16px from the stage edge (QA round 2: 10px text, cards 7px from the edge). */
 @container (max-width: 380px) {
-  .rhj-stage { --rhj-fs: 3.5cqw; }
-  .rhj-phone { left: 3cqw; width: 76cqw; }
-  .rhj-ask { width: 80cqw; }
-  .rhj-hand { width: 84cqw; }
-  .rhj-hot { width: 88cqw; }
-  .rhj-card-copy { font-size: 3.6cqw; }
-  .rhj-kicker, .rhj-foot, .rhj-meta, .rhj-phone-head small, .rhj-daychip { font-size: 2.95cqw; }
-  .rhj-tag, .rhj-clock { font-size: 2.95cqw; }
-  .rhj-btn > b { font-size: 3.1cqw; }
-  .rhj-hot-row strong { font-size: 3.3cqw; }
-  .rhj-hot-row small { font-size: 2.95cqw; }
+  .rhj-stage { --rhj-fs: 4cqw; }
+  .rhj-phone { left: 3cqw; width: 78cqw; }
+  .rhj-ask { right: 5cqw; top: 33cqw; width: 82cqw; }
+  .rhj-hand { right: 5cqw; width: 88cqw; }
+  .rhj-hot { right: 5cqw; top: 49cqw; width: 88cqw; }
+  .rhj-me { right: 5cqw; top: 33cqw; }
+  .rhj-proof { right: 5cqw; }
+  .rhj-card { padding: 3.4cqw 3.6cqw; }
+  .rhj-card-copy { font-size: 4cqw; }
+  .rhj-kicker, .rhj-foot, .rhj-meta, .rhj-phone-head small, .rhj-daychip, .rhj-me small { font-size: 3.5cqw; }
+  .rhj-tag, .rhj-clock, .rhj-proof, .rhj-hand-k { font-size: 3.5cqw; }
+  .rhj-btn > b { padding: 1.4cqw 2.2cqw; font-size: 3.6cqw; }
+  .rhj-hot-row strong { font-size: 3.8cqw; }
+  .rhj-hot-row small { font-size: 3.5cqw; white-space: normal; }
+  .rhj-hot-row em { font-size: 3.5cqw; }
+  .rhj-proof i { width: 4.4cqw; height: 4.4cqw; font-size: 3cqw; }
 }
 
-/* Reduced motion: the loop holds the core promise, the one-tap ask with Haan tapped and "Confirmed 11:42 pm"
-   (t = 14.5 s on the 44 s clock). */
+/* Reduced motion: hold the outcome at full contrast (t = 19.6 s on the 44 s clock): the buyer's question, the
+   assistant's reply, "Demand PKR 1.5 crore hai, confirmed 11:42 pm" and the proof chip. The phone is not dimmed here. */
 @media (prefers-reduced-motion: reduce) {
   .rhj-stage:not([data-seek]) {
-    --rhj-delay: -14.5s !important;
+    --rhj-delay: -19.6s !important;
     --rhj-play-state: paused !important;
   }
 }

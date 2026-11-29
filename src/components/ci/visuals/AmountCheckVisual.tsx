@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { useScrollReveal } from "../useScrollReveal";
+import { useVisualReveal } from "./useVisualReveal";
 import { armedClass, useArmed } from "./useArmed";
 import "./AmountCheckVisual.css";
 
@@ -21,7 +21,7 @@ export interface AmountCheckVisualProps {
 export const AmountCheckVisual = ({ className = "" }: AmountCheckVisualProps) => {
   const id = useId();
   const armed = useArmed();
-  useScrollReveal(`[data-rh-amount-check="${id}"]`);
+  useVisualReveal(`[data-rh-amount-check="${id}"]`);
 
   return (
     <figure

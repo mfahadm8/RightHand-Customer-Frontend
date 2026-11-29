@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./FeaturesHeroAnimation.css";
 
 export interface FeaturesHeroAnimationProps {
@@ -56,7 +56,7 @@ const ROWS: Row[] = [
     time: "10:44",
     unread: 3,
     before: "Final kya hai? Thora kam karo",
-    after: "Imran khud yahan jawab denge.",
+    after: "Imran sahab khud yahan jawab denge.",
     label: "handed",
   },
   {
@@ -110,17 +110,42 @@ const STATUS = [
  *
  * Technique: CI hero (CallsInsightHeroAnimation) one shared 24s CSS clock, steps() gates for stacked states,
  * cqw sizing on a 422/634 stage, `seek` freezes a frame. Root carries `ci-motion-own`; under reduced motion the
- * CSS seeks to the resolved frame (21s). SSR safe: no window or document.
+ * CSS seeks to the resolved frame (21s). A pause button (aria-pressed, same pattern as JourneyStepsAnimation) stops
+ * the loop (WCAG 2.2.2), and it pauses itself off screen. SSR safe: browser APIs only inside useEffect.
  */
 export const FeaturesHeroAnimation = ({ seek, className = "" }: FeaturesHeroAnimationProps) => {
   const hasSeek = typeof seek === "number" && Number.isFinite(seek) && seek >= 0;
+  const shellRef = useRef<HTMLElement>(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [offscreen, setOffscreen] = useState(false);
+
+  useEffect(() => {
+    const node = shellRef.current;
+    if (hasSeek || !node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [hasSeek]);
+
+  const paused = hasSeek || userPaused || offscreen;
   const stageStyle = {
     "--rhfh-delay": hasSeek ? `${-(seek % FEATURES_HERO_DURATION)}s` : "0s",
-    "--rhfh-play": hasSeek ? "paused" : "running",
+    "--rhfh-play": paused ? "paused" : "running",
   } as CSSProperties;
 
   return (
-    <figure className={`rhfh-shell ci-motion-own ${className}`}>
+    <figure ref={shellRef} className={`rhfh-shell ci-motion-own ${className}`}>
+      {!hasSeek && (
+        <button
+          type="button"
+          className="rhfh-pause"
+          aria-pressed={userPaused}
+          aria-label={userPaused ? "Play animation" : "Pause animation"}
+          onClick={() => setUserPaused((value) => !value)}
+        >
+          <span aria-hidden="true">{userPaused ? "▶" : "❚❚"}</span>
+        </button>
+      )}
       <div
         className="rhfh-stage"
         style={stageStyle}

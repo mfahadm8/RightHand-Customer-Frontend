@@ -6,6 +6,11 @@ export interface OnboardingPhoneVisualProps {
   className?: string;
 }
 
+const LABEL =
+  "Illustration: connecting RightHand on your own phone. Tap the Connect WhatsApp link RightHand sends, log in to " +
+  "Facebook and confirm your business number, keep using your WhatsApp Business app while past chats come in, and " +
+  "RightHand is connected. No QR code.";
+
 const STEPS = [
   "Tap the link we send on WhatsApp",
   "Confirm your business number",
@@ -25,12 +30,16 @@ const STEPS = [
  * Where it is used: Onboarding, PageHeroSection visual (right column).
  *
  * Motion: CSS keyframes on a 20 s loop (CI cih3 phone/card language, cqw sizing). Starts when the visual
- * enters view (own IntersectionObserver), pauses off screen. The root carries `ci-motion-own`; without JS or
+ * enters view (own IntersectionObserver), pauses off screen, and has a pause/play button (WCAG 2.2.2, same pattern
+ * as the home hero's .rhj-pause: aria-pressed, "Pause animation" / "Play animation"). The text equivalent is a
+ * visually hidden figcaption, so the button is not buried inside a role="img". The root carries `ci-motion-own`; without JS or
  * under reduced motion it shows the final frame (connected). SSR safe: browser APIs only inside useEffect.
  */
 export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualProps) => {
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<"idle" | "play" | "paused">("idle");
+  /** The viewer pressed pause (WCAG 2.2.2). */
+  const [userPaused, setUserPaused] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -47,14 +56,16 @@ export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualP
   }, []);
 
   const stateClass =
-    state === "play" ? " rh-onboarding-phone--play" : state === "paused" ? " rh-onboarding-phone--play rh-onboarding-phone--paused" : "";
+    state === "idle"
+      ? ""
+      : state === "paused" || userPaused
+        ? " rh-onboarding-phone--play rh-onboarding-phone--paused"
+        : " rh-onboarding-phone--play";
 
   return (
     <figure
       ref={ref}
       className={`rh-onboarding-phone ci-motion-own${stateClass} ${className}`}
-      role="img"
-      aria-label="Illustration: connecting RightHand on your own phone. Tap the Connect WhatsApp link RightHand sends, log in to Facebook and confirm your business number, keep using your WhatsApp Business app while past chats come in, and RightHand is connected. No QR code."
     >
       <div className="rh-onboarding-phone__stage" aria-hidden="true">
         <span className="rh-onboarding-phone__glow" />
@@ -122,7 +133,7 @@ export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualP
                 <li>
                   <span className="rh-onboarding-phone__dot rh-onboarding-phone__dot--b" />
                   <span>
-                    <b>Owner</b>
+                    <b>You</b>
                     <small>DHA Phase 6 wala 1 kanal abhi hai</small>
                   </span>
                 </li>
@@ -141,7 +152,7 @@ export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualP
               <span className="rh-onboarding-phone__check" />
               <b className="rh-onboarding-phone__done-title">Connected</b>
               <ul className="rh-onboarding-phone__facts">
-                <li>Same number, same app</li>
+                <li>Same number, WhatsApp Business app</li>
                 <li>You still see every message</li>
                 <li>Old clients stay yours</li>
               </ul>
@@ -166,6 +177,22 @@ export const OnboardingPhoneVisual = ({ className = "" }: OnboardingPhoneVisualP
           <span className="rh-onboarding-phone__chip rh-onboarding-phone__chip--green">No QR code</span>
         </div>
       </div>
+      {state === "idle" ? null : (
+        <button
+          type="button"
+          className="rh-onboarding-phone__pause"
+          aria-pressed={userPaused}
+          aria-label={userPaused ? "Play animation" : "Pause animation"}
+          onClick={() => setUserPaused((paused) => !paused)}
+        >
+          {userPaused ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5Z" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
+          )}
+        </button>
+      )}
+      <figcaption className="rh-onboarding-phone__sr">{LABEL}</figcaption>
     </figure>
   );
 };

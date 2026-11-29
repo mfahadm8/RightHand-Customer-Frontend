@@ -26,7 +26,7 @@
   border-radius: 999px;
   background: #17181c;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -102,9 +102,9 @@
   flex: 0 0 auto;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #dc425f;
+  background: #c8304e;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -120,10 +120,10 @@
   .rh-buyer-match-stage.is-visible [class*="rh-buyer-match-i"] {
     animation: rh-buyer-match-pop .55s cubic-bezier(.16, .9, .22, 1.12) both;
   }
-  .rh-buyer-match-stage.is-visible .rh-buyer-match-i1 { animation-delay: .2s; }
-  .rh-buyer-match-stage.is-visible .rh-buyer-match-i2 { animation-delay: .9s; }
-  .rh-buyer-match-stage.is-visible .rh-buyer-match-i3 { animation-delay: 1.5s; }
-  .rh-buyer-match-stage.is-visible .rh-buyer-match-i4 { animation-delay: 1.75s; }
+  .rh-buyer-match-stage.is-visible .rh-buyer-match-i1 { animation-delay: .05s; }
+  .rh-buyer-match-stage.is-visible .rh-buyer-match-i2 { animation-delay: .35s; }
+  .rh-buyer-match-stage.is-visible .rh-buyer-match-i3 { animation-delay: .65s; }
+  .rh-buyer-match-stage.is-visible .rh-buyer-match-i4 { animation-delay: .85s; }
 }
 
 @keyframes rh-buyer-match-pop {

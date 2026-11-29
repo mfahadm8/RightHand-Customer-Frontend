@@ -5,7 +5,7 @@
 .rh-safety-rules {
   --rh-safety-rules-ease: var(--ci-ease-out, cubic-bezier(.22, 1, .36, 1));
   --rh-safety-rules-pop: var(--ci-ease-pop, cubic-bezier(.16, .9, .22, 1.12));
-  --rh-safety-rules-step: .62s;
+  --rh-safety-rules-step: .2s;
   width: 100%;
   font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
   text-align: left;
@@ -186,13 +186,26 @@
 .rh-safety-rules-dot--handoff {
   width: 16px;
   height: 16px;
-  background: #dc425f;
+  background: #c8304e;
   color: #fff;
 }
 
 .rh-safety-rules-meter-label { margin-left: 4px; font-size: 10px; color: rgba(255, 255, 255, .6); }
 
 .rh-safety-rules-result { font-size: 10.5px; font-weight: 500; color: #cfe4ba; }
+
+/* Phones: 12px floor for labels, badges and meta text (QA round 2). */
+@media (max-width: 479px) {
+  .rh-safety-rules-panel { padding: 14px 14px 18px; }
+  .rh-safety-rules-head-sub,
+  .rh-safety-rules-tag,
+  .rh-safety-rules-who,
+  .rh-safety-rules-meter-label,
+  .rh-safety-rules-result { font-size: 12px; }
+  .rh-safety-rules-bubble { font-size: 13px; }
+  .rh-safety-rules-dot { width: 14px; height: 14px; font-size: 10px; }
+  .rh-safety-rules-dot--handoff { width: 20px; height: 20px; font-size: 12px; }
+}
 
 /* Motion: hidden start state only while armed and not yet active. */
 .rh-safety-rules--armed:not(.rh-safety-rules--active) :is(
@@ -206,14 +219,14 @@
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-ring {
-  animation: rh-safety-rules-ring 2.8s 4.2s ease-out infinite;
+  animation: rh-safety-rules-ring 2.8s 1.6s ease-out 2;
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-card {
-  --rh-safety-rules-at: calc(.3s + var(--rh-safety-rules-order) * var(--rh-safety-rules-step));
+  --rh-safety-rules-at: calc(.1s + var(--rh-safety-rules-order) * var(--rh-safety-rules-step));
   animation:
     rh-safety-rules-card-in .44s var(--rh-safety-rules-at) cubic-bezier(.2, 1.18, .38, 1) both,
-    rh-safety-rules-glow 9s calc(4.4s + var(--rh-safety-rules-order) * 1.8s) ease-in-out infinite;
+    rh-safety-rules-glow 9s calc(2s + var(--rh-safety-rules-order) * 1.8s) ease-in-out 1;
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-icon {
@@ -221,19 +234,19 @@
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-bubble {
-  animation: rh-safety-rules-rise .36s calc(var(--rh-safety-rules-at) + .2s + var(--rh-safety-rules-line) * .18s) var(--rh-safety-rules-ease) both;
+  animation: rh-safety-rules-rise .36s calc(var(--rh-safety-rules-at) + .12s + var(--rh-safety-rules-line) * .1s) var(--rh-safety-rules-ease) both;
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-dot {
-  animation: rh-safety-rules-icon-in .24s calc(var(--rh-safety-rules-at) + .14s + var(--rh-safety-rules-dot) * .05s) var(--rh-safety-rules-pop) both;
+  animation: rh-safety-rules-icon-in .24s calc(var(--rh-safety-rules-at) + .1s + var(--rh-safety-rules-dot) * .03s) var(--rh-safety-rules-pop) both;
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-result {
-  animation: rh-safety-rules-rise .36s calc(var(--rh-safety-rules-at) + .5s) var(--rh-safety-rules-ease) both;
+  animation: rh-safety-rules-rise .36s calc(var(--rh-safety-rules-at) + .3s) var(--rh-safety-rules-ease) both;
 }
 
 .rh-safety-rules--armed.rh-safety-rules--active .rh-safety-rules-check {
-  animation: rh-safety-rules-icon-in .3s calc(var(--rh-safety-rules-at) + .56s) var(--rh-safety-rules-pop) both;
+  animation: rh-safety-rules-icon-in .3s calc(var(--rh-safety-rules-at) + .34s) var(--rh-safety-rules-pop) both;
 }
 
 @keyframes rh-safety-rules-rise {
