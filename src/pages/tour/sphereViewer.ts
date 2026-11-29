@@ -18,6 +18,7 @@ export interface SphereOptions {
   facing: Spot;
   doorLabel: (to: string) => string;
   onDoor: (to: string) => void;
+  onReady: () => void;
 }
 
 export function webglAvailable(): boolean {
@@ -32,7 +33,7 @@ export function webglAvailable(): boolean {
 const doorHtml = (label: string) => {
   const span = document.createElement("span");
   span.className = "tour-door";
-  span.textContent = `→ ${label}`;
+  span.textContent = label;
   return span.outerHTML;
 };
 
@@ -58,6 +59,7 @@ export function openSphere(o: SphereOptions): () => void {
     if (to) o.onDoor(to);
   });
   viewer.addEventListener("ready", () => {
+    o.onReady();
     viewer.rotate(o.facing);
     mp.setMarkers(room.links.map((l, i) => ({
       id: `door-${i}`, position: { yaw: l.yaw, pitch: l.pitch }, html: doorHtml(o.doorLabel(l.to)),

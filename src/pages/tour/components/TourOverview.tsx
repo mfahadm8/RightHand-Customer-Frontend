@@ -10,7 +10,7 @@ interface TourOverviewProps {
   onRoom: (id: string) => void;
 }
 
-const chip = "min-h-[44px] rounded-full border border-neutral-200 bg-white px-4 text-sm text-neutral-800 hover:border-primary-500";
+const chip = "min-h-[44px] rounded-full border border-neutral-200 bg-white px-4 text-sm text-neutral-800";
 
 /** The plan of one floor with a pin per room, a floor switcher and a row of room buttons. */
 const TourOverview = ({ tour, floorId, onFloor, onRoom }: TourOverviewProps) => {
@@ -49,7 +49,7 @@ const TourOverview = ({ tour, floorId, onFloor, onRoom }: TourOverviewProps) => 
       </div>
 
       <nav aria-label={t.rooms} className="flex flex-wrap gap-2">
-        {tour.rooms.map((r) => (
+        {rooms.map((r) => (
           <button key={r.id} type="button" className={chip} onClick={() => onRoom(r.id)}>
             {r.name}
             {r.video && <span className="ml-1 text-xs uppercase tracking-wide text-neutral-500">{t.video_tag}</span>}
