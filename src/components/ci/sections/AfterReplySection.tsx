@@ -12,10 +12,18 @@ export interface AfterReplySectionProps {
   practiceVisual?: ReactNode;
   /** Replaces the CI benchmark chart in the dark "benchmark" card (e.g. DemandBarsVisual). */
   benchmarkVisual?: ReactNode;
+  /** Replaces the CI playbook-steps background in the green "measure" card (e.g. BuyerMatchVisual). */
+  measureVisual?: ReactNode;
 }
 
 /** Ported from Calls Insight home/components/TransformOrganization (bento grid; classes unchanged). */
-export const AfterReplySection = ({ content, coachVisual, practiceVisual, benchmarkVisual }: AfterReplySectionProps) => (
+export const AfterReplySection = ({
+  content,
+  coachVisual,
+  practiceVisual,
+  benchmarkVisual,
+  measureVisual,
+}: AfterReplySectionProps) => (
   <section id="transform-organization" className="transform-org-section transform-motion" data-reveal>
     <div className="transform-org-header" data-reveal>
       <p className="section-subtitle-green">{content.eyebrow}</p>
@@ -68,14 +76,27 @@ export const AfterReplySection = ({ content, coachVisual, practiceVisual, benchm
             <p>{content.benchmark.body}</p>
           </div>
         </div>
-        <div className="transform-card card-secondary transform-card--measure tranform-bg relative min-h-[430px]" data-reveal>
-          <div className="card-content-bottom md:absolute bottom-10 right-5  sm:!p-0 ">
-            <div className=" ml-auto w-[60%]">
+        {measureVisual ? (
+          <div
+            className="transform-card card-secondary transform-card--measure relative flex flex-col justify-between gap-6 !p-6 md:!p-8"
+            data-reveal
+          >
+            <div className="flex flex-1 items-center justify-center">{measureVisual}</div>
+            <div className="text-left">
               <h4 className="text-3xl font-[700] ">{content.measure.title}</h4>
-              <p className=" justify-evenly ">{content.measure.body}</p>
+              <p>{content.measure.body}</p>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="transform-card card-secondary transform-card--measure tranform-bg relative min-h-[430px]" data-reveal>
+            <div className="card-content-bottom md:absolute bottom-10 right-5  sm:!p-0 ">
+              <div className=" ml-auto w-[60%]">
+                <h4 className="text-3xl font-[700] ">{content.measure.title}</h4>
+                <p className=" justify-evenly ">{content.measure.body}</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   </section>

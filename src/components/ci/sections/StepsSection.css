@@ -1,0 +1,20 @@
+/* RightHand addition: when a step has a portrait visual (a paused hero-journey frame), the CI 360px landscape
+   panel grows to fit it instead of clipping it over the step description. CI classes are left untouched. */
+.pricing-image-placeholder.rh-steps-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: auto;
+  padding: 24px;
+}
+
+.pricing-image-placeholder.rh-steps-visual > * {
+  width: min(100%, 300px);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .pricing-image-placeholder.rh-steps-visual { padding: 16px; }
+  .pricing-image-placeholder.rh-steps-visual > * { width: min(100%, 260px); }
+}

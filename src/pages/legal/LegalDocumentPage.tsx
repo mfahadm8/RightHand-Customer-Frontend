@@ -3,6 +3,7 @@ import type { LegalDocument } from "@/content/legal/types";
 import CiSiteLayout from "@/components/ci/CiSiteLayout";
 import { RichText } from "@/components/ci/RichText";
 import { legalBackLink } from "@/content/site/v2/common";
+import "./LegalDocumentPage.css";
 
 interface LegalDocumentPageProps {
   document: LegalDocument;
@@ -10,45 +11,64 @@ interface LegalDocumentPageProps {
   seoKey: string;
 }
 
-const linkClass = "inline-flex min-h-[44px] items-center font-medium text-secondary-700 underline underline-offset-4";
-
-/** Legal page (template B): site nav and footer, a dark title band and the Calls Insight card pattern. The footer carries the only CTA. */
+/**
+ * Legal page in the Calls Insight inner-page look: the light shared/Hero band (green eyebrow, large title,
+ * semibold lead) followed by About-style prose (white, #CFE4BA left rule, #232323 headings, #6A6969 body),
+ * with a sticky section index on wide screens. Layout only: every word comes from src/content/legal.
+ * No CTA in the body; the footer carries the only one.
+ */
 const LegalDocumentPage = ({ document, seoKey }: LegalDocumentPageProps) => (
-  <CiSiteLayout seoKey={seoKey} headerTone="dark">
-    <section aria-labelledby="page-title" className="bg-neutral-900 text-white">
-      <div className="legal-container pb-12 pt-6 md:pb-16">
-        <Link to="/" className="inline-flex min-h-[44px] items-center text-[14px] text-secondary-100 hover:underline">
+  <CiSiteLayout seoKey={seoKey} headerTone="light">
+    <section id="hero" aria-labelledby="page-title" className="rh-legal-hero container">
+      <div className="rh-legal-hero-inner">
+        <Link to="/" className="rh-legal-back">
           {legalBackLink}
         </Link>
-        <p className="mt-6 text-[13px] font-medium uppercase tracking-[0.08em] text-secondary-100">{document.eyebrow}</p>
-        <h1 id="page-title" className="legal-h1 mt-3">
+        <p className="rh-legal-eyebrow">{document.eyebrow}</p>
+        <h1 id="page-title" className="rh-legal-title">
           {document.title}
         </h1>
-        <p className="legal-lead mt-4 max-w-[760px] text-white/75">{document.description}</p>
-        <p className="mt-4 text-[13px] text-white/70">{document.lastUpdated}</p>
+        <p className="rh-legal-lead">{document.description}</p>
+        <p className="rh-legal-updated">{document.lastUpdated}</p>
       </div>
     </section>
-    <div className="bg-neutral-50 py-8 md:py-12">
-      <div className="legal-container">
-        <div className="mx-auto max-w-[880px] space-y-5">
+
+    <div className="rh-legal-body container">
+      <div className="rh-legal-grid">
+        <nav aria-labelledby="rh-legal-index-title" className="rh-legal-index">
+          <p id="rh-legal-index-title" className="rh-legal-index-title">
+            {document.title}
+          </p>
+          <ol className="rh-legal-index-list">
+            {document.sections.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className="rh-legal-index-link">
+                  {section.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <article className="rh-legal-prose">
           {document.sections.map((section) => (
             <section
               key={section.id}
               id={section.id}
               aria-labelledby={`${section.id}-title`}
-              className="scroll-mt-20 rounded-[24px] bg-white p-5 md:p-6"
+              className="rh-legal-section"
             >
-              <h2 id={`${section.id}-title`} className="mb-2 text-[20px] font-semibold leading-[1.4] text-[#232323]">
+              <h2 id={`${section.id}-title`} className="rh-legal-h2">
                 {section.title}
               </h2>
-              <div className="space-y-3 text-[15px] leading-[1.6] text-neutral-700">
+              <div className="rh-legal-text">
                 {section.paragraphs?.map((text) => (
                   <p key={text}>
                     <RichText text={text} />
                   </p>
                 ))}
                 {section.bullets && (
-                  <ul className="list-disc space-y-2 ps-5">
+                  <ul className="rh-legal-list">
                     {section.bullets.map((text) => (
                       <li key={text}>
                         <RichText text={text} />
@@ -58,14 +78,14 @@ const LegalDocumentPage = ({ document, seoKey }: LegalDocumentPageProps) => (
                 )}
                 {section.after?.map((text) => <p key={text}>{text}</p>)}
                 {section.link && (
-                  <Link to={section.link.to} className={linkClass}>
+                  <Link to={section.link.to} className="rh-legal-link">
                     {section.link.label}
                   </Link>
                 )}
               </div>
             </section>
           ))}
-        </div>
+        </article>
       </div>
     </div>
   </CiSiteLayout>

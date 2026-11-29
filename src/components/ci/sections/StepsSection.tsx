@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import type { StepsContent } from "@/content/site/v2/types";
 import { CiCta } from "../CiCta";
+import "./StepsSection.css";
 
 export interface StepsSectionProps {
   content: StepsContent;
@@ -48,7 +49,7 @@ export const StepsSection = ({ content, stepVisuals = [], id = "pricing" }: Step
           </div>
 
           <div className="pricing-details home-pricing-details" key={activeStep} aria-live="polite">
-            <div className="pricing-image-placeholder">{visual}</div>
+            <div className={`pricing-image-placeholder${visual ? " rh-steps-visual" : ""}`}>{visual}</div>
             <p className="pricing-details-description">{active.body}</p>
             {content.cta && <CiCta context={content.cta.context} label={content.cta.label} className="plan-button" />}
           </div>
