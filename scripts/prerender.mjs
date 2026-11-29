@@ -52,7 +52,12 @@ for (const [route, meta] of Object.entries(ROUTES)) {
       .replace(/\s*<link rel="canonical"[^>]*>/, "")
       .replace("</title>", '</title>\n    <meta name="robots" content="noindex" />');
   }
-  html = html.replace('<div id="root"></div>', `<div id="root">${render(meta.url)}</div>`);
+  // data-prerendered tells main.tsx which route this HTML is, so a mismatch (dist/404.html served for an unknown
+  // URL) renders fresh instead of hydrating mismatched markup (React error #418).
+  html = html.replace(
+    '<div id="root"></div>',
+    `<div id="root" data-prerendered="${escapeAttr(meta.url)}">${render(meta.url)}</div>`,
+  );
 
   const file = route === "" ? "index.html" : `${route}.html`;
   fs.writeFileSync(path.join(dist, file), html);

@@ -14,16 +14,16 @@ const CTA = { label: "Start on WhatsApp", context: "howItWorks" } as const;
 export const howItWorksContent: HowItWorksContent = {
   hero: {
     eyebrow: "How RightHand works",
-    title: "Every buyer gets a reply. Every demand comes from you.",
+    title: "What happens when a buyer writes at 11pm.",
     description:
-      "RightHand replies on your WhatsApp number when you haven't, checks stock with you in one tap, and hands you the buyer when it is time to talk deal.",
+      "A new buyer asks about your DHA plot while you sleep. RightHand answers on your number, checks the demand with you, and hands you the buyer once he is ready to talk deal.",
     cta: CTA,
   },
   steps: {
     eyebrow: "One buyer, start to finish",
-    title: "What happens when a buyer writes at 11pm",
+    title: "Six steps from first message to warm buyer.",
     description:
-      "Six steps, in the order the buyer and you see them. Nothing is quoted to a buyer until you have confirmed it.",
+      "In the order the buyer and you see them. Nothing is quoted to a buyer until you have confirmed it.",
     defaultStep: 3,
     steps: [
       {
@@ -47,43 +47,26 @@ export const howItWorksContent: HowItWorksContent = {
         body: "Token, discount or a call request comes to you as a short card: name, area, size, budget, visit day. From there the chat is yours.",
       },
       {
-        title: "Hot list and matched buyers",
-        body: "Each morning, type hot for the units buyers asked about most. Add a plot or lower a demand, and it names past buyers who fit, with a message for you to send.",
+        title: "Type hot for the list",
+        body: "Type hot any time for the units buyers asked about most. Add a plot or lower a demand, and it names past buyers who fit, with a message for you to send.",
       },
-    ],
-  },
-  handles: {
-    eyebrow: "What it takes off your phone",
-    title: "Eight small jobs that keep a buyer waiting.",
-    description:
-      "None of them is hard on its own. Together they fill your phone at night, on site and on Sundays, and a buyer who waits asks the next dealer.",
-    centerLabel: "RightHand on your WhatsApp number",
-    items: [
-      { id: "first-reply", label: "First reply at night" },
-      { id: "questions", label: "Area, size and budget questions" },
-      { id: "confirm", label: "Checking stock with you" },
-      { id: "demand", label: "Quoting confirmed demand" },
-      { id: "sold", label: "Telling buyers a plot is sold" },
-      { id: "handoff", label: "Handing warm buyers to you" },
-      { id: "hot", label: "Listing what buyers asked for" },
-      { id: "match", label: "Matching new stock to buyers" },
     ],
   },
   costBars: {
     eyebrow: "What one slow reply costs",
-    title: "One late reply can cost you the whole deal.",
+    title: "Morning is too late for a night buyer.",
     description:
-      "The buyer sent the same message to several dealers. The first one to answer with a real demand gets the visit, and the visit gets the token.",
-    infoBox: "The cost is not one missed message. It is the token paid at another dealer's office.",
+      "The buyer sent the same message to several dealers. The first one to answer with a real demand often gets the visit, and often the token.",
+    infoBox: "By the time you reply at 9am, he may already be booking a visit with the dealer who answered at 11pm.",
     bars: [
       { label: "Buyer messages at 11pm", value: 18 },
       { label: "No reply till morning", value: 30 },
       { label: "Asks another dealer", value: 44 },
-      { label: "Visits their plot", value: 60 },
+      { label: "Visits another plot", value: 60 },
       { label: "Pays token there", value: 78 },
       { label: "Same next week", value: 96 },
     ],
-    highlight: { kicker: "Every busy week", text: "It happens again" },
+    highlight: { kicker: "Every busy week", text: "Token gone to the next dealer" },
     chartLabel: "Illustration, not data: a buyer who gets no reply moves step by step to another dealer.",
   },
   why: {

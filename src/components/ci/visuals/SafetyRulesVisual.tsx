@@ -55,7 +55,7 @@ const rules: Rule[] = [
     ),
     lines: [
       { speaker: "buyer", text: "Final kitna karenge?" },
-      { speaker: "bot", text: "Imran sahab khud yahan jawab denge." },
+      { speaker: "bot", text: "Imran will reply here personally. Imran khud yahan jawab denge." },
     ],
     result: "Bargaining goes to you",
   },
@@ -97,7 +97,7 @@ const rules: Rule[] = [
         <path d="M8.5 12l2.4 2.4 4.6-4.8" />
       </Icon>
     ),
-    lines: [{ speaker: "bot", text: "Demand 1.5 crore, aaj 10:20 confirm hui, token se pehle tak." }],
+    lines: [{ speaker: "bot", text: "Demand PKR 1.5 crore, aaj 11:42 confirm hui, token se pehle tak." }],
     result: "No confirmed demand, no figure",
   },
 ];

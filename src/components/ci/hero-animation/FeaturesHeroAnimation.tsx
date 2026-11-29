@@ -36,7 +36,7 @@ const ROWS: Row[] = [
     time: "10:31",
     unread: 2,
     before: "Bahria Town 5 marla plot hai?",
-    after: "Ji, kis precinct mein chahiye?",
+    after: "Ji, kis block mein chahiye?",
     label: "replied",
   },
   {
@@ -46,7 +46,7 @@ const ROWS: Row[] = [
     time: "10:36",
     unread: 1,
     before: "#12 abhi bhi 1.5 cr hai?",
-    after: "Demand PKR 1.5 crore, aaj 10:42 confirm hui, token se pehle tak.",
+    after: "Demand PKR 1.5 crore, aaj 10:42 am confirm hui, token se pehle tak.",
     label: "confirmed",
   },
   {
@@ -56,7 +56,7 @@ const ROWS: Row[] = [
     time: "10:44",
     unread: 3,
     before: "Final kya hai? Thora kam karo",
-    after: "Tariq sahab khud yahan jawab denge.",
+    after: "Imran khud yahan jawab denge.",
     label: "handed",
   },
   {
@@ -89,8 +89,8 @@ const LABEL_TEXT: Record<Label, string> = {
 const COUNTS = [8, 6, 5, 2, 1];
 
 const STATUS = [
-  "8 buyer chats waiting",
-  "Waiting your 6 minutes first",
+  "8 unread messages",
+  "Waiting 6 minutes for you first",
   "Replied: one question at a time",
   "Asking you: #12 still PKR 1.5 crore?",
   "You tapped Haan. Demand sent with its time",
@@ -125,7 +125,7 @@ export const FeaturesHeroAnimation = ({ seek, className = "" }: FeaturesHeroAnim
         className="rhfh-stage"
         style={stageStyle}
         role="img"
-        aria-label="Illustration: a dealer's WhatsApp Business inbox with eight unread buyer messages. After his 6-minute wait, Usman gets a reply. Sana asks a price, so the dealer gets a one-tap check, taps Haan, and Sana gets the confirmed demand. Ali wants to bargain, so the chat is handed to the dealer with a short card. Bilal gets a reply. The saved contact is left for the dealer."
+        aria-label="Illustration: a dealer's WhatsApp Business inbox with eight unread messages. After his 6-minute wait, Usman gets a reply. Sana asks a price, so the dealer gets a one-tap check, taps Haan, and Sana gets the confirmed demand. Ali wants to bargain, so the chat is handed to the dealer with a short card. Bilal gets a reply. The saved contact is left for the dealer."
       >
         <span className="rhfh-capsule rhfh-a" aria-hidden="true" />
 
@@ -187,7 +187,7 @@ export const FeaturesHeroAnimation = ({ seek, className = "" }: FeaturesHeroAnim
 
         <div className="rhfh-toast rhfh-toast--handoff rhfh-a" aria-hidden="true">
           <small>Handed to you</small>
-          <p>Ali (…4521): DHA 6, 1 kanal, ~1.6 cr cash, Sat visit.</p>
+          <p>Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit.</p>
           <span className="rhfh-buttons">
             <b className="rhfh-strong">Main sambhalta hoon</b>
             <b>Bot continue</b>

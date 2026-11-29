@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { useScrollReveal } from "../useScrollReveal";
+import { armedClass, useArmed } from "./useArmed";
 import "./FeatureTilesVisual.css";
 
 export interface FeatureTilesVisualProps {
@@ -15,7 +16,7 @@ export interface FeatureTilesVisualProps {
  *  1. Replies in your style, on your own number (2.1): a typing indicator becomes one qualifying question.
  *  2. One-tap confirm (2.3): "Still PKR 1.5 crore?" with [Haan] [Rate badla] [Bik gaya]; Haan is tapped.
  *  3. Confirmed demand (2.2): "Demand PKR 1.5 crore, confirmed 11:42, token se pehle tak".
- *  4. Handoff card (2.10): "Ali (…4521): DHA 6, 1 kanal, ~1.6 cr cash, Sat visit." [Main sambhalta hoon].
+ *  4. Handoff card (2.10): "Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit." [Main sambhalta hoon].
  *  5. Hot list (2.5): appears when the dealer types `hot` (not pushed by itself); bars of the most-asked units.
  *  6. Buyer matching (2.9): "N buyers ne milta julta poocha tha — 'buyers 12' likhein".
  *  7. Undo (2.4): a 10-minute ring and "Wapas kar diya."
@@ -28,11 +29,12 @@ export interface FeatureTilesVisualProps {
  */
 export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) => {
   const id = useId();
+  const armed = useArmed();
   useScrollReveal(`[data-rh-feature-tiles="${id}"]`);
 
   return (
     <figure
-      className={`rh-feature-tiles ${className}`}
+      className={`rh-feature-tiles${armedClass(armed)} ${className}`}
       data-rh-feature-tiles={id}
       aria-label="Illustrative: seven RightHand features. Replies to buyers in your style on your own number, one-tap stock confirm, quotes only confirmed demand, a handoff card for warm buyers, a hot list when you type hot, buyer matching for new stock, and a 10-minute undo."
     >
@@ -90,7 +92,7 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
               <TileHead icon={<HandIcon />} title="Handoff card" note="Warm buyer, to you" />
               <div className="rh-feature-tiles-handoff">
                 <p>
-                  <b>Ali (…4521):</b> DHA 6, 1 kanal, ~1.6 cr cash, Sat visit.
+                  <b>Ali (…4521):</b> DHA 6, 10 marla, ~1.5 crore cash, Sat visit.
                 </p>
                 <span className="rh-feature-tiles-btn rh-feature-tiles-btn--wide">Main sambhalta hoon</span>
               </div>
@@ -102,15 +104,15 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
               <div className="rh-feature-tiles-hot">
                 <span className="rh-feature-tiles-cmd">hot</span>
                 <div className="rh-feature-tiles-bars">
-                  {[
-                    ["#12", 92],
-                    ["#15", 70],
-                    ["#7", 52],
-                    ["#21", 36],
-                  ].map(([unit, w]) => (
+                  {HOT_ROWS.map(([unit, asks]) => (
                     <span key={unit} className="rh-feature-tiles-bar-row">
                       <em>{unit}</em>
-                      <span className="rh-feature-tiles-bar" style={{ width: `${w}%` }} />
+                      <span className="rh-feature-tiles-track">
+                        <span className="rh-feature-tiles-bar" style={{ width: `${(asks / 4) * 100}%` }} />
+                      </span>
+                      <small>
+                        {asks} {asks === 1 ? "ask" : "asks"}
+                      </small>
                     </span>
                   ))}
                 </div>
@@ -145,6 +147,14 @@ export const FeatureTilesVisual = ({ className = "" }: FeatureTilesVisualProps) 
     </figure>
   );
 };
+
+/** Same units and ask counts as the DemandBarsVisual hot list (one shared mock fixture). */
+const HOT_ROWS = [
+  ["#12", 4],
+  ["#15", 3],
+  ["#08", 2],
+  ["#21", 1],
+] as const;
 
 const TileHead = ({ icon, title, note }: { icon: ReactNode; title: string; note: string }) => (
   <div className="rh-feature-tiles-tile-head">

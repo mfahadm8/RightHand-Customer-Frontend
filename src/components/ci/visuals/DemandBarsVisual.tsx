@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./DemandBarsVisual.css";
+import { armedClass } from "./useArmed";
 
 export interface DemandBarsVisualProps {
   /** Extra classes from the slot (sizing only). The visual fills its slot width; its height follows the mock. */
@@ -17,10 +18,10 @@ interface HotRow {
 
 /** Mock hot list (listing details only, never performance figures). Up to 8 units in the product; 4 shown here. */
 const ROWS: HotRow[] = [
-  { unit: "#12 DHA 6, 10 marla", demand: "4.2 cr", questions: 4, confirmed: "confirmed today" },
-  { unit: "#15 Bahria Town, 5 marla", demand: "1.45 cr", questions: 3, confirmed: "confirmed yesterday", match: true },
-  { unit: "#08 Gulberg, 1 kanal", demand: "12 cr", questions: 2, confirmed: "confirmed 3 days ago" },
-  { unit: "#21 Johar Town, 7 marla", demand: "2.6 cr", questions: 1, confirmed: "confirmed 2 days ago" },
+  { unit: "#12 DHA 6, 10 marla", demand: "1.5 crore", questions: 4, confirmed: "confirmed today" },
+  { unit: "#15 Bahria Town, 5 marla", demand: "85 lakh", questions: 3, confirmed: "confirmed yesterday", match: true },
+  { unit: "#08 Gulberg, 1 kanal", demand: "12 crore", questions: 2, confirmed: "confirmed 3 days ago" },
+  { unit: "#21 Johar Town, 7 marla", demand: "2.6 crore", questions: 1, confirmed: "confirmed 2 days ago" },
 ];
 
 const MAX_QUESTIONS = Math.max(...ROWS.map((row) => row.questions));
@@ -36,11 +37,13 @@ const MAX_QUESTIONS = Math.max(...ROWS.map((row) => row.questions));
  * Where it is used: Home: AfterReplySection benchmarkVisual (dark card). Features: FeatureRowsSection row "hotlist".
  *
  * Motion starts when an ancestor [data-reveal] gets .is-visible, or on the visual's own IntersectionObserver.
- * Reduced motion (or no IntersectionObserver) shows the final frame. SSR safe: browser APIs only in the effect.
+ * The server render, no-JS and reduced motion show the final frame: start states apply only under .rh-armed,
+ * set once the effect runs with motion allowed. SSR safe: browser APIs only in the effect.
  */
 export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -52,6 +55,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
       setOn(true);
       return;
     }
+    setArmed(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
@@ -67,7 +71,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
   return (
     <div
       ref={rootRef}
-      className={`rh-demand-bars ${on ? "is-on" : ""} ${className}`}
+      className={`rh-demand-bars${armedClass(armed)} ${on ? "is-on" : ""} ${className}`}
       role="img"
       aria-label="Illustrative WhatsApp mock: the dealer types hot and gets the units buyers asked about most in the last 3 days, each with its demand, number of questions and when it was confirmed. After he lowers one demand, RightHand says 2 buyers asked for something similar."
     >
@@ -99,7 +103,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
                   <span className="rh-demand-bars-bar" />
                 </div>
                 <div className="rh-demand-bars-meta">
-                  {row.questions} {row.questions === 1 ? "question" : "questions"} · {row.confirmed}
+                  {row.questions} {row.questions === 1 ? "ask" : "asks"} · {row.confirmed}
                 </div>
               </li>
             ))}
@@ -112,7 +116,7 @@ export const DemandBarsVisual = ({ className = "" }: DemandBarsVisualProps) => {
         </div>
 
         <div className="rh-demand-bars-msg rh-demand-bars-msg--out rh-demand-bars-step rh-demand-bars-step--2">
-          15 ka 1.4 crore
+          15 ka 80 lakh
         </div>
 
         <div className="rh-demand-bars-msg rh-demand-bars-msg--in rh-demand-bars-match rh-demand-bars-step rh-demand-bars-step--3">

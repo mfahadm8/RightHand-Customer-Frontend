@@ -84,7 +84,7 @@
 
 .rh-feature-tiles-tile-head { display: flex; align-items: center; gap: 8px; }
 .rh-feature-tiles-tile-head strong { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
-.rh-feature-tiles-tile-head small { display: block; font-size: 10px; color: rgba(255, 255, 255, .6); line-height: 1.3; }
+.rh-feature-tiles-tile-head small { display: block; font-size: 11px; color: rgba(255, 255, 255, .72); line-height: 1.3; }
 
 .rh-feature-tiles-icon {
   flex: none;
@@ -179,7 +179,9 @@
 }
 .rh-feature-tiles-bars { display: flex; flex-direction: column; gap: 4px; }
 .rh-feature-tiles-bar-row { display: flex; align-items: center; gap: 6px; }
-.rh-feature-tiles-bar-row em { width: 22px; font-style: normal; font-size: 9.5px; color: rgba(255, 255, 255, .7); }
+.rh-feature-tiles-bar-row em { flex: none; width: 26px; font-style: normal; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .85); }
+.rh-feature-tiles-bar-row small { flex: none; width: 40px; font-size: 10px; color: rgba(255, 255, 255, .7); text-align: right; }
+.rh-feature-tiles-track { flex: 1 1 auto; min-width: 0; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
 .rh-feature-tiles-bar {
   display: block;
   height: 7px;
@@ -203,13 +205,23 @@
 .rh-feature-tiles-ring-fill { stroke: #82c441; stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 28; }
 .rh-feature-tiles-ring text { fill: #fff; font-size: 12px; font-weight: 700; transform: rotate(90deg); transform-origin: 22px 22px; }
 
-@media (max-width: 359px) {
+/* Phones: one column and an 11px floor for mock text, so no tile is cramped or unreadable. */
+@media (max-width: 479px) {
   .rh-feature-tiles-grid { grid-template-columns: minmax(0, 1fr); }
+  .rh-feature-tiles-tile-head strong { font-size: 13px; }
+  .rh-feature-tiles-tile-head small,
+  .rh-feature-tiles-btn,
+  .rh-feature-tiles-bubble--small,
+  .rh-feature-tiles-demand-meta,
+  .rh-feature-tiles-demand-foot,
+  .rh-feature-tiles-bar-row small { font-size: 11px; }
+  .rh-feature-tiles-bubble,
+  .rh-feature-tiles-handoff p { font-size: 12px; }
 }
 
-/* ---------- Motion (only when the viewer allows it) ---------- */
+/* ---------- Motion (only when the viewer allows it; start states only under .rh-armed, so SSR / no-JS show the final frame) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .rh-feature-tiles-tile { opacity: 0; transform: translateY(16px) scale(.97); }
+  .rh-armed .rh-feature-tiles-tile { opacity: 0; transform: translateY(16px) scale(.97); }
   .is-visible .rh-feature-tiles-tile { animation: rh-feature-tiles-in .62s cubic-bezier(.22, 1, .36, 1) forwards; }
   .is-visible .rh-feature-tiles-tile:nth-child(1) { animation-delay: .15s; }
   .is-visible .rh-feature-tiles-tile:nth-child(2) { animation-delay: .27s; }
@@ -220,8 +232,8 @@
   .is-visible .rh-feature-tiles-tile:nth-child(7) { animation-delay: .87s; }
 
   /* 1. typing, then the reply */
-  .rh-feature-tiles-typing { display: flex; opacity: 0; }
-  .rh-feature-tiles-reply .rh-feature-tiles-bubble { opacity: 0; transform: translateY(8px) scale(.96); }
+  .rh-armed .rh-feature-tiles-typing { display: flex; opacity: 0; }
+  .rh-armed .rh-feature-tiles-reply .rh-feature-tiles-bubble { opacity: 0; transform: translateY(8px) scale(.96); }
   .is-visible .rh-feature-tiles-typing { animation: rh-feature-tiles-typing 1.1s ease .7s forwards; }
   .is-visible .rh-feature-tiles-typing i { animation: rh-feature-tiles-dot .6s ease-in-out .7s 2 alternate; }
   .is-visible .rh-feature-tiles-typing i:nth-child(2) { animation-delay: .85s; }
@@ -229,19 +241,19 @@
   .is-visible .rh-feature-tiles-reply .rh-feature-tiles-bubble { animation: rh-feature-tiles-in .5s cubic-bezier(.2, 1.25, .42, 1) 1.8s forwards; }
 
   /* 2. Haan gets tapped */
-  .rh-feature-tiles-tile--confirm .rh-feature-tiles-btn--tap { background: #fff; color: #2f8f5b; }
+  .rh-armed .rh-feature-tiles-tile--confirm .rh-feature-tiles-btn--tap { background: #fff; color: #2f8f5b; }
   .is-visible .rh-feature-tiles-tile--confirm .rh-feature-tiles-btn--tap { animation: rh-feature-tiles-chosen .35s ease-out 1.9s forwards; }
 
   /* 3. confirm badge pops */
-  .rh-feature-tiles-check { transform: scale(0); }
+  .rh-armed .rh-feature-tiles-check { transform: scale(0); }
   .is-visible .rh-feature-tiles-check { animation: rh-feature-tiles-pop .45s cubic-bezier(.22, 1.35, .36, 1) 1.6s forwards; }
 
   /* 4. handoff button slides in */
-  .rh-feature-tiles-handoff .rh-feature-tiles-btn { opacity: 0; transform: translateX(-8px); }
+  .rh-armed .rh-feature-tiles-handoff .rh-feature-tiles-btn { opacity: 0; transform: translateX(-8px); }
   .is-visible .rh-feature-tiles-handoff .rh-feature-tiles-btn { animation: rh-feature-tiles-slide .45s cubic-bezier(.22, 1, .36, 1) 1.8s forwards; }
 
   /* 5. bars grow (CI bar-pop) */
-  .rh-feature-tiles-bar { transform: scaleX(0); }
+  .rh-armed .rh-feature-tiles-bar { transform: scaleX(0); }
   .is-visible .rh-feature-tiles-bar { animation: rh-feature-tiles-bar .7s cubic-bezier(.22, 1.2, .36, 1) forwards; }
   .is-visible .rh-feature-tiles-bar-row:nth-child(1) .rh-feature-tiles-bar { animation-delay: 1.3s; }
   .is-visible .rh-feature-tiles-bar-row:nth-child(2) .rh-feature-tiles-bar { animation-delay: 1.42s; }
@@ -249,16 +261,16 @@
   .is-visible .rh-feature-tiles-bar-row:nth-child(4) .rh-feature-tiles-bar { animation-delay: 1.66s; }
 
   /* 6. match lines draw, buyers light up */
-  .rh-feature-tiles-match-line--1, .rh-feature-tiles-match-line--2 { stroke-dashoffset: 60; }
-  .rh-feature-tiles-match-buyer--1, .rh-feature-tiles-match-buyer--2 { fill: rgba(255, 255, 255, .25); }
+  .rh-armed .rh-feature-tiles-match-line--1, .rh-armed .rh-feature-tiles-match-line--2 { stroke-dashoffset: 60; }
+  .rh-armed .rh-feature-tiles-match-buyer--1, .rh-armed .rh-feature-tiles-match-buyer--2 { fill: rgba(255, 255, 255, .25); }
   .is-visible .rh-feature-tiles-match-line--1 { animation: rh-feature-tiles-draw .6s ease-out 1.5s forwards; }
   .is-visible .rh-feature-tiles-match-line--2 { animation: rh-feature-tiles-draw .6s ease-out 1.7s forwards; }
   .is-visible .rh-feature-tiles-match-buyer--1 { animation: rh-feature-tiles-light .3s ease-out 2s forwards; }
   .is-visible .rh-feature-tiles-match-buyer--2 { animation: rh-feature-tiles-light .3s ease-out 2.2s forwards; }
 
   /* 7. ring runs down, then Wapas kar diya */
-  .rh-feature-tiles-ring-fill { stroke-dashoffset: 0; }
-  .rh-feature-tiles-undo .rh-feature-tiles-bubble { opacity: 0; transform: translateY(8px) scale(.96); }
+  .rh-armed .rh-feature-tiles-ring-fill { stroke-dashoffset: 0; }
+  .rh-armed .rh-feature-tiles-undo .rh-feature-tiles-bubble { opacity: 0; transform: translateY(8px) scale(.96); }
   .is-visible .rh-feature-tiles-ring-fill { animation: rh-feature-tiles-ring 1.6s ease-in-out 1.4s forwards; }
   .is-visible .rh-feature-tiles-undo .rh-feature-tiles-bubble { animation: rh-feature-tiles-in .5s cubic-bezier(.2, 1.25, .42, 1) 2.6s forwards; }
 }

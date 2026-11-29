@@ -1,9 +1,10 @@
 /**
  * FAQ copy per page (builder copy:faq). Twelve real dealer objections from docs/website/product-facts.md
- * section 6, split four per page so no question repeats across pages. Each question is under 10 words in the
+ * section 6, split per page so no question repeats across pages (home has six, written in home.ts). Each question is under 10 words in the
  * dealer's voice; each answer starts with a direct answer and runs 20-35 words. Reasoning: docs/website/copy/faq.md.
  * Banned words (product-facts section 8) are avoided: no "zero risk", "24/7", "final price", "templates".
  */
+import { homeFaqCopy } from "./home";
 import type { FaqSectionContent } from "./types";
 
 const dataNote = {
@@ -14,32 +15,8 @@ const dataNote = {
   ],
 };
 
-/** Home: the trust blockers a dealer settles before handing his number to anything. */
-export const homeFaq: FaqSectionContent = {
-  eyebrow: "Before you connect your number",
-  title: "What dealers ask before they start",
-  description:
-    "RightHand answers buyers on your own number, so these are the questions to settle first.",
-  items: [
-    {
-      q: "Will it ever quote a rate I haven't confirmed?",
-      a: "No. It only sends a demand you confirmed in the last 2 days, and never calls it final. Any other amount is blocked and the buyer hears you'll confirm. Wrong tap? 10-minute Undo.",
-    },
-    {
-      q: "Can my number get banned?",
-      a: "Your number only replies to people who messaged first. No broadcasts, no cold messages. Anything proactive comes from RightHand's own number, and only to you. Nobody can honestly promise no risk.",
-    },
-    {
-      q: "Will buyers know it's a bot?",
-      a: "Yes, if they ask. It introduces itself as your business's assistant and says plainly it is automated. It never claims to be human, and hands over when a buyer wants a person.",
-    },
-    {
-      q: "What does it cost, and who pays WhatsApp?",
-      a: "PKR 15,000 a month for a solo dealer, PKR 25,000 for an office, and the first month is PKR 5,000. Every Meta and AWS cost is ours, never billed to you.",
-    },
-  ],
-  note: dataNote,
-};
+/** Home: the trust blockers a dealer settles before handing his number to anything (copy lives in home.ts). */
+export const homeFaq: FaqSectionContent = homeFaqCopy;
 
 /** How it works: what it does inside a live chat, and what it leaves to the dealer. */
 export const howItWorksFaq: FaqSectionContent = {
@@ -49,7 +26,7 @@ export const howItWorksFaq: FaqSectionContent = {
   items: [
     {
       q: "What if I reply to the buyer myself?",
-      a: "Then it sends nothing. By day it waits your reply delay first, 6 minutes unless you change it. Any message you write makes that chat yours until 7 quiet days pass.",
+      a: "Then it sends nothing. By day it waits 6 minutes for you to reply first (you can set 1 to 15). Any message you write makes that chat yours until 7 quiet days pass.",
     },
     {
       q: "Does it reply in Urdu and Roman Urdu?",

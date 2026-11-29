@@ -38,7 +38,7 @@
   margin: 8px 0 0;
   font-size: 16px;
   font-weight: 500;
-  color: #82c441;
+  color: #4f7d22; /* #82c441 on white was 2.11:1 */
 }
 @media (min-width: 768px) {
   .rh-legal-eyebrow { font-size: 20px; }
@@ -205,5 +205,5 @@
 }
 .rh-legal-link:hover,
 .rh-legal-link:focus-visible {
-  color: #dc425f;
+  color: #c62f4c;
 }

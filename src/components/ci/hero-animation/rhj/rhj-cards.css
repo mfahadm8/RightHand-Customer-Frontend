@@ -187,22 +187,24 @@
 
 /* Narrow slots (phones): bigger type, wider cards, same story. */
 @container (max-width: 380px) {
-  .rhj-stage { --rhj-fs: 2.95cqw; }
-  .rhj-phone { left: 4cqw; width: 70cqw; }
+  .rhj-stage { --rhj-fs: 3.5cqw; }
+  .rhj-phone { left: 3cqw; width: 76cqw; }
   .rhj-ask { width: 80cqw; }
   .rhj-hand { width: 84cqw; }
   .rhj-hot { width: 88cqw; }
-  .rhj-card-copy { font-size: 3.25cqw; }
-  .rhj-kicker, .rhj-foot, .rhj-meta, .rhj-phone-head small { font-size: 2.4cqw; }
-  .rhj-btn > b { font-size: 2.7cqw; }
-  .rhj-hot-row strong { font-size: 3cqw; }
-  .rhj-hot-row small { font-size: 2.35cqw; }
+  .rhj-card-copy { font-size: 3.6cqw; }
+  .rhj-kicker, .rhj-foot, .rhj-meta, .rhj-phone-head small, .rhj-daychip { font-size: 2.95cqw; }
+  .rhj-tag, .rhj-clock { font-size: 2.95cqw; }
+  .rhj-btn > b { font-size: 3.1cqw; }
+  .rhj-hot-row strong { font-size: 3.3cqw; }
+  .rhj-hot-row small { font-size: 2.95cqw; }
 }
 
-/* Reduced motion: the loop holds its resolved closing frame (the morning hot list, t = 14 s). */
+/* Reduced motion: the loop holds the core promise, the one-tap ask with Haan tapped and "Confirmed 11:42 pm"
+   (t = 14.5 s on the 44 s clock). */
 @media (prefers-reduced-motion: reduce) {
   .rhj-stage:not([data-seek]) {
-    --rhj-delay: -14s !important;
+    --rhj-delay: -14.5s !important;
     --rhj-play-state: paused !important;
   }
 }

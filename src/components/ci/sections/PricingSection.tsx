@@ -33,7 +33,7 @@ const PlanCard = ({ plan, variant }: { plan: PricingPlan; variant: "conversation
 
 /**
  * Pricing in the Calls Insight ShowMeProof layout (CI has no pricing layout of its own): centred head, two dark
- * plan cards with no buttons, then the red band carrying the one CTA of this view.
+ * plan cards with no buttons, then the red band. The band CTA renders only when content sets it.
  */
 export const PricingSection = ({ content, bandVisual }: PricingSectionProps) => (
   <section
@@ -42,7 +42,7 @@ export const PricingSection = ({ content, bandVisual }: PricingSectionProps) => 
     data-reveal
   >
     <div className="home-proof-heading max-w-4xl">
-      <h4 className="text-[#82C441] text-lg md:text-xl font-medium mb-3">{content.eyebrow}</h4>
+      <p className="text-[#4F7D22] text-lg md:text-xl font-medium mb-3">{content.eyebrow}</p>
       <h2 className="text-gray-900 text-2xl md:text-4xl lg:text-5xl font-[700] leading-snug">{content.title}</h2>
       <p className="mt-4 text-[#6A6969] text-base md:text-lg leading-relaxed">{content.description}</p>
     </div>
@@ -59,11 +59,13 @@ export const PricingSection = ({ content, bandVisual }: PricingSectionProps) => 
             {line}
           </p>
         ))}
-        <CiCta
-          context={content.band.cta.context}
-          label={content.band.cta.label}
-          className="cta-button-large mt-4 inline-block !w-fit !bg-white !text-[#DC425F]"
-        />
+        {content.band.cta && (
+          <CiCta
+            context={content.band.cta.context}
+            label={content.band.cta.label}
+            className="cta-button-large mt-4 inline-block !w-fit !bg-white !text-[#C62F4C]"
+          />
+        )}
       </div>
       {bandVisual && <div className="flex justify-center md:w-1/2">{bandVisual}</div>}
     </div>

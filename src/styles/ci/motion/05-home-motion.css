@@ -64,6 +64,8 @@
 }
 
 @keyframes home-detail-type-character {
+  /* RH: explicit from/to so the step lands on opacity 1 */
+  from { opacity: 0; }
   to { opacity: 1; }
 }
 

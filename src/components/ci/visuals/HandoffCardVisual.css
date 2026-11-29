@@ -20,8 +20,10 @@
   margin-left: auto;
   background: transparent;
 }
+/* Phones: keep the card (the product's key artefact) instead of hiding it like the CI ladder did. */
 @media (max-width: 767px) {
-  .transform-card--coach .rh-handoff-card { display: none; }
+  .transform-card--coach .rh-handoff-card { max-width: 100%; margin: 16px auto 0; }
+  .rh-handoff-card__btn { padding-inline: .5cqw; font-size: max(10px, 2.5cqw); }
 }
 
 .rh-handoff-card__stage {
@@ -60,8 +62,6 @@
   border-radius: 3.2cqw;
   font-size: max(10px, 3.1cqw);
   line-height: 1.3;
-  opacity: 0;
-  transform: translateY(8px);
 }
 .rh-handoff-card__bubble--buyer {
   align-self: flex-start;
@@ -85,8 +85,7 @@
   font-size: max(9px, 2.3cqw);
   font-style: normal;
   font-weight: 600;
-  opacity: 0;
-  transform: translateY(-50%) scale(.6);
+  transform: translateY(-50%);
 }
 
 /* Hand-off pulse from the chat to the dealer's WhatsApp */
@@ -97,7 +96,6 @@
   height: 4cqw;
   margin: 1cqw 0;
   background: rgba(207, 228, 186, .25);
-  transform: scaleY(0);
   transform-origin: top;
 }
 .rh-handoff-card__link i {
@@ -120,8 +118,6 @@
   border-radius: 5cqw;
   background: #fff;
   box-shadow: 0 3cqw 9cqw rgba(31, 33, 35, .28);
-  opacity: 0;
-  transform: translateY(18px) scale(.96);
 }
 .rh-handoff-card__head {
   display: flex;
@@ -157,11 +153,10 @@
   grid-template-columns: 13cqw 1fr;
   align-items: baseline;
   gap: 2cqw;
-  opacity: 0;
 }
 .rh-handoff-card__row small {
   color: #4f8f2e;
-  font-size: max(9px, 2.4cqw);
+  font-size: max(10px, 2.4cqw);
   font-weight: 600;
 }
 .rh-handoff-card__row span {
@@ -171,7 +166,6 @@
   font-size: max(10px, 3.6cqw);
   font-weight: 600;
   white-space: nowrap;
-  clip-path: inset(0 100% 0 0);
 }
 .rh-handoff-card__row:first-child span { font-weight: 700; }
 
@@ -188,14 +182,13 @@
   border: 1px solid #dfe1e4;
   border-radius: 999px;
   color: #353848;
-  font-size: max(9px, 2.7cqw);
+  font-size: max(10px, 2.7cqw);
   font-weight: 600;
   text-align: center;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(6px);
 }
-.rh-handoff-card__btn--take { border-color: #dc425f; color: #dc425f; }
+/* Final frame (default): the dealer has taken the buyer, so the button is filled coral. */
+.rh-handoff-card__btn--take { border-color: #dc425f; background: #dc425f; color: #fff; }
 .rh-handoff-card__tap {
   position: absolute;
   left: 50%;

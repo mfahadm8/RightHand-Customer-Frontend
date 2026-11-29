@@ -37,7 +37,7 @@ export const AfterReplySection = ({
           data-reveal
         >
           <div className="card-content !justify-center !items-center pb-4 pl-4 md:pb-0">
-            <h4 className="!leading-[1.3]">{content.coach.title}</h4>
+            <h3 className="!leading-[1.3]">{content.coach.title}</h3>
             <p>{content.coach.body}</p>
           </div>
           <div>
@@ -72,7 +72,7 @@ export const AfterReplySection = ({
             )}
           </div>
           <div className="card-content">
-            <h4>{content.benchmark.title}</h4>
+            <h3>{content.benchmark.title}</h3>
             <p>{content.benchmark.body}</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export const AfterReplySection = ({
           >
             <div className="flex flex-1 items-center justify-center">{measureVisual}</div>
             <div className="text-left">
-              <h4 className="text-3xl font-[700] ">{content.measure.title}</h4>
+              <h3 className="text-3xl font-[700] ">{content.measure.title}</h3>
               <p>{content.measure.body}</p>
             </div>
           </div>
@@ -91,7 +91,7 @@ export const AfterReplySection = ({
           <div className="transform-card card-secondary transform-card--measure tranform-bg relative min-h-[430px]" data-reveal>
             <div className="card-content-bottom md:absolute bottom-10 right-5  sm:!p-0 ">
               <div className=" ml-auto w-[60%]">
-                <h4 className="text-3xl font-[700] ">{content.measure.title}</h4>
+                <h3 className="text-3xl font-[700] ">{content.measure.title}</h3>
                 <p className=" justify-evenly ">{content.measure.body}</p>
               </div>
             </div>

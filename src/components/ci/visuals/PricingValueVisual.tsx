@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from "react";
 import { useScrollReveal } from "../useScrollReveal";
+import { armedClass, useArmed } from "./useArmed";
 import "./PricingValueVisual.css";
 
 export interface PricingValueVisualProps {
@@ -9,7 +10,7 @@ export interface PricingValueVisualProps {
 
 const COVERED = [
   { label: "WhatsApp (Meta) message costs", value: "On us" },
-  { label: "AWS servers", value: "On us" },
+  { label: "Servers and AI", value: "On us" },
   { label: "Credit card", value: "Not needed" },
   { label: "Lock-in", value: "None" },
 ] as const;
@@ -18,24 +19,26 @@ const COVERED = [
  * PricingValueVisual: what the monthly fee covers, as a white receipt card on the red band.
  *
  * What it shows (product-facts.md section 4, pricing and what is included): a dark "Solo plan" pill, four covered rows with green checks
- * (Meta/WhatsApp costs on us, AWS on us, no credit card, no lock-in), then the bill: first month PKR 5,000,
+ * (Meta/WhatsApp costs on us, servers and AI on us, no credit card, no lock-in), then the bill: first month PKR 5,000,
  * from month 2 PKR 15,000 / month, and a footnote that Office is PKR 25,000 / month on the same terms.
  * These are the published prices, not mock data, so the card carries no "Illustrative" tag.
  * Where it is used: Home and Onboarding PricingSection `bandVisual` (red band, beside the one CTA).
  *
  * Motion: a calm one-shot in the CI ShowMeProof receipt language (pill-in, row-in, scorecard-in, number-in,
  * check-chip curves from HomeMotion.css). It starts when its own [data-reveal] stage gets .is-visible from
- * useScrollReveal (scoped to this instance). Reduced motion shows the final frame. SSR safe.
+ * useScrollReveal (scoped to this instance), the whole pass under 1.2 s. Hidden start states apply only under
+ * .rh-armed (useArmed), so SSR, no-JS and reduced motion show the final frame.
  */
 export const PricingValueVisual = ({ className = "" }: PricingValueVisualProps) => {
   const id = useId();
+  const armed = useArmed();
   useScrollReveal(`[data-rh-pricing-value="${id}"]`);
 
   return (
     <figure
-      className={`rh-pricing-value ${className}`}
+      className={`rh-pricing-value${armedClass(armed)} ${className}`}
       data-rh-pricing-value={id}
-      aria-label="What the Solo plan covers: all WhatsApp (Meta) and AWS costs are on Varcaz, no credit card and no lock-in. First month PKR 5,000, then PKR 15,000 a month. Office plan PKR 25,000 a month on the same terms."
+      aria-label="What the Solo plan covers: all WhatsApp (Meta), server and AI costs are on Varcaz, no credit card and no lock-in. First month PKR 5,000, then PKR 15,000 a month. Office plan PKR 25,000 a month on the same terms."
     >
       <div className="rh-pricing-value-stage" data-reveal aria-hidden="true">
         <div className="rh-pricing-value-card">

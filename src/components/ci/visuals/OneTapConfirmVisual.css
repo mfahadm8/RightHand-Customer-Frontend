@@ -211,18 +211,18 @@
 /* Final frame: Haan chosen. Shown statically by default and under reduced motion. */
 .rh-one-tap-confirm-btn--tap { background: #82c441; color: #17181c; }
 
-/* ---------- Motion (only when the viewer allows it) ---------- */
+/* ---------- Motion (only when the viewer allows it and JS armed the visual: SSR / no-JS show the final frame) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .rh-one-tap-confirm-ask,
-  .rh-one-tap-confirm-bubble--out,
-  .rh-one-tap-confirm-saved,
-  .rh-one-tap-confirm-buyer {
+  .rh-armed .rh-one-tap-confirm-ask,
+  .rh-armed .rh-one-tap-confirm-bubble--out,
+  .rh-armed .rh-one-tap-confirm-saved,
+  .rh-armed .rh-one-tap-confirm-buyer {
     opacity: 0;
     transform: translateY(14px) scale(.97);
   }
 
-  .rh-one-tap-confirm-btn { opacity: 0; transform: scaleY(0); transform-origin: top; }
-  .rh-one-tap-confirm-btn--tap { background: #fff; color: #2f8f5b; }
+  .rh-armed .rh-one-tap-confirm-btn { opacity: 0; transform: scaleY(0); transform-origin: top; }
+  .rh-armed .rh-one-tap-confirm-btn--tap { background: #fff; color: #2f8f5b; }
 
   .is-visible .rh-one-tap-confirm-ask {
     animation: rh-one-tap-confirm-in .62s cubic-bezier(.22, 1, .36, 1) .2s forwards;

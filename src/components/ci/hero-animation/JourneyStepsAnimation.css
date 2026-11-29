@@ -9,7 +9,29 @@
   max-width: 100%;
   margin: 0;
   container: rhjs / inline-size;
+  position: relative;
 }
+
+/* Pause / play (WCAG 2.2.2). Sits on the stage's top-right corner, outside the role="img" stage. */
+.rhjs-pause {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 50%;
+  background: rgba(19, 19, 19, .7);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: -.1em;
+  cursor: pointer;
+}
+.rhjs-pause:hover { background: rgba(19, 19, 19, .9); }
+.rhjs-pause:focus-visible { outline: 2px solid #82c441; outline-offset: 2px; }
 
 .rhjs-stage {
   --u: calc(100cqw / 560);
@@ -41,7 +63,7 @@
 }
 
 /* Track: horizontal by default */
-.rhjs-track { position: relative; }
+.rhjs-track { position: relative; padding-right: calc(30 * var(--u)); }
 .rhjs-track ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(4 * var(--u)); }
 .rhjs-rail {
   position: absolute;
@@ -77,7 +99,7 @@
   font-size: calc(12 * var(--u));
   font-weight: 600;
 }
-.rhjs-label { color: rgba(255, 255, 255, .45); font-size: calc(11 * var(--u)); font-weight: 600; line-height: 1.3; }
+.rhjs-label { color: #c4c5c8; font-size: calc(13 * var(--u)); font-weight: 600; line-height: 1.3; }
 .rhjs-step-on .rhjs-dot { border-color: #82c441; background: #82c441; color: #131313; font-weight: 700; }
 .rhjs-step-on .rhjs-label { color: #fff; }
 .rhjs-step-on--1 { animation-name: rhjs-n1; }
@@ -111,6 +133,8 @@
   animation-name: rhjs-gate;
 }
 .rhjs-scene--last { animation-name: rhjs-gate-last; }
+.rhjs-scene--first { opacity: 1; visibility: visible; animation-name: rhjs-gate-first; }
+.rhjs-bubble.rhjs-bubble--static { animation: none; }
 .rhjs-sh { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--u)); color: #6a6969; font-size: calc(11 * var(--u)); font-weight: 600; }
 .rhjs-tag {
   flex: none;
@@ -275,11 +299,15 @@
   .rhjs-label { font-size: calc(12.5 * var(--u)); }
   .rhjs-screen { height: calc(430 * var(--u)); border-radius: calc(18 * var(--u)); }
   .rhjs-scene { padding: calc(12 * var(--u)); gap: calc(8 * var(--u)); }
-  .rhjs-bubble { max-width: 88%; }
+  .rhjs-bubble { max-width: 88%; font-size: calc(13.5 * var(--u)); }
+  .rhjs-bubble time, .rhjs-tag, .rhjs-hot li em, .rhjs-ask small, .rhjs-hot small, .rhjs-handoff small { font-size: calc(10.5 * var(--u)); }
+  .rhjs-sh, .rhjs-stage .rhjs-rule, .rhjs-badge, .rhjs-btn, .rhjs-hot li { font-size: calc(12 * var(--u)); }
+  .rhjs-track { padding-right: 0; }
 }
 
 /* Reduced motion: freeze on the resolved frame (all six steps lit, hot list on screen). */
 @media (prefers-reduced-motion: reduce) {
   .rhjs-shell { --rhjs-delay: -44.5s !important; --rhjs-play: paused !important; }
+  .rhjs-pause { display: none; }
 }
 

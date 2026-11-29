@@ -11,8 +11,9 @@ export interface ProofSectionProps {
   bandVisual?: ReactNode;
 }
 
-const RawArt = ({ markup, className, label }: { markup: string; className: string; label: string }) => (
-  <div className={className} role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: markup }} />
+/** Decorative art: hidden from screen readers (its label only repeated the card heading next to it). */
+const RawArt = ({ markup, className }: { markup: string; className: string }) => (
+  <div className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />
 );
 
 /** Ported from Calls Insight home/components/ShowMeProof (Tailwind utilities kept; font-bold → font-[700] for TW3). */
@@ -25,7 +26,7 @@ export const ProofSection = ({ content, cardVisuals = [], bandVisual }: ProofSec
       data-reveal
     >
       <div className="home-proof-heading max-w-4xl">
-        <h4 className="text-[#82C441] text-lg md:text-xl font-medium mb-3">{content.eyebrow}</h4>
+        <p className="text-[#4F7D22] text-lg md:text-xl font-medium mb-3">{content.eyebrow}</p>
         <h2 className="text-gray-900 text-2xl md:text-4xl lg:text-5xl font-[700] leading-snug">{content.title}</h2>
       </div>
 
@@ -33,7 +34,7 @@ export const ProofSection = ({ content, cardVisuals = [], bandVisual }: ProofSec
         <div className="home-proof-card home-proof-card--conversation bg-[#353848] text-white rounded-3xl p-6 !pt-0 md:p-10 flex flex-col justify-between flex-1 overflow-hidden">
           <div className="flex justify-center mb-6">
             {cardVisuals[0] ?? (
-              <RawArt markup={Bg1Markup} className="home-proof-visual home-proof-visual--conversation w-full" label={card1.title} />
+              <RawArt markup={Bg1Markup} className="home-proof-visual home-proof-visual--conversation w-full" />
             )}
           </div>
           <div className="flex flex-col gap-4 text-left">
@@ -45,7 +46,7 @@ export const ProofSection = ({ content, cardVisuals = [], bandVisual }: ProofSec
         <div className="home-proof-card home-proof-card--evidence bg-[#353848] text-white rounded-3xl  !pt-0  p-6 md:p-10 flex flex-col justify-between flex-1 overflow-hidden">
           <div className="flex justify-center mb-6">
             {cardVisuals[1] ?? (
-              <RawArt markup={Bg2Markup} className="home-proof-visual home-proof-visual--evidence w-full" label={card2.title} />
+              <RawArt markup={Bg2Markup} className="home-proof-visual home-proof-visual--evidence w-full" />
             )}
           </div>
           <div className="flex flex-col gap-4 text-left">

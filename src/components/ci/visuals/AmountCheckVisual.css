@@ -138,8 +138,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rh-amount-check-stage:not(.is-visible) .rh-amount-check-card { opacity: 0; transform: translateY(24px); }
-  .rh-amount-check-stage:not(.is-visible) [class*="rh-amount-check-i"] { opacity: 0; }
+  .rh-armed .rh-amount-check-stage:not(.is-visible) .rh-amount-check-card { opacity: 0; transform: translateY(24px); }
+  .rh-armed .rh-amount-check-stage:not(.is-visible) [class*="rh-amount-check-i"] { opacity: 0; }
 
   .rh-amount-check-stage.is-visible .rh-amount-check-card {
     animation: rh-amount-check-rise .7s cubic-bezier(.22, 1, .36, 1) both;

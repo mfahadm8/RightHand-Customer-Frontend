@@ -1,24 +1,57 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import faceOutline from "@/assets/ci/security/123_2004.svg";
-import icon1 from "@/assets/ci/security/I123_2010_5699_61102_5699_64308.svg";
-import icon2 from "@/assets/ci/security/I123_2005_5699_61102_5699_64312.svg";
-import icon3 from "@/assets/ci/security/I123_2006_5699_61102.svg";
-import icon4 from "@/assets/ci/security/I123_2008_5699_61102.svg";
-import icon5 from "@/assets/ci/security/I123_2009_5699_61102_5699_64316.svg";
-import icon6 from "@/assets/ci/security/I123_2016_5699_61102.svg";
-import icon7 from "@/assets/ci/security/I123_2007_5699_61102_5699_64322.svg";
-import icon8 from "@/assets/ci/security/I123_2017_5699_61102.svg";
+import {
+  ArrowLeftRight,
+  Banknote,
+  CalendarX,
+  CircleCheck,
+  HardHat,
+  Handshake,
+  History,
+  ListOrdered,
+  MessageCircle,
+  Moon,
+  Ruler,
+  Smartphone,
+  Stamp,
+  TrendingDown,
+  UserX,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { LeakRadialContent } from "@/content/site/v2/types";
 
-/** CI icon order; item i gets ICONS[i % 8]. */
-const ICONS = [icon1, icon2, icon3, icon4, icon5, icon6, icon7, icon8];
+/**
+ * RH: one icon per item id, matched to its label (CI's security icons, a bug, a padlock, wifi, did not fit).
+ * Ids come from content (home leaks, how-it-works handles); an unknown id falls back to a chat bubble.
+ */
+const ICONS: Record<string, LucideIcon> = {
+  night: Moon,
+  site: HardHat,
+  "old-rate": History,
+  sold: Stamp,
+  "many-dealers": Users,
+  sunday: CalendarX,
+  warm: UserX,
+  "price-drop": TrendingDown,
+  "first-reply": Moon,
+  questions: Ruler,
+  confirm: CircleCheck,
+  demand: Banknote,
+  handoff: Handshake,
+  hot: ListOrdered,
+  match: ArrowLeftRight,
+};
 
 export interface LeakRadialSectionProps {
   content: LeakRadialContent;
   id?: string;
 }
 
-/** Ported from Calls Insight security/components/DigitalFootprint (radial graph; classes unchanged). Built for 8 items. */
+/**
+ * Ported from Calls Insight security/components/DigitalFootprint (radial graph; classes unchanged). Built for 8 items.
+ * RH: the centre shows a phone with a chat bubble and the centre label (CI's face art did not load and meant
+ * nothing here), and each card's icon matches its label.
+ */
 export const LeakRadialSection = ({ content, id = "leaks" }: LeakRadialSectionProps) => {
   const graphRef = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -54,14 +87,19 @@ export const LeakRadialSection = ({ content, id = "leaks" }: LeakRadialSectionPr
 
         <div className="sec-footprint-graph-wrapper">
           <div className={`sec-footprint-graph${isActive ? " sec-footprint-graph--active" : ""}`} ref={graphRef}>
-            <div className="sec-center-node">
+            <div className="sec-center-node rh-center-node">
               <div className="sec-center-pulse"></div>
-              <img src={faceOutline} alt={content.centerLabel} className="sec-center-icon" />
+              <span className="rh-center-glyph" aria-hidden="true">
+                <Smartphone strokeWidth={1.6} />
+                <MessageCircle className="rh-center-glyph-bubble" strokeWidth={2} />
+              </span>
+              <p className="sec-center-label">{content.centerLabel}</p>
             </div>
             <ul aria-label={content.centerLabel}>
               {content.items.map((item, index) => {
                 const angle = (2 * Math.PI * index) / content.items.length - Math.PI / 2;
                 const connectorAngle = (angle * 180) / Math.PI;
+                const Icon = ICONS[item.id] ?? MessageCircle;
                 return (
                   <li
                     key={item.id}
@@ -77,7 +115,7 @@ export const LeakRadialSection = ({ content, id = "leaks" }: LeakRadialSectionPr
                     <div className="sec-threat-connector -z-10"></div>
                     <div className="sec-threat-content">
                       <div className="sec-threat-icon-bg">
-                        <img src={ICONS[index % ICONS.length]} alt="" className="sec-threat-icon" />
+                        <Icon className="sec-threat-icon rh-threat-icon" strokeWidth={1.75} aria-hidden="true" />
                       </div>
                       <p className="sec-threat-label">{item.label}</p>
                     </div>

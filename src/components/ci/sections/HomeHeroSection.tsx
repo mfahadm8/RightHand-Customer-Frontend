@@ -26,6 +26,7 @@ export const HomeHeroSection = ({ content, visual }: HomeHeroSectionProps) => (
         <div className="ci-home-hero__actions">
           <CiCta context={content.cta.context} label={content.cta.label} className="ci-home-hero__primary" marker="hero" />
         </div>
+        {content.note && <p className="ci-home-hero__note">{content.note}</p>}
       </div>
       <div className="ci-home-hero__visual">{visual}</div>
     </div>

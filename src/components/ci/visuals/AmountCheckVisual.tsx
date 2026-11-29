@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useScrollReveal } from "../useScrollReveal";
+import { armedClass, useArmed } from "./useArmed";
 import "./AmountCheckVisual.css";
 
 export interface AmountCheckVisualProps {
@@ -19,11 +20,12 @@ export interface AmountCheckVisualProps {
  */
 export const AmountCheckVisual = ({ className = "" }: AmountCheckVisualProps) => {
   const id = useId();
+  const armed = useArmed();
   useScrollReveal(`[data-rh-amount-check="${id}"]`);
 
   return (
     <figure
-      className={`rh-amount-check ${className}`}
+      className={`rh-amount-check${armedClass(armed)} ${className}`}
       data-rh-amount-check={id}
       aria-label="Illustrative. The confirmed demand for unit 12 is PKR 1.5 crore. A draft reply saying 1.4 crore does not match, so it is not sent. The buyer gets: Ji, main owner se confirm karke yahin batata hoon. The dealer is told."
     >

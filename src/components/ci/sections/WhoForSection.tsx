@@ -25,7 +25,7 @@ export const WhoForSection = ({ content, id = "peace-of-mind" }: WhoForSectionPr
         <h2 className="section-title">{content.title}</h2>
         <p className="section-description">{content.description}</p>
       </div>
-      <div className="peace-of-mind-cards">
+      <div className="peace-of-mind-cards" tabIndex={0} role="region" aria-label={content.title}>
         {content.cards.map((card) => (
           <div key={card.title} className="feature-card home-industry-card" data-reveal>
             <div className="feature-icon-wrapper">

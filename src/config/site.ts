@@ -25,7 +25,7 @@ export const PREFILL: Record<CtaContext, string> = {
   home: HOME_PREFILL,
   howItWorks: "Assalam o alaikum. I read how RightHand works. I'm a dealer in ____ and I'd like a demo.",
   features: "Assalam o alaikum. I saw the RightHand features page. I'm a dealer in ____ and I'd like a demo.",
-  onboarding: "Assalam o alaikum. I'd like to book a RightHand setup visit. I'm a dealer in ____.",
+  onboarding: "Assalam o alaikum. I'd like a RightHand demo. I'm a dealer in ____.",
   planSolo: "Assalam o alaikum. I'm interested in the RightHand Solo plan. I'm a dealer in ____.",
   planOffice: "Assalam o alaikum. I'm interested in the RightHand Office plan for my office in ____.",
   notFound: HOME_PREFILL,

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./JourneyStepsAnimation.css";
 import "./JourneyStepsAnimation.motion.css";
 
@@ -21,7 +21,7 @@ const STEPS = [
   "One tap from you",
   "Confirmed demand",
   "Handoff card",
-  "Morning hot list",
+  "Type hot for the list",
 ] as const;
 
 /** Per-element start time (global seconds in the loop). The CSS adds it to the master delay. */
@@ -55,27 +55,53 @@ const Rule = ({ o, children }: { o: number; children: ReactNode }) => (
  *
  * What it shows: one buyer moving through six steps on a track that lights up step by step
  * (horizontal on wide slots, vertical under 480px): buyer asks, reply in your style, one tap from you,
- * confirmed demand, handoff card, morning hot list. Each step plays an illustrative chat or card scene;
+ * confirmed demand, handoff card, hot list on request. Each step plays an illustrative chat or card scene;
  * mock text follows docs/website/product-facts.md section 2. Storyboard: docs/website/motion/journey.md.
  *
- * Technique (port of CI CallsInsightHeroAnimation): one 48s pure-CSS loop, scene gates, blur-pop entrances,
+ * Technique (port of CI CallsInsightHeroAnimation): one 48s pure-CSS loop, scene gates, pop entrances (no blur),
  * clip-path typewriter, per-element offsets via `--rhjs-o`, container-query units. `seek` freezes a frame.
  * Root carries `ci-motion-own`; reduced motion shows the resolved frame (all six steps lit, hot list on screen).
- * SSR safe: no window or document access.
+ * Scene 1 is composed at t=0 so the first frame is never empty. A pause button (aria-pressed) stops the loop, and it
+ * pauses itself off screen. SSR safe: browser APIs only inside useEffect.
  */
 export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnimationProps) => {
   const hasSeek = typeof seek === "number" && Number.isFinite(seek) && seek >= 0;
+  const shellRef = useRef<HTMLElement>(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [offscreen, setOffscreen] = useState(false);
+
+  // Pause the loop while the hero is scrolled out of view (WCAG 2.2.2 plus CPU on slow phones).
+  useEffect(() => {
+    const node = shellRef.current;
+    if (hasSeek || !node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [hasSeek]);
+
+  const paused = hasSeek || userPaused || offscreen;
   const shellStyle = {
     "--rhjs-delay": hasSeek ? `${-(seek % LOOP)}s` : "0s",
-    "--rhjs-play": hasSeek ? "paused" : "running",
+    "--rhjs-play": paused ? "paused" : "running",
   } as CSSProperties;
 
   return (
-    <figure className={`rhjs-shell ci-motion-own ${className}`} style={shellStyle}>
+    <figure ref={shellRef} className={`rhjs-shell ci-motion-own ${className}`} style={shellStyle}>
+      {!hasSeek && (
+        <button
+          type="button"
+          className="rhjs-pause"
+          aria-pressed={userPaused}
+          aria-label={userPaused ? "Play animation" : "Pause animation"}
+          onClick={() => setUserPaused((value) => !value)}
+        >
+          <span aria-hidden="true">{userPaused ? "▶" : "❚❚"}</span>
+        </button>
+      )}
       <div
         className="rhjs-stage"
         role="img"
-        aria-label="Illustrative journey in six steps. A buyer asks about a 10 marla plot in DHA 6 on your WhatsApp number. You don't reply within 6 minutes, so RightHand replies in your tone. You confirm the demand with one tap. The buyer gets the demand with the time you confirmed it. When the buyer starts bargaining, you get a short handoff card. When you type hot, you get the units buyers asked about most."
+        aria-label="Illustrative journey in six steps. At 11:40 pm a new buyer asks about a 10 marla plot in DHA 6 on your WhatsApp number. RightHand replies in your tone within seconds. You confirm the demand with one tap. The buyer gets the demand with the time you confirmed it. When the buyer starts bargaining, you get a short handoff card. When you type hot, you get the units buyers asked about most."
       >
         <div className="rhjs-track" aria-hidden="true">
           <span className="rhjs-rail">
@@ -101,23 +127,28 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
         </div>
 
         <div className="rhjs-screen" aria-hidden="true">
-          <section className="rhjs-scene" style={at(0)}>
+          {/* Scene 1 opens already composed (no empty first frame): the first message is static, the second pops. */}
+          <section className="rhjs-scene rhjs-scene--first" style={at(0)}>
             <SceneHead who="Your WhatsApp number · new buyer" />
-            <Bubble side="in" time="2:14 pm" o={0.5}>
-              Assalam o alaikum. DHA 6 mein 10 marla plot hai? Kitne ka hai?
+            <div className="rhjs-bubble rhjs-bubble--in rhjs-bubble--static">
+              <p>Assalam o alaikum. DHA 6 mein 10 marla plot hai? Kitne ka hai?</p>
+              <time>11:40 pm</time>
+            </div>
+            <Bubble side="in" time="11:40 pm" o={1.4}>
+              Cash pe lena hai, is hafte visit kar sakta hoon.
             </Bubble>
-            <Rule o={2.6}>You get 6 minutes to reply first</Rule>
+            <Rule o={3.2}>At night it replies in about 15 seconds</Rule>
           </section>
 
           <section className="rhjs-scene" style={at(STEP)}>
-            <SceneHead who="Your WhatsApp number · 2:20 pm" />
+            <SceneHead who="Your WhatsApp number · 11:40 pm" />
             <div className="rhjs-bubble rhjs-bubble--in rhjs-bubble--past" style={at(7.2)}>
               <p>DHA 6 mein 10 marla plot hai? Kitne ka hai?</p>
             </div>
-            <Bubble side="out" time="2:20 pm" o={7.9}>
-              Ji zaroor. 10 marla DHA 6 ki demand confirm karke yahin batata hoon. Cash ya instalments?
+            <Bubble side="out" time="11:40 pm" o={7.9}>
+              Ji zaroor. 10 marla DHA 6 ki demand owner se confirm karke yahin batata hoon. Visit kis din?
             </Bubble>
-            <Rule o={10.2}>No reply from you in 6 minutes, so it answered in your tone</Rule>
+            <Rule o={10.2}>On your number, in your tone. By day it waits 6 minutes for you first</Rule>
           </section>
 
           <section className="rhjs-scene" style={at(STEP * 2)}>
@@ -138,27 +169,27 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
           </section>
 
           <section className="rhjs-scene" style={at(STEP * 3)}>
-            <SceneHead who="Your WhatsApp number · 2:21 pm" />
-            <Bubble side="out" time="2:21 pm" o={21.5}>
-              Demand PKR 1.5 crore hai, aaj 2:21 pm confirm hui, token se pehle tak. Visit kis din karna chahenge?
+            <SceneHead who="Your WhatsApp number · 11:42 pm" />
+            <Bubble side="out" time="11:42 pm" o={21.5}>
+              Demand PKR 1.5 crore hai, aaj 11:42 pm confirm hui, token se pehle tak. Visit kis din karna chahenge?
             </Bubble>
             <span className="rhjs-badge" style={at(23.4)}>
-              <i>✓</i>Confirmed 2:21 pm
+              <i>✓</i>Confirmed 11:42 pm
             </span>
             <Rule o={24.6}>Quotes only what you confirmed in the last 2 days</Rule>
           </section>
 
           <section className="rhjs-scene" style={at(STEP * 4)}>
-            <SceneHead who="Buyer bargains · 2:26 pm" />
-            <Bubble side="in" time="2:26 pm" o={28.4}>
+            <SceneHead who="Buyer bargains · 11:46 pm" />
+            <Bubble side="in" time="11:46 pm" o={28.4}>
               Final kya hai? Thora kam karo.
             </Bubble>
-            <Bubble side="out" time="2:26 pm" o={29.5}>
+            <Bubble side="out" time="11:46 pm" o={29.5}>
               Imran will reply here personally. Imran khud yahan jawab denge.
             </Bubble>
             <div className="rhjs-handoff" style={at(31.2)}>
               <small>Handoff card · to your phone</small>
-              <p className="rhjs-type" style={at(31.5)}>Ali (…4521): DHA 6, 10 marla, ~1.5 cr cash, Sat visit.</p>
+              <p className="rhjs-type" style={at(31.5)}>Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit.</p>
               <div className="rhjs-btns">
                 <span className="rhjs-btn rhjs-btn--take">Main sambhalta hoon</span>
                 <span className="rhjs-btn rhjs-btn--ghost">Bot continue</span>
@@ -181,7 +212,7 @@ export const JourneyStepsAnimation = ({ seek, className = "" }: JourneyStepsAnim
                 </li>
                 <li style={at(37.6)}>
                   <b>#15 Bahria Town, 5 marla</b>
-                  <span>95 lac</span>
+                  <span>85 lakh</span>
                   <em>3 asks · confirmed yesterday</em>
                 </li>
                 <li style={at(38.1)} className="rhjs-hot-stale">

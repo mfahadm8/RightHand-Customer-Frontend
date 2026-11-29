@@ -3,9 +3,11 @@
  * docs/website/product-facts.md. Per-section reasoning, limits and audit: docs/website/copy/home.md.
  * Owner: builder "content-home".
  *
- * Section order follows Home.tsx: hero, leaks, whatItDoes, steps, afterReply, proof, pricing, setup, (FAQ), final.
- * Headings read top to bottom tell the story spine: late reply loses the buyer, your number replies, you confirm,
- * you call only warm buyers, every quote matches your demand, one price, connect on your phone, start.
+ * Rendered order (Home.tsx, QA round 1): hero, leaks, whatItDoes, steps, pricing, (FAQ), final. Headings read top to
+ * bottom tell the story spine: late reply loses the buyer, your number replies, you confirm and call only warm
+ * buyers, one price, start. The old afterReply, proof and setup blocks were cut (they restated the same promise);
+ * their points now live in whatItDoes.repeat, steps, the FAQ (keep your number, old clients) and finalCta. The
+ * pricing band has no CTA on home: finalCta (#partner) is the single closing CTA.
  * Roman Urdu appears only in the chat mockup line (whatItDoes.repeat.chat). No em dash, sentence case.
  */
 import type { FaqSectionContent, HomeContent } from "./types";
@@ -17,17 +19,17 @@ export const homeContent: HomeContent = {
     eyebrow: "For property dealers on WhatsApp",
     title: "The 11pm buyer gets a reply. The demand is one you confirmed.",
     paragraphs: [
-      "RightHand answers new buyers on your own WhatsApp number when you haven't. Before it quotes, it checks the demand with you in one tap.",
-      "So you call only the warm buyers, and every rate they heard is one you stand behind.",
+      "RightHand answers new buyers on your own WhatsApp number when you haven't, and checks the demand with you in one tap before it quotes. So you only call warm buyers.",
     ],
     cta: CTA,
+    note: "First month PKR 5,000 · No credit card · Same number, same phone app",
   },
   leaks: {
     eyebrow: "Where buyers slip away",
     title: "One late reply can cost you the buyer.",
     description:
       "A reply at 9am to an 11pm message. A rate from last week. A plot that sold on Tuesday. The buyer asked other dealers about the same plot, and the first clear answer often gets the visit.",
-    centerLabel: "Moments a buyer is lost",
+    centerLabel: "Your WhatsApp number",
     items: [
       { id: "night", label: "Message at 11pm" },
       { id: "site", label: "You're on site" },
@@ -46,12 +48,12 @@ export const homeContent: HomeContent = {
       "RightHand works inside your WhatsApp Business app, on your number. It replies when you haven't, asks you before it quotes, and steps back the moment you write.",
     outcome: {
       title: "Replies when you haven't",
-      body: "By day it waits your reply delay first, 6 minutes unless you change it. At night it replies in about 15 seconds.",
+      body: "By day it waits 6 minutes for you to reply first (you can set 1 to 15). At night it replies in about 15 seconds.",
     },
     repeat: {
       title: "Asks you before it quotes",
-      body: "When a buyer asks about a unit you haven't confirmed in 2 days, you get a one-tap check before any figure goes out.",
-      chat: { assistant: "Buyer waiting: #12 DHA Phase 6, 10 marla still PKR 1.5 crore?", dealer: "Haan" },
+      body: "A unit not confirmed in 2 days gets a one-tap check on your phone first. No tap, no figure: the buyer hears you're confirming.",
+      chat: { assistant: "Still PKR 1.5 crore? #12 DHA 6, 10 marla", dealer: "Haan" },
     },
     compare: {
       title: "Remembers who asked",
@@ -60,72 +62,32 @@ export const homeContent: HomeContent = {
     },
   },
   steps: {
-    eyebrow: "From first message to your call",
-    title: "What happens when a buyer messages you",
-    description: "The same six steps for every new buyer. You confirm the facts. RightHand does the waiting and the asking.",
-    defaultStep: 3,
+    eyebrow: "After the first reply",
+    title: "Now you only call the buyers who are ready.",
+    description: "You confirm the facts in one tap. RightHand does the waiting and the asking, then hands you the buyer.",
+    defaultStep: 1,
     steps: [
       {
-        title: "A buyer messages",
-        body: "A new buyer writes to your WhatsApp Business number, often at night, on a Sunday or while you're on site.",
-      },
-      {
-        title: "Your number replies",
-        body: "If you haven't answered within your reply delay, it replies in the buyer's language and asks one question at a time.",
-      },
-      {
         title: "You confirm in one tap",
-        body: "Not confirmed in the last 2 days? Every registered phone gets a check, and the first tap answers it.",
+        body: "Not confirmed in the last 2 days? Every registered phone gets a check, the first tap counts, and Undo stays open for 10 minutes.",
       },
       {
-        title: "The buyer hears your demand",
-        body: "The buyer gets the demand you confirmed, given as demand and never called final. Your one tap answers every buyer waiting on that unit.",
+        title: "Only your demand goes out",
+        body: "Every amount in a reply must match a demand you confirmed. If it doesn't, the figure never goes out, and you're told.",
       },
       {
         title: "Warm buyers come to you",
-        body: "Bargaining, token talk or a call request sends you a short card, and the chat becomes yours.",
+        body: "Bargaining, token talk or a call request sends you a short card with area, size, budget and visit day. The chat becomes yours.",
+      },
+      {
+        title: "Type hot, see what buyers want",
+        body: "Up to 8 units buyers asked about most in the last 3 days, each with its demand and when you last confirmed it.",
       },
       {
         title: "Old buyers meet new stock",
-        body: "Type hot to see what buyers asked for most. When a demand drops, see who asked for something similar.",
+        body: "When a unit is added or its demand drops, you see who asked for something similar, with a ready message you send yourself.",
       },
     ],
-  },
-  afterReply: {
-    eyebrow: "After the first reply",
-    title: "Now you only call the buyers who are ready.",
-    description:
-      "RightHand does the waiting and the asking. You get a short card when a buyer needs you, and a list of what buyers want when you ask.",
-    coach: {
-      title: "A short card for every warm buyer",
-      body: "Name, area, size, budget and visit day in one line, so you call back without scrolling the chat.",
-    },
-    practice: {
-      body: "One tap confirms a unit for every buyer waiting on it. Tapped the wrong one? Undo within 10 minutes.",
-    },
-    benchmark: {
-      title: "Type hot, see what buyers want",
-      body: "Up to 8 units buyers asked about most in the last 3 days, each with its demand and last confirmation.",
-    },
-    measure: {
-      title: "New stock meets old buyers",
-      body: "When a unit is added or its demand drops, you get a ready message to send matching buyers yourself.",
-    },
-  },
-  proof: {
-    eyebrow: "Proof in every quote",
-    title: "A quote has to match your demand.",
-    cards: [
-      {
-        title: "Every figure comes from your tap",
-        body: "A figure reaches a buyer only if you confirmed that unit in the last 2 days. It is given as demand, valid until token, and never called final.",
-      },
-      {
-        title: "No confirmation means no figure",
-        body: "If a unit isn't confirmed, the buyer hears you're checking and the answer will come in this chat. If nobody taps in 20 minutes, the chat comes to you.",
-      },
-    ],
-    band: "Every amount in a reply must match a demand you confirmed. If it doesn't, the figure never goes out: the buyer hears you'll confirm, and you're told.",
   },
   pricing: {
     eyebrow: "What it costs",
@@ -161,44 +123,28 @@ export const homeContent: HomeContent = {
         "First month PKR 5,000 on either plan. No credit card.",
         "Every month we show you named buyers and rupees from your own chats. If it's under 3x your fee for 2 months, we call to fix it, or we stop billing.",
       ],
-      cta: CTA,
     },
-  },
-  setup: {
-    eyebrow: "How you get started",
-    title: "Connected from your phone. No QR code, no new number.",
-    bullets: [
-      "Start on WhatsApp and see RightHand on a short call.",
-      "Tap the Connect WhatsApp link in your Business app, log in to Facebook and confirm.",
-      "Your past chats come in, so your old clients stay yours.",
-      "Save RightHand's number and register your munshi's phone.",
-    ],
-    imageAlt: "Person reading WhatsApp messages on a phone",
   },
   finalCta: {
     eyebrow: "One WhatsApp to start",
     title: "Keep your number. Let it answer the 11pm buyer.",
     description:
-      "Send us a WhatsApp. We show you RightHand on a short call, then connect it on your phone. First month PKR 5,000, no credit card, and every WhatsApp cost is ours.",
+      "Send us a WhatsApp. After a short call, you connect from your WhatsApp Business app: no QR code, no new number, and your old clients stay yours. First month PKR 5,000, no credit card.",
     cta: CTA,
     imageAlt: "Person smiling at a message on a phone",
   },
 };
 
 /**
- * Proposed home FAQ (10 real objections from product-facts.md section 6, answers 20-35 words, direct answer first).
- * Not wired: Home.tsx renders `homeFaq` from faq.ts (owned by content-faq-seo). The integrator either points
- * faq.ts `homeFaq` at this object or merges the items there. Answers avoid repeating the pricing band.
+ * Home FAQ (wired through faq.ts `homeFaq`). The trust blockers a dealer settles before handing over his number,
+ * answers 20-35 words, direct answer first. No pricing question (the pricing section sits just above), and no
+ * question repeated on another page ("reply myself" is on /how-it-works, "cancel" on /onboarding).
  */
 export const homeFaqCopy: FaqSectionContent = {
   eyebrow: "Before you connect your number",
   title: "What dealers ask before they start",
   description: "RightHand speaks for your business on your own number. These are the questions to settle first.",
   items: [
-    {
-      q: "Will it ever quote a rate I haven't confirmed?",
-      a: "No. It can only send an amount you confirmed in the last 2 days. Anything else is blocked, and the buyer hears you'll confirm. A wrong tap has a 10-minute Undo.",
-    },
     {
       q: "Do I keep my number and phone app?",
       a: "Yes. Same number, same WhatsApp Business app, and you see every message. If you're on regular WhatsApp, you move to the Business app on the same number.",
@@ -208,8 +154,8 @@ export const homeFaqCopy: FaqSectionContent = {
       a: "No. It only answers new contacts. Anyone you've chatted with before, your saved contacts and your staff phones stay yours for good.",
     },
     {
-      q: "What if I reply to the buyer myself?",
-      a: "Then it sends nothing. Any message you write makes that chat yours until it has been quiet for 7 days or you hand it back.",
+      q: "Will it ever quote a rate I haven't confirmed?",
+      a: "No. It only sends a demand you confirmed in the last 2 days, and never calls it final. Any other amount is blocked and the buyer hears you'll confirm. Wrong tap? 10-minute Undo.",
     },
     {
       q: "I'm busy. Who taps the checks?",
@@ -217,23 +163,11 @@ export const homeFaqCopy: FaqSectionContent = {
     },
     {
       q: "Will buyers know it's automated?",
-      a: "Yes, if they ask. It says plainly that it is your business's automated assistant, and hands the chat to you the moment a buyer wants a person.",
-    },
-    {
-      q: "Does it bargain or take token money?",
-      a: "Never. Bargaining, token, payment, NOC, transfer and legal questions come straight to you with a short card, and the chat becomes yours.",
+      a: "It introduces itself as your business's assistant, and if a buyer asks, it says plainly it is automated. It never claims to be human, and hands over when a buyer wants a person.",
     },
     {
       q: "Can my number get banned?",
-      a: "Your number only replies to people who messaged first. There are no broadcasts or cold messages. We watch its health with Meta, but nobody can honestly promise no risk.",
-    },
-    {
-      q: "Does it understand voice notes?",
-      a: "Not yet, that is coming soon. Today a buyer's voice note comes straight to you, and you send stock changes by typing or forwarding them.",
-    },
-    {
-      q: "Can I stop any time?",
-      a: "Yes. Switch it off or disconnect whenever you like, or cancel with one WhatsApp message to us. There is no lock-in and no card on file.",
+      a: "Your number only replies to people who messaged first. No broadcasts, no cold messages. Anything proactive comes from RightHand's own number, and only to you. Nobody can honestly promise no risk.",
     },
   ],
   note: {

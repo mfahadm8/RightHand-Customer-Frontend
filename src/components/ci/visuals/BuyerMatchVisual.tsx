@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useScrollReveal } from "../useScrollReveal";
+import { armedClass, useArmed } from "./useArmed";
 import "./BuyerMatchVisual.css";
 
 export interface BuyerMatchVisualProps {
@@ -10,7 +11,7 @@ export interface BuyerMatchVisualProps {
 /** Past buyers in the "buyers 15" reply (product-facts 2.9 format: Name (…last4): 'their line', date). Invented. */
 const MATCHES = [
   { who: "Sana (…7310)", line: "'Bahria mein 5 marla chahiye'", date: "26 Nov" },
-  { who: "Usman (…2208)", line: "'5 marla, 1.5 tak budget'", date: "24 Nov" },
+  { who: "Usman (…2208)", line: "'5 marla, 90 lakh tak budget'", date: "24 Nov" },
 ] as const;
 
 /**
@@ -24,11 +25,12 @@ const MATCHES = [
  */
 export const BuyerMatchVisual = ({ className = "" }: BuyerMatchVisualProps) => {
   const id = useId();
+  const armed = useArmed();
   useScrollReveal(`[data-rh-buyer-match="${id}"]`);
 
   return (
     <figure
-      className={`rh-buyer-match ${className}`}
+      className={`rh-buyer-match${armedClass(armed)} ${className}`}
       data-rh-buyer-match={id}
       aria-label="Illustrative. RightHand tells the dealer two past buyers asked for something similar to unit 15. He types buyers 15 and gets Sana and Usman, each with a ready message he sends himself."
     >

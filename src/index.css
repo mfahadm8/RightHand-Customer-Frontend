@@ -309,15 +309,18 @@ html[data-page-chrome-collapsed="true"] .ask-history-sidebar {
 }
 
 /* Components that handle reduced motion themselves (the 64s hero journey shows its resolved still frame)
-   carry .ci-motion-own and are exempt; everything else snaps to its end state. */
+   carry .ci-motion-own and are exempt; everything else snaps to its end state. Delays are zeroed too: with only
+   the duration cut, staggered delays (up to 6.4s on the handoff card) still popped content in late. */
 @media (prefers-reduced-motion: reduce) {
   *:not(.ci-motion-own, .ci-motion-own *),
   *:not(.ci-motion-own, .ci-motion-own *)::before,
   *:not(.ci-motion-own, .ci-motion-own *)::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 body {

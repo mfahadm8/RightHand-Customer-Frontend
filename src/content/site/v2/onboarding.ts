@@ -5,8 +5,8 @@
  * Lead message: connect on the phone (spec 0008, built). The in-person visit is not promised anywhere here,
  * pending Fahad's decision (build contract, open decision 4).
  *
- * One CTA per view: the hero and the closing block carry "Start on WhatsApp"; the pricing band (homeContent.pricing)
- * carries its own. Setup and steps have no button because they sit in the views between those.
+ * One CTA per view: the hero and the closing block carry "Start on WhatsApp"; the pricing band (homeContent.pricing,
+ * re-contexted to "onboarding" in Onboarding.tsx) carries its own. Setup and steps have no button because they sit in the views between those.
  */
 import type { OnboardingContent } from "./types";
 
@@ -18,7 +18,7 @@ export const onboardingContent: OnboardingContent = {
     title: "Connect from your own phone. Keep your number and your app.",
     description:
       "A Connect WhatsApp message arrives in your WhatsApp Business app. Tap it, log in to Facebook and confirm. No QR code and no new number.",
-    details: "Your first month is PKR 5,000 on either plan. No credit card. All WhatsApp and hosting costs are on us.",
+    details: "First month PKR 5,000 · No credit card · Same number, same phone app",
     cta: CTA,
   },
   setup: {
@@ -40,7 +40,7 @@ export const onboardingContent: OnboardingContent = {
     steps: [
       {
         title: "Message us on WhatsApp",
-        body: "Send one message. We check that RightHand fits how you sell and agree a time to connect your number.",
+        body: "Send one message. We show you RightHand on a short call and check it fits how you sell, then agree a time to connect.",
       },
       {
         title: "Connect on your phone",
@@ -74,7 +74,7 @@ export const onboardingContent: OnboardingContent = {
   closing: {
     title: "Bring your WhatsApp. Keep your phone.",
     description:
-      "Send us one message. We check RightHand fits your business and connect it with you. First month PKR 5,000, no credit card, no lock-in.",
+      "Send us one message. We show you RightHand on a short call, then you connect it on your own phone. First month PKR 5,000, no credit card, no lock-in.",
     cta: CTA,
     imageAlt: "Person sending a message on a phone",
   },

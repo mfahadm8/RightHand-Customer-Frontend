@@ -1,5 +1,6 @@
 /* Calls Insight stylesheet bundle, imported once from src/main.tsx. Order mirrors the CI bundle:
-   tokens, base, hero layout, HomePage.css, HomeMotion.css, Header.css, Security.css, AboutSection.css. */
+   tokens, base, hero layout, HomePage.css, HomeMotion.css, Header.css, Security.css, AboutSection.css.
+   RightHand overrides (rh/) load last so the ported files stay verbatim. */
 import "./base/01-tokens.css";
 import "./base/02-base.css";
 import "./base/03-legal.css";
@@ -32,3 +33,4 @@ import "./inner/08-inner-pages.css";
 import "./inner/09-inner-pages.css";
 import "./inner/10-inner-pages.css";
 import "./about/01-about.css";
+import "./rh/01-righthand.css";

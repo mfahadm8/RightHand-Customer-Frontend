@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useScrollReveal } from "../useScrollReveal";
+import { armedClass, useArmed } from "./useArmed";
 import "./OneTapConfirmVisual.css";
 
 export interface OneTapConfirmVisualProps {
@@ -22,11 +23,12 @@ export interface OneTapConfirmVisualProps {
  */
 export const OneTapConfirmVisual = ({ className = "" }: OneTapConfirmVisualProps) => {
   const id = useId();
+  const armed = useArmed();
   useScrollReveal(`[data-rh-one-tap-confirm="${id}"]`);
 
   return (
     <figure
-      className={`rh-one-tap-confirm ${className}`}
+      className={`rh-one-tap-confirm${armedClass(armed)} ${className}`}
       data-rh-one-tap-confirm={id}
       aria-label="Illustrative: RightHand asks the dealer on WhatsApp whether unit #12 is still PKR 1.5 crore. He taps Haan, and the waiting buyer is told the demand with the time it was confirmed."
     >

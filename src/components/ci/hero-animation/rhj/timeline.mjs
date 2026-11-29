@@ -8,12 +8,16 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DURATION = 16; // seconds; 1 s = 6.25 %
-const END = 15.35; // loop-out: everything still on screen leaves here, the stage is empty for the last ~0.4 s
+export const DURATION = 44; // seconds; about 35 chars/s typing and 6-8 s holds per card (CI hero pace)
+const END = 42.6; // loop-out: cards and later bubbles leave here; phone, night chip and the first buyer bubble stay
+// Seek contract (RightHandHeroAnimation.tsx): pages pass seek on a 64 scale, t = seek * 44 / 64. The six beats are
+// fully composed at seek 4, 12, 20, 28, 44, 52 = t 2.75, 8.25, 13.75, 19.25, 30.25, 35.75 s.
 
 // CI easing: fast acceleration, a small overshoot, a short settle (cubic-bezier(.16,.9,.22,1.14)).
 const POP_EASE = "cubic-bezier(.16,.9,.22,1.14)";
 const GROW_EASE = "cubic-bezier(.2,.8,.2,1)";
+/** Typing speed for card copy (CI popup typewriter reads at roughly 30-40 chars/s). */
+const CPS = 35;
 
 const pct = (t) => `${+((Math.min(DURATION, Math.max(0, t)) / DURATION) * 100).toFixed(3)}%`;
 
@@ -42,23 +46,24 @@ const FROM = {
   right: ["translateX(3.4cqw) scale(.94)", "translateX(-.3cqw) scale(1.028)", "translateX(.15cqw) scale(.994)"],
 };
 
-/** CI popup arrival: blur + offset -> overshoot -> settle in ~0.4 s; soft exit at b. */
+/** CI popup arrival: offset -> overshoot -> settle in ~0.4 s; soft exit at b. Transform and opacity only. */
 const pop = (a, b = END, dir = "up") => {
   const [t0, over, settle] = FROM[dir];
-  const hidden = `opacity:0; filter:blur(5px); transform:${t0};`;
-  const shown = "opacity:1; filter:blur(0); transform:none;";
+  const hidden = `opacity:0; transform:${t0};`;
+  const shown = "opacity:1; transform:none;";
+  const gone = "opacity:0; transform:translateY(-1cqw);";
   return [
     [0, hidden], [a, hidden, POP_EASE],
-    [a + 0.26, `opacity:1; filter:blur(0); transform:${over};`],
+    [a + 0.26, `opacity:1; transform:${over};`],
     [a + 0.33, `transform:${settle};`],
     [a + 0.42, shown], [b, shown],
-    [b + 0.3, "opacity:0; filter:blur(2px); transform:translateY(-1cqw);"],
-    [DURATION, "opacity:0; filter:blur(2px); transform:translateY(-1cqw);"],
+    [b + 0.3, gone], [DURATION, gone],
   ];
 };
 
-/** CI clip-path typewriter (cih3-popup-copy-type): one pre-broken line, steps(chars). */
-const type = (a, dur, chars, b = END + 0.3) => {
+/** CI clip-path typewriter (cih3-popup-copy-type) for card copy: one pre-broken line, steps(chars), at CPS. */
+const type = (a, chars, b = END + 0.3) => {
+  const dur = chars / CPS;
   const hid = "opacity:0; clip-path:inset(0 100% 0 0);";
   const show = "opacity:1; clip-path:inset(0);";
   return [
@@ -92,103 +97,95 @@ const ripple = (a) => [
   [a + 0.6, "opacity:0; transform:scale(2.4);"], [DURATION, "opacity:0; transform:scale(2.4);"],
 ];
 
-// The phone shell stays opaque (the capsule never shows through); only its contents fade when a card is in focus.
-const PHONE_ON = "opacity:1; filter:none; transform:none;";
-const PHONE_DIM = "opacity:1; filter:none; transform:scale(.97);";
-const PHONE_FAR = "opacity:1; filter:none; transform:scale(.95);";
-const IN_ON = "opacity:1; filter:none;";
-const IN_DIM = "opacity:.42; filter:saturate(.5);";
-const IN_FAR = "opacity:.3; filter:saturate(.4);";
+// The phone never leaves (the loop wraps on the seeded first message, no blink). It steps back slightly while a
+// card is in focus; its contents dim by opacity only (no filters: they repaint the whole thread every frame).
+const PHONE_ON = "transform:none;";
+const PHONE_DIM = "transform:scale(.97);";
+const PHONE_FAR = "transform:scale(.95);";
+const IN_ON = "opacity:1;";
+const IN_DIM = "opacity:.72;";
+const IN_FAR = "opacity:.6;";
 
-/** The whole story in seconds. Keys become .rhj-k-<key> and @keyframes rhj-<key>-life. */
+/** Focus windows (seconds) when a card sits over the phone: [in, out], and when the morning starts. */
+const ASK = [9.4, 17.0];
+const HAND = [27.4, 33.4];
+const HOT = 33.7;
+
+const focus = (on, dim, far) => [
+  [0, on], [ASK[0] - 0.1, on, GROW_EASE], [ASK[0] + 0.25, dim], [ASK[1], dim, GROW_EASE], [ASK[1] + 0.3, on],
+  [HAND[0] - 0.1, on, GROW_EASE], [HAND[0] + 0.25, dim], [HAND[1], dim, GROW_EASE], [HOT, far],
+  [END, far, GROW_EASE], [END + 0.4, on], [DURATION, on],
+];
+
+/** The whole story in seconds. Keys become .rhj-k-<key> and @keyframes rhj-<key>-life.
+ *  Chat bubbles arrive whole (as WhatsApp shows them, after the typing dots); card copy types at CPS.
+ *  The first buyer bubble (m1) is seeded at t = 0 and never leaves, so no frame shows an empty phone. */
 export const TIMELINE = {
   // Backdrop and phone
   capsule: [
     [0, "transform:translateY(.6cqw) scale(.99);", "ease-in-out"],
-    [8, "transform:translateY(-.5cqw) scale(1.01);", "ease-in-out"],
+    [DURATION / 2, "transform:translateY(-.5cqw) scale(1.01);", "ease-in-out"],
     [DURATION, "transform:translateY(.6cqw) scale(.99);"],
   ],
-  phone: [
-    [0, "opacity:0; filter:blur(5px); transform:translateY(3cqw) scale(.95);", POP_EASE],
-    [0.3, "opacity:1; filter:blur(0); transform:translateY(-.3cqw) scale(1.01);"],
-    [0.42, PHONE_ON], [3.45, PHONE_ON, GROW_EASE], [3.8, PHONE_DIM], [5.95, PHONE_DIM, GROW_EASE],
-    [6.25, PHONE_ON], [9.3, PHONE_ON, GROW_EASE], [9.65, PHONE_DIM], [12.1, PHONE_DIM, GROW_EASE],
-    [12.45, PHONE_FAR], [END, PHONE_FAR],
-    [END + 0.35, "opacity:0; filter:blur(3px); transform:translateY(-1.5cqw) scale(.95);"],
-    [DURATION, "opacity:0; filter:blur(3px); transform:translateY(-1.5cqw) scale(.95);"],
+  phone: focus(PHONE_ON, PHONE_DIM, PHONE_FAR),
+  "phone-in": focus(IN_ON, IN_DIM, IN_FAR),
+
+  // Clock chips: 11:40 pm (also on across the wrap), then the next morning
+  night: [
+    [0, "opacity:1; transform:none;"], [HOT - 0.3, "opacity:1; transform:none;"],
+    [HOT, "opacity:0; transform:translateY(-1cqw);"], [END + 0.1, "opacity:0; transform:translateX(-3.4cqw);", POP_EASE],
+    [END + 0.5, "opacity:1; transform:none;"], [DURATION, "opacity:1; transform:none;"],
   ],
+  day: pop(HOT, END, "left"),
 
-  "phone-in": [
-    [0, IN_ON], [3.45, IN_ON, GROW_EASE], [3.8, IN_DIM], [5.95, IN_DIM, GROW_EASE], [6.25, IN_ON],
-    [9.3, IN_ON, GROW_EASE], [9.65, IN_DIM], [12.1, IN_DIM, GROW_EASE], [12.45, IN_FAR], [DURATION, IN_FAR],
-  ],
+  // 1. Buyer at 11:40 pm: m1 is static (seeded) in the component.
 
-  // Clock chips: 11:40 pm, then the next morning
-  night: pop(0.2, 12.0, "left"),
-  day: pop(12.25, END, "left"),
+  // 2. RightHand typing, then it introduces itself and gives the holding line
+  "m2-row": grow(3.6, 12, 5.3, 0.2),
+  m2: pop(3.6, 5.15, "right"),
+  "m3-row": grow(5.35, 30),
+  m3: pop(5.35, END, "right"),
 
-  // 1. Buyer at 11:40 pm
-  "m1-row": grow(0.45, 20),
-  m1: pop(0.45, END, "left"),
-  "m1-l1": type(0.58, 0.22, 20),
-  "m1-l2": type(0.8, 0.16, 15),
+  // 3. One-tap ask to the dealer's phones, Haan tapped (on screen 9.4-17.0 s)
+  ask: pop(ASK[0], ASK[1], "right"),
+  "ask-l0": type(9.5, 26, ASK[1] + 0.3),
+  "ask-l1": type(9.75, 25, ASK[1] + 0.3),
+  "ask-l2": type(10.5, 29, ASK[1] + 0.3),
+  "ask-b1": pop(11.4, ASK[1], "up"),
+  "ask-b2": pop(11.5, ASK[1], "up"),
+  "ask-b3": pop(11.6, ASK[1], "up"),
+  "ask-rip": ripple(12.3),
+  "ask-press": press(12.32, ASK[1] + 0.3),
+  "ask-foot": type(12.65, 34, ASK[1] + 0.3),
 
-  // 2. RightHand typing, then the holding line in his tone
-  "m2-row": grow(1.45, 12, 2.3, 0.2),
-  m2: pop(1.45, 2.15, "right"),
-  "m3-row": grow(2.35, 24),
-  m3: pop(2.35, END, "right"),
-  "m3-l1": type(2.5, 0.25, 25),
-  "m3-l2": type(2.75, 0.25, 24),
+  // 4. Buyer gets the confirmed demand, then asks for a visit and the owner
+  "m4-row": grow(17.2, 30),
+  m4: pop(17.2, END, "right"),
+  proof: pop(17.9, 21.8, "up"),
+  "m5-row": grow(22.0, 30),
+  m5: pop(22.0, END, "left"),
 
-  // 3. One-tap ask to the dealer's phones, Haan tapped
-  ask: pop(3.65, 5.95, "right"),
-  "ask-l0": type(3.75, 0.2, 26, 6.25),
-  "ask-l1": type(3.9, 0.22, 25, 6.25),
-  "ask-l2": type(4.12, 0.22, 29, 6.25),
-  "ask-b1": pop(4.2, 5.95, "up"),
-  "ask-b2": pop(4.27, 5.95, "up"),
-  "ask-b3": pop(4.34, 5.95, "up"),
-  "ask-rip": ripple(4.55),
-  "ask-press": press(4.57, 6.25),
-  "ask-foot": type(4.75, 0.2, 34, 6.25),
-
-  // 4. Buyer gets the confirmed demand
-  "m4-row": grow(6.15, 30),
-  m4: pop(6.15, END, "right"),
-  "m4-l1": type(6.3, 0.22, 24),
-  "m4-l2": type(6.52, 0.2, 19),
-  "m4-l3": type(6.72, 0.2, 20),
-  proof: pop(6.55, 9.25, "up"),
-  "m5-row": grow(7.65, 30),
-  m5: pop(7.65, END, "left"),
-  "m5-l1": type(7.8, 0.22, 25),
-  "m5-l2": type(8.02, 0.2, 21),
-  "m5-l3": type(8.22, 0.12, 11),
-
-  // 5. Handoff: the buyer is told, the dealer gets the card and takes the chat
-  "m6-row": grow(8.7, 20),
-  m6: pop(8.7, END, "right"),
-  "m6-l1": type(8.85, 0.2, 21),
-  "m6-l2": type(9.05, 0.12, 12),
-  hand: pop(9.5, 12.0, "up"),
-  "hand-k": pop(9.62, 12.0, "left"),
-  "hand-l1": type(9.78, 0.25, 30, 12.3),
-  "hand-l2": type(10.03, 0.2, 24, 12.3),
-  "hand-b1": pop(10.25, 12.0, "up"),
-  "hand-b2": pop(10.33, 12.0, "up"),
-  "hand-rip": ripple(10.75),
-  "hand-press": press(10.77, 12.3),
+  // 5. Handoff: the buyer gets the exact handoff line, the dealer gets the card and takes the chat
+  "m6-row": grow(24.8, 30),
+  m6: pop(24.8, END, "right"),
+  hand: pop(HAND[0], HAND[1], "up"),
+  "hand-k": pop(27.55, HAND[1], "left"),
+  "hand-l1": type(27.75, 30, HAND[1] + 0.3),
+  "hand-l2": type(28.65, 27, HAND[1] + 0.3),
+  "hand-b1": pop(29.4, HAND[1], "up"),
+  "hand-b2": pop(29.5, HAND[1], "up"),
+  "hand-rip": ripple(30.0),
+  "hand-press": press(30.02, HAND[1] + 0.3),
 
   // 6. Next morning: he types hot, the hot list shows what buyers asked for
-  me: pop(12.25, END, "right"),
-  hot: pop(12.4, END, "up"),
-  "hot-k": type(12.5, 0.2, 22),
-  "hot-r1": pop(12.55, END, "left"),
-  "hot-r2": pop(12.65, END, "left"),
-  "hot-b1": pop(12.75, END, "up"),
-  "hot-b2": pop(12.82, END, "up"),
-  callout: pop(12.6, END, "right"),
+  me: pop(HOT, END, "right"),
+  hot: pop(34.0, END, "up"),
+  "hot-k": type(34.1, 22),
+  "hot-r1": pop(34.3, END, "left"),
+  "hot-r2": pop(34.45, END, "left"),
+  "hot-b1": pop(34.6, END, "up"),
+  "hot-b2": pop(34.7, END, "up"),
+  callout: pop(35.0, END, "right"),
 };
 
 /** Returns the CSS split into files under 300 lines (repo rule), in clock order. */

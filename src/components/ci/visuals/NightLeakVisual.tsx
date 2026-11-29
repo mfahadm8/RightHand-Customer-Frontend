@@ -22,7 +22,7 @@ const chats: LeakChat[] = [
     id: "ali",
     initials: "AR",
     name: "Ali",
-    message: "DHA Phase 6, 1 kanal plot abhi available hai?",
+    message: "DHA Phase 6, 10 marla plot abhi available hai?",
     time: "11:40 pm",
     lost: true,
   },
@@ -141,7 +141,7 @@ export const NightLeakVisual = ({ className = "" }: NightLeakVisualProps) => {
 
         <div className="rh-night-leak-stale">
           <span className="rh-night-leak-stale-label">Stock list</span>
-          <span className="rh-night-leak-stale-unit">Bahria Town 10 marla · demand 1.5 cr</span>
+          <span className="rh-night-leak-stale-unit">#15 Bahria Town 5 marla · demand 85 lakh</span>
           <span className="rh-night-leak-stale-age">confirmed 12 days ago</span>
         </div>
       </div>

@@ -183,14 +183,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* RH: no transform reset here. The cards and connectors are placed around the circle by transform, so
+     "transform: none" stacked all eight in the centre. Only the motion and the hidden start state are cleared. */
   .sec-footprint-graph .sec-threat-card,
   .sec-footprint-graph .sec-threat-connector,
-  .sec-footprint-graph--active .sec-center-node,
-  .sec-revenue-bar--active {
+  .sec-footprint-graph--active .sec-center-node {
     animation: none;
     clip-path: none;
     opacity: 1;
     scale: 1;
+  }
+
+  .sec-revenue-bar--active {
+    animation: none;
     transform: none;
   }
 }

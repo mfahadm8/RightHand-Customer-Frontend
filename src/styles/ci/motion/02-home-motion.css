@@ -136,15 +136,15 @@
 .unlock-motion.is-visible .agent-bubble .chat-typewriter-character {
   animation: home-detail-type-character .01s
     calc(1.18s + var(--char-delay))
-    steps(1, end)
-    forwards;
+    step-start /* RH: was steps(1, end); a float rounding error left most characters at opacity 0 */
+    both;
 }
 
 .unlock-motion.is-visible .user-bubble .chat-typewriter-character {
   animation: home-detail-type-character .01s
     calc(2.72s + var(--char-delay))
-    steps(1, end)
-    forwards;
+    step-start /* RH: was steps(1, end); a float rounding error left most characters at opacity 0 */
+    both;
 }
 
 .guidance-layered-art {

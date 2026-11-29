@@ -8,13 +8,16 @@ export interface TypewriterTextProps {
 /**
  * Ported verbatim from Calls Insight home/components/UnlockInsights (TypewriterText). Each character is a span
  * with --char-delay = index * 34ms; the keyframes live in src/styles/ci/motion/ (.chat-typewriter-*).
- * The animation runs when an ancestor [data-reveal] gets .is-visible.
+ * The animation runs when an ancestor [data-reveal] gets .is-visible. RH: the full text sits in an sr-only span
+ * (aria-label on a plain span is ignored by screen readers).
  */
 export const TypewriterText = ({ text, className = "" }: TypewriterTextProps) => {
   const words = text.split(" ");
 
   return (
-    <span className={`chat-typewriter-text ${className}`} aria-label={text}>
+    <span className={`chat-typewriter-text ${className}`}>
+      {/* Screen readers get the whole sentence once; the per-character animation is hidden from them. */}
+      <span className="ci-sr-only">{text}</span>
       {words.map((word, wordIndex) => {
         const characterOffset = words
           .slice(0, wordIndex)

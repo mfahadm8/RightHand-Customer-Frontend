@@ -18,6 +18,9 @@ export interface WhatItDoesSectionProps {
   compareVisual?: ReactNode;
 }
 
+/** The real buttons on RightHand's stock check ("Still 1.5 cr? [Haan] [Rate badla] [Bik gaya]"). */
+const ASK_BUTTONS = ["Haan", "Rate badla", "Bik gaya"] as const;
+
 /** Ported from Calls Insight home/components/UnlockInsights (classes unchanged). */
 export const WhatItDoesSection = ({ content, outcomeVisual, compareVisual }: WhatItDoesSectionProps) => (
   <section id="unlock-insights" className="unlock-insights-section unlock-motion" data-reveal>
@@ -54,8 +57,24 @@ export const WhatItDoesSection = ({ content, outcomeVisual, compareVisual }: Wha
                   <TypewriterText text={content.repeat.chat.assistant} />
                 </p>
               </div>
-              <div className="chat-bubble-demo user-bubble !items-center text-start text-gray-500 !py-5">
-                <TypewriterText text={content.repeat.chat.dealer} className="chat-typewriter-text--user" />
+              {/* The dealer's one-tap reply: the product's three stock-check buttons, the tapped one filled. */}
+              <div className="chat-bubble-demo user-bubble !items-center !py-3">
+                <ul className="flex flex-wrap gap-2" aria-label="One-tap reply">
+                  {ASK_BUTTONS.map((label) => {
+                    const tapped = label === content.repeat.chat.dealer;
+                    return (
+                      <li
+                        key={label}
+                        className={`rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap ${
+                          tapped ? "border-[#82C441] bg-[#82C441] text-[#17181c]" : "border-gray-300 text-gray-600"
+                        }`}
+                        aria-current={tapped || undefined}
+                      >
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
           </div>

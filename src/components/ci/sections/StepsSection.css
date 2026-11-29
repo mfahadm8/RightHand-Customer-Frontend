@@ -14,6 +14,11 @@
   overflow: hidden;
 }
 
+/* Fixed panel height on desktop so the detail card does not jump between steps (DemandBars is the tallest). */
+@media (min-width: 1024px) {
+  .pricing-image-placeholder.rh-steps-visual { min-height: 640px; }
+}
+
 @media (max-width: 480px) {
   .pricing-image-placeholder.rh-steps-visual { padding: 16px; }
   .pricing-image-placeholder.rh-steps-visual > * { width: min(100%, 260px); }

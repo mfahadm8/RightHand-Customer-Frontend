@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import "./RightHandHeroAnimation.css";
 import "./rhj/rhj-cards.css";
 import "./rhj/rhj-timeline-1.css";
@@ -7,41 +7,44 @@ import "./rhj/rhj-timeline-2.css";
 export interface RightHandHeroAnimationProps {
   /**
    * Freeze the loop at this point on the 64-unit storyboard scale the pages use (CI ?ciHeroTime equivalent).
-   * The real loop is 16 s, so the frame shown is t = (seek / 4) % 16 s. Home renders [4, 12, 20, 28, 44, 52]
-   * = the six steps (buyer asks, reply, one tap, confirmed demand, handoff, hot list). Omit to play.
+   * The real loop is 44 s, so the frame shown is t = (seek * 44 / 64) % 44 s. Seeks [4, 12, 20, 28, 44, 52]
+   * are the six composed beats (buyer asks, reply, one tap, confirmed demand, handoff, hot list). Omit to play.
    */
   seek?: number;
   className?: string;
 }
 
 /** Real loop length in seconds (must equal DURATION in rhj/timeline.mjs). */
-const LOOP = 16;
-/** Pages pass seek on CI's 64 s storyboard scale; this loop runs the same six beats in 16 s. */
+const LOOP = 44;
+/** Pages pass seek on CI's 64 s storyboard scale; this loop runs the same six beats in 44 s. */
 const SEEK_SCALE = LOOP / 64;
 
 const STORY =
   "Illustrative. At 11:40 pm a buyer asks on the dealer's WhatsApp number for the demand on a 10 marla in DHA 6. " +
-  "RightHand replies in the dealer's tone that it will confirm with the owner, and sends the dealer a one-tap check: " +
+  "RightHand introduces itself as the dealer's assistant, says it will confirm with the owner, and sends the dealer a one-tap check: " +
   "still PKR 1.5 crore? The dealer taps Haan. The buyer gets the demand, confirmed at 11:42 pm. When the buyer wants a " +
-  "Saturday visit and asks for the owner, the dealer gets a short handoff card and takes the chat. Next morning he types " +
-  "hot and sees that 3 buyers asked about this unit.";
+  "Saturday visit and asks for the owner, he is told Imran will reply personally, and the dealer gets a short handoff card " +
+  "and takes the chat. Next morning he types hot and sees 4 asks about this unit in the last 3 days.";
 
-/** Frame-specific labels for the paused step frames (seek seconds on the 64 scale). */
+/** Frame-specific labels for the paused step frames: [end of the beat in loop seconds, label]. */
 const FRAME_LABELS: [number, string][] = [
-  [2.2, "Illustrative: at 11:40 pm a buyer asks for the demand on a DHA 6, 10 marla."],
-  [3.6, "Illustrative: RightHand replies on the dealer's number that it will confirm with the owner."],
-  [6.1, "Illustrative: the dealer gets a one-tap check, still PKR 1.5 crore, and taps Haan."],
-  [9.5, "Illustrative: the buyer gets the demand, PKR 1.5 crore, confirmed at 11:42 pm."],
-  [12.2, "Illustrative: the buyer asks for the owner, and the dealer gets a short handoff card."],
-  [LOOP, "Illustrative: next morning the hot list shows 3 buyers asked about this unit."],
+  [3.6, "Illustrative: at 11:40 pm a buyer asks for the demand on a DHA 6, 10 marla."],
+  [9.4, "Illustrative: RightHand replies on the dealer's number as his assistant and says it will confirm with the owner."],
+  [17.2, "Illustrative: the dealer gets a one-tap check, still PKR 1.5 crore, and taps Haan."],
+  [24.8, "Illustrative: the buyer gets the demand, PKR 1.5 crore, confirmed at 11:42 pm."],
+  [33.7, "Illustrative: the buyer asks for the owner, and the dealer gets a short handoff card."],
+  [LOOP, "Illustrative: next morning the hot list shows 4 asks about this unit in the last 3 days."],
 ];
 
 const frameLabel = (t: number) => FRAME_LABELS.find(([end]) => t < end)?.[1] ?? STORY;
 
-/** One pre-broken chat line, typed on the master clock (CI clip-path typewriter). */
+/** One pre-broken card line, typed on the master clock (CI clip-path typewriter). */
 const Line = ({ k, children }: { k: string; children: string }) => (
   <span className={`rhj-line rhj-a rhj-k-${k}`}>{children}</span>
 );
+
+/** One pre-broken chat line. Chat bubbles arrive whole, as WhatsApp shows them (the typing dots come first). */
+const Chat = ({ children }: { children: string }) => <span className="rhj-line">{children}</span>;
 
 const Btn = ({ k, label, press }: { k: string; label: string; press?: string }) => (
   <span className={`rhj-btn rhj-a rhj-k-${k}`}>
@@ -61,29 +64,49 @@ const Sun = () => (
 );
 
 /**
- * RightHandHeroAnimation: the complete journey for one buyer, in one 16 s CSS loop.
+ * RightHandHeroAnimation: the complete journey for one buyer, in one 44 s CSS loop (CI hero pace: card copy types
+ * at about 35 chars/s, each card holds 6-8 s, the loop wraps on the seeded first message so it never blinks empty).
  *
  * What it shows: 11:40 pm buyer message on the dealer's number -> RightHand typing and holding line ->
  * one-tap ask "Buyer waiting: #12 DHA 6, 10 marla still PKR 1.5 crore?" with Haan tapped -> buyer gets the
- * confirmed demand -> handoff card "Ali (…4521): DHA 6, 10 marla, ~1.5 cr cash, Sat visit." taken by the
- * dealer -> next morning he types hot, the hot list shows 3 buyers asked about #12.
+ * confirmed demand -> buyer asks for the owner and gets the exact handoff line -> handoff card
+ * "Ali (…4521): DHA 6, 10 marla, ~1.5 crore cash, Sat visit." taken by the dealer -> next morning he types hot,
+ * the hot list shows 4 asks about #12.
  * Where it is used: HomeHeroSection visual (442px max, aspect 422/634) and the Home StepsSection detail panel
  * (paused frames via seek).
  *
  * Technique (port of CI CallsInsightHeroAnimation, cih3- -> rhj-): pure CSS keyframes on one master clock,
  * timing in keyframe percentages generated by rhj/timeline.mjs, CI popup easing and clip-path typewriter,
- * cqw sizing. Root carries "ci-motion-own"; reduced motion holds the closing frame. SSR safe (no window use).
+ * cqw sizing, transform and opacity only (no filters). Root carries "ci-motion-own"; reduced motion holds the confirmed
+ * one-tap ask (t = 14.5 s). The playing instance has a pause button (WCAG 2.2.2) and pauses while off screen.
+ * SSR safe: the observer runs in an effect; server HTML and no-JS play the CSS loop.
  */
 export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAnimationProps) => {
   const uid = `rhj${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hasSeek = typeof seek === "number" && Number.isFinite(seek) && seek >= 0;
   const t = hasSeek ? (seek * SEEK_SCALE) % LOOP : 0;
+  const shellRef = useRef<HTMLElement>(null);
+  /** The viewer pressed pause (WCAG 2.2.2). */
+  const [userPaused, setUserPaused] = useState(false);
+  /** The stage is scrolled out of view: stop the clock so it costs nothing off screen. */
+  const [offscreen, setOffscreen] = useState(false);
+
+  useEffect(() => {
+    const node = shellRef.current;
+    if (hasSeek || !node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasSeek]);
+
   const stageStyle = hasSeek
     ? ({ "--rhj-delay": `${-t}s`, "--rhj-play-state": "paused" } as CSSProperties)
-    : undefined;
+    : userPaused || offscreen
+      ? ({ "--rhj-play-state": "paused" } as CSSProperties)
+      : undefined;
 
   return (
-    <figure className={`rhj-shell ci-motion-own ${className}`}>
+    <figure ref={shellRef} className={`rhj-shell ci-motion-own ${className}`}>
       <div
         className="rhj-stage"
         style={stageStyle}
@@ -96,16 +119,9 @@ export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAn
             <filter id={`${uid}-halo`} x="64.7" y="19.7" width="344.6" height="613.6" filterUnits="userSpaceOnUse">
               <feDropShadow dx="7" dy="16" stdDeviation="15.65" floodColor="#CFE4BA" floodOpacity=".46" />
             </filter>
-            <clipPath id={`${uid}-clip`}><rect x="89" y="35" width="282" height="551" rx="141" /></clipPath>
           </defs>
           <g className="rhj-capsule rhj-a rhj-k-capsule" filter={`url(#${uid}-halo)`}>
             <rect x="89" y="35" width="282" height="551" rx="141" fill="#CFE4BA" />
-          </g>
-          <g clipPath={`url(#${uid}-clip)`} fill="#82C441" opacity=".16">
-            <rect x="131" y="296.964" width="20" height="161.978" rx="10" />
-            <rect x="166" y="363.955" width="21" height="94.987" rx="10.5" />
-            <rect x="202" y="228.974" width="20" height="229.969" rx="10" />
-            <rect x="239" y="185.979" width="20" height="272.963" rx="10" />
           </g>
         </svg>
 
@@ -120,10 +136,11 @@ export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAn
               <span><strong>Ali (…4521)</strong><small>New buyer · on your WhatsApp number</small></span>
             </div>
             <div className="rhj-thread">
-              <div className="rhj-row rhj-row--in rhj-a rhj-k-m1-row">
-                <p className="rhj-bubble rhj-a rhj-k-m1">
-                  <Line k="m1-l1">DHA 6 mein 10 marla?</Line>
-                  <Line k="m1-l2">demand kya hai?</Line>
+              <span className="rhj-daychip">Today</span>
+              <div className="rhj-row rhj-row--in">
+                <p className="rhj-bubble">
+                  <Chat>DHA 6 mein 10 marla?</Chat>
+                  <Chat>Demand kya hai?</Chat>
                   <small className="rhj-meta">11:40 pm</small>
                 </p>
               </div>
@@ -132,31 +149,34 @@ export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAn
               </div>
               <div className="rhj-row rhj-row--out rhj-a rhj-k-m3-row">
                 <p className="rhj-bubble rhj-a rhj-k-m3">
-                  <Line k="m3-l1">Ji, main owner se confirm</Line>
-                  <Line k="m3-l2">karke yahin batata hoon.</Line>
+                  <Chat>Ji, main Imran Estate ka</Chat>
+                  <Chat>assistant hoon. Owner se</Chat>
+                  <Chat>confirm karke yahin</Chat>
+                  <Chat>batata hoon.</Chat>
                   <small className="rhj-meta">RightHand · 11:40 pm</small>
                 </p>
               </div>
               <div className="rhj-row rhj-row--out rhj-a rhj-k-m4-row">
                 <p className="rhj-bubble rhj-a rhj-k-m4">
-                  <Line k="m4-l1">Demand PKR 1.5 crore hai,</Line>
-                  <Line k="m4-l2">confirmed 11:42 pm.</Line>
-                  <Line k="m4-l3">Token se pehle tak.</Line>
+                  <Chat>Demand PKR 1.5 crore hai,</Chat>
+                  <Chat>confirmed 11:42 pm.</Chat>
+                  <Chat>Token se pehle tak.</Chat>
                   <small className="rhj-meta">RightHand · 11:42 pm</small>
                 </p>
               </div>
               <div className="rhj-row rhj-row--in rhj-a rhj-k-m5-row">
                 <p className="rhj-bubble rhj-a rhj-k-m5">
-                  <Line k="m5-l1">Cash hai. Saturday dekhne</Line>
-                  <Line k="m5-l2">aaunga. Malik se baat</Line>
-                  <Line k="m5-l3">karwa dein.</Line>
+                  <Chat>Cash hai. Saturday dekhne</Chat>
+                  <Chat>aaunga. Malik se baat</Chat>
+                  <Chat>karwa dein.</Chat>
                   <small className="rhj-meta">11:44 pm</small>
                 </p>
               </div>
               <div className="rhj-row rhj-row--out rhj-a rhj-k-m6-row">
                 <p className="rhj-bubble rhj-a rhj-k-m6">
-                  <Line k="m6-l1">Rana sahib khud yahan</Line>
-                  <Line k="m6-l2">jawab denge.</Line>
+                  <Chat>Imran will reply here</Chat>
+                  <Chat>personally. Imran khud</Chat>
+                  <Chat>yahan jawab denge.</Chat>
                   <small className="rhj-meta">RightHand · 11:44 pm</small>
                 </p>
               </div>
@@ -184,7 +204,7 @@ export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAn
           <span className="rhj-hand-k rhj-a rhj-k-hand-k">Warm buyer · handoff</span>
           <p className="rhj-card-copy">
             <Line k="hand-l1">Ali (…4521): DHA 6, 10 marla,</Line>
-            <Line k="hand-l2">~1.5 cr cash, Sat visit.</Line>
+            <Line k="hand-l2">~1.5 crore cash, Sat visit.</Line>
           </p>
           <div className="rhj-btns">
             <Btn k="hand-b1" label="Main sambhalta hoon" press="hand" />
@@ -197,19 +217,34 @@ export const RightHandHeroAnimation = ({ seek, className = "" }: RightHandHeroAn
           <span className="rhj-kicker rhj-a rhj-k-hot-k">Hot list · last 3 days</span>
           <div className="rhj-hot-row rhj-a rhj-k-hot-r1">
             <span><strong>#12 DHA 6, 10 marla</strong><small>PKR 1.5 crore · confirmed 11:42 pm</small></span>
-            <em>3 sawal</em>
+            <em>4 asks</em>
           </div>
           <div className="rhj-hot-row rhj-a rhj-k-hot-r2">
-            <span><strong>#15 Bahria Town, 5 marla</strong><small>PKR 85 lakh · confirmed kal</small></span>
-            <em>1 sawal</em>
+            <span><strong>#15 Bahria Town, 5 marla</strong><small>PKR 85 lakh · confirmed yesterday</small></span>
+            <em>3 asks</em>
           </div>
           <div className="rhj-btns">
             <Btn k="hot-b1" label="Sab theek" />
             <Btn k="hot-b2" label="Badlo" />
           </div>
         </div>
-        <span className="rhj-callout rhj-a rhj-k-callout" aria-hidden="true"><i>3</i>3 buyers asked about #12</span>
+        <span className="rhj-callout rhj-a rhj-k-callout" aria-hidden="true"><i>4</i>4 asks about #12 in 3 days</span>
       </div>
+      {hasSeek ? null : (
+        <button
+          type="button"
+          className="rhj-pause"
+          aria-pressed={userPaused}
+          aria-label={userPaused ? "Play animation" : "Pause animation"}
+          onClick={() => setUserPaused((paused) => !paused)}
+        >
+          {userPaused ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5Z" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
+          )}
+        </button>
+      )}
       <figcaption className="rhj-sr-only">{STORY}</figcaption>
     </figure>
   );

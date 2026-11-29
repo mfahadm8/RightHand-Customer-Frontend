@@ -23,7 +23,6 @@ export const footer = {
   legalTitle: "Legal",
   getStartedTitle: "Get started",
   getStartedBody: "Send us a WhatsApp. We show you RightHand on a short call, then help you connect it on your phone.",
-  whatsappUs: "WhatsApp us",
   cta: { label: CTA_LABEL, context: "home" } as CtaContent,
   legalLinks: [
     { label: "Privacy policy", to: "/privacy" },

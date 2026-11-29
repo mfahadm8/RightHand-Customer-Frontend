@@ -116,7 +116,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rh-buyer-match-stage:not(.is-visible) [class*="rh-buyer-match-i"] { opacity: 0; }
+  .rh-armed .rh-buyer-match-stage:not(.is-visible) [class*="rh-buyer-match-i"] { opacity: 0; }
   .rh-buyer-match-stage.is-visible [class*="rh-buyer-match-i"] {
     animation: rh-buyer-match-pop .55s cubic-bezier(.16, .9, .22, 1.12) both;
   }

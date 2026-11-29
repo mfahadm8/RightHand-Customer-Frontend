@@ -6,62 +6,65 @@ The final frames are the design. The timings below are the motion. Same method a
 
 ## Technique (copied from Calls Insight)
 
-- One master CSS loop, **16 s** (1 s = 6.25 %). Every animated node has its own `rhj-<key>-life` keyframe, and its percentages place it on the clock. No JS timers and no framer-motion.
+- One master CSS loop, **44 s** (1 s = 2.27 %). Every animated node has its own `rhj-<key>-life` keyframe, and its percentages place it on the clock. No JS timers and no framer-motion.
 - `--rhj-delay` and `--rhj-play-state` on `.rhj-stage` drive every node (CI: `--cih3-delay`, `--cih3-play-state`). `seek` sets the delay to `-(t)s` and pauses.
-- **Arrival** (CI "refined popup motion"): from blur(5px), 3.4cqw offset, scale .93, to an overshoot at +0.26 s (scale 1.032), a settle at +0.33 s (scale .994), and rest at +0.42 s. Easing `cubic-bezier(.16,.9,.22,1.14)`. **Exit**: 0.3 s fade to blur(2px), lifting 1cqw.
-- **Typing**: CI clip-path typewriter (`inset(0 100% 0 0)` → `inset(0)`, `steps(<chars>)`). Every line is pre-broken, so lines type one after another.
+- **Arrival** (CI "refined popup motion"): from a 3.4cqw offset at scale .93, to an overshoot at +0.26 s (scale 1.032), a settle at +0.33 s (scale .994), and rest at +0.42 s. Easing `cubic-bezier(.16,.9,.22,1.14)`. **Exit**: 0.3 s fade, lifting 1cqw. Transform and opacity only: no blur or saturate filters.
+- **Chat bubbles** arrive whole after the typing dots, as WhatsApp shows them. **Card copy** types with the CI clip-path typewriter (`inset(0 100% 0 0)` → `inset(0)`, `steps(<chars>)`) at 35 characters a second. Every card line is pre-broken, so lines type one after another.
 - **Chat scroll**: each chat row opens with `max-height` (0.3 s, `cubic-bezier(.2,.8,.2,1)`) in a bottom-anchored thread, so older bubbles move up.
-- **Focus**: when a dealer-side card is on screen, the phone scales to .97 and its contents fade to 42 % (30 % in the morning scene). The phone shell stays opaque.
-- **Layout**: the CI 422×634 stage on `#f6f6f6` with CI's green capsule, halo filter and four faint bars. All sizes are in `cqw`, so the stage scales with its slot. Below a 380px container, a container query widens the cards and enlarges the type.
-- **Reduced motion**: the loop holds the closing frame (t = 14 s, the hot list). `ci-motion-own` exempts the root from the global snap in `index.css`. Paused seek frames are left alone.
+- **Focus**: when a dealer-side card is on screen, the phone scales to .97 and its contents fade to 72 % (60 % in the morning scene). The phone shell stays opaque.
+- **No empty frame**: the first buyer bubble, the phone and the 11:40 pm chip are on screen at t = 0 and stay through the loop restart, so the wrap never blinks. A WhatsApp "Today" chip is pinned to the top of the thread.
+- **Controls**: a 44×44 pause/play button (`aria-pressed`). The loop also pauses while the stage is off screen (IntersectionObserver). The button is hidden under reduced motion and on seek frames.
+- **Layout**: the CI stage on `#f6f6f6` with CI's green capsule. All sizes are in `cqw`, so the stage scales with its slot (500 px wide at 1200 px and above, phone 70cqw). Below a 380px container, a container query widens the cards and enlarges the type.
+- **Reduced motion**: the loop holds the confirmed one-tap ask (Haan pressed, "Confirmed 11:42 pm"). `ci-motion-own` exempts the root from the global snap in `index.css`. Paused seek frames are left alone.
 
 ## Seek scale
 
-The pages pass `seek` on CI's 64-unit storyboard scale (Home `STEP_FRAMES = [4, 12, 20, 28, 44, 52]`). The component shows `t = (seek / 4) % 16` seconds, so each step frame lands on its beat:
+The pages pass `seek` on CI's 64-unit storyboard scale (Home and How it works step frames use 4, 12, 20, 28, 44, 52). The component shows `t = seek * 44 / 64` seconds, so each step frame lands on a fully composed beat:
 
-| seek | t (s) | Home step | Frame shows |
+| seek | t (s) | Step | Frame shows |
 |---|---|---|---|
-| 4 | 1.0 | A buyer messages | 11:40 pm, buyer bubble typed |
-| 12 | 3.0 | Your number replies | holding line typed under the buyer |
-| 20 | 5.0 | You confirm in one tap | ask card, Haan pressed, "Confirmed 11:42 pm · Undo for 10 min" |
-| 28 | 7.0 | The buyer hears your demand | demand bubble typed, "Quotes only the demand you confirmed" chip |
-| 44 | 11.0 | Warm buyers come to you | handoff card, "Main sambhalta hoon" pressed |
-| 52 | 13.0 | Old buyers meet new stock | next morning, "hot" sent, hot list, "3 buyers asked about #12" |
+| 4 | 2.75 | A buyer messages | 11:40 pm, buyer bubble |
+| 12 | 8.25 | Your number replies | the assistant introduces itself and gives the holding line |
+| 20 | 13.75 | You confirm in one tap | ask card, Haan pressed, "Confirmed 11:42 pm · Undo for 10 min" |
+| 28 | 19.25 | The buyer hears your demand | demand bubble, "Quotes only the demand you confirmed" chip |
+| 44 | 30.25 | Warm buyers come to you | handoff card, "Main sambhalta hoon" pressed |
+| 52 | 35.75 | Old buyers meet new stock | next morning, "hot" sent, hot list, "4 asks about #12 in 3 days" |
 
-## Storyboard (seconds on the 16 s clock)
+## Storyboard (seconds on the 44 s clock)
+
+Source of truth: `TIMELINE` in `rhj/timeline.mjs`.
 
 | # | Beat | In | Out | What moves |
 |---|---|---|---|---|
-| 0 | Phone | 0.00 | 15.35 | The phone pops up. Its header says "Ali (…4521) · New buyer · on your WhatsApp number". |
-| 1 | Night | 0.20 | 12.00 | The clock chip "11:40 pm" (moon) pops from the left. |
-| 1 | Buyer asks | 0.45 | 15.35 | Buyer bubble: "DHA 6 mein 10 marla? / demand kya hai?" (types 0.58-0.96). |
-| 2 | Typing | 1.45 | 2.15 | Three green dots in an outgoing bubble. The row closes at 2.30. |
-| 2 | Holding line | 2.35 | 15.35 | "Ji, main owner se confirm / karke yahin batata hoon." (types 2.50-3.00). Meta: "RightHand · 11:40 pm". |
-| 3 | Focus to dealer | 3.45 | 6.25 | The phone dims. |
-| 3 | One-tap ask | 3.65 | 5.95 | Card "RightHand · to your phones" with "Buyer waiting: #12 DHA 6, / 10 marla still PKR 1.5 crore?" (types 3.90-4.34). Buttons [Haan] [Rate badla] [Bik gaya] pop at 4.20, 4.27, 4.34. |
-| 3 | Tap | 4.55 | | A ripple on Haan. Haan sinks and fills green (4.57-4.79). The footer "✓ Confirmed 11:42 pm · Undo for 10 min" types (4.75-4.95). |
-| 4 | Confirmed demand | 6.15 | 15.35 | "Demand PKR 1.5 crore hai, / confirmed 11:42 pm. / Token se pehle tak." (types 6.30-6.92). |
-| 4 | Proof chip | 6.55 | 9.25 | "✓ Quotes only the demand you confirmed" pops up under the phone. |
-| 4 | Buyer warms | 7.65 | 15.35 | "Cash hai. Saturday dekhne / aaunga. Malik se baat / karwa dein." (types 7.80-8.34). |
-| 5 | Buyer told | 8.70 | 15.35 | "Rana sahib khud yahan / jawab denge." (types 8.85-9.17). |
-| 5 | Handoff card | 9.50 | 12.00 | Dark card. The kicker "Warm buyer · handoff" (red) pops at 9.62. "Ali (…4521): DHA 6, 10 marla, / ~1.5 cr cash, Sat visit." types 9.78-10.23. Buttons [Main sambhalta hoon] [Bot continue] pop at 10.25 and 10.33. |
-| 5 | Dealer takes it | 10.75 | | A ripple. "Main sambhalta hoon" sinks and fills (10.77-10.99). |
-| 6 | Morning | 12.25 | 15.35 | The clock chip changes to "Next morning, 9:15 am" (sun, green). The phone fades to 30 %. |
-| 6 | He types hot | 12.25 | 15.35 | A dark bubble labelled "To RightHand · 9:15 am": `hot`. |
-| 6 | Hot list | 12.40 | 15.35 | The card "Hot list · last 3 days" (types 12.50-12.70). The rows pop at 12.55 and 12.65: "#12 DHA 6, 10 marla · PKR 1.5 crore · confirmed 11:42 pm · 3 sawal" and "#15 Bahria Town, 5 marla · PKR 85 lakh · confirmed kal · 1 sawal". [Sab theek] [Badlo] pop at 12.75 and 12.82. |
-| 6 | Callout | 12.60 | 15.35 | A red chip "3 buyers asked about #12". |
-| - | Loop out | 15.35 | 16.00 | Everything fades out. The capsule stays, and the phone pops in again at 0. |
+| 0 | Phone | 0.00 | loop | The phone is on screen. Header "Ali (…4521) · New buyer · on your WhatsApp number". |
+| 1 | Night | 0.00 | 33.70 | The clock chip "11:40 pm" (moon). It returns at 42.7 so it is on screen across the wrap. |
+| 1 | Buyer asks | 0.00 | loop | Buyer bubble "DHA 6 mein 10 marla? / Demand kya hai?" (seeded, never leaves). |
+| 2 | Typing | 3.60 | 5.15 | Three green dots in an outgoing bubble. |
+| 2 | Holding line | 5.35 | 42.60 | "Ji, main Imran Estate ka assistant hoon. Owner se confirm karke yahin batata hoon." Meta "RightHand · 11:40 pm". |
+| 3 | One-tap ask | 9.40 | 17.00 | Card "RightHand · to your phones": "Buyer waiting: #12 DHA 6, / 10 marla still PKR 1.5 crore?" (types from 9.75). Buttons [Haan] [Rate badla] [Bik gaya] pop at 11.4, 11.5, 11.6. |
+| 3 | Tap | 12.30 | | A ripple on Haan. Haan sinks and fills green. The footer "✓ Confirmed 11:42 pm · Undo for 10 min" types from 12.65. |
+| 4 | Confirmed demand | 17.20 | 42.60 | "Demand PKR 1.5 crore hai, confirmed 11:42 pm. Token se pehle tak." |
+| 4 | Proof chip | 17.90 | 21.80 | "✓ Quotes only the demand you confirmed" under the phone. |
+| 4 | Buyer warms | 22.00 | 42.60 | "Cash hai. Saturday dekhne aaunga. Malik se baat karwa dein." |
+| 5 | Buyer told | 24.80 | 42.60 | "Imran will reply here personally. Imran khud yahan jawab denge." |
+| 5 | Handoff card | 27.40 | 33.40 | Dark card, kicker "Warm buyer · handoff". "Ali (…4521): DHA 6, 10 marla, / ~1.5 crore cash, Sat visit." types from 27.75. [Main sambhalta hoon] [Bot continue] pop at 29.4 and 29.5. |
+| 5 | Dealer takes it | 30.00 | | A ripple. "Main sambhalta hoon" sinks and fills. |
+| 6 | Morning | 33.70 | 42.60 | The clock chip changes to "Next morning, 9:15 am". The phone steps back to 60 %. |
+| 6 | He types hot | 33.70 | 42.60 | A dark bubble labelled "To RightHand · 9:15 am": `hot`. |
+| 6 | Hot list | 34.00 | 42.60 | "Hot list · last 3 days". Rows at 34.3 and 34.45: "#12 DHA 6, 10 marla · PKR 1.5 crore · confirmed 11:42 pm · 4 asks" and "#15 Bahria Town, 5 marla · PKR 85 lakh · confirmed yesterday · 3 asks". [Sab theek] [Badlo] at 34.6 and 34.7. |
+| 6 | Callout | 35.00 | 42.60 | A red chip "4 asks about #12 in 3 days". |
+| - | Loop out | 42.60 | 44.00 | Cards and later bubbles fade. The phone, the night chip and the first buyer bubble stay, so t = 0 follows with no blink. |
 
 The capsule breathes on the whole loop (translateY .6cqw ↔ -.5cqw, scale .99 ↔ 1.01, ease-in-out).
 
 ## Copy truth (product-facts.md section 2)
 
-- The holding line is the exact fallback: "Ji, main owner se confirm karke yahin batata hoon." (2.2)
+- The bot introduces itself as the business's assistant, then gives the exact fallback: "Owner se confirm karke yahin batata hoon." (2.2)
 - The one-tap ask follows the exact template "Buyer waiting: #12 <unit> still PKR 1.5 crore?" with [Haan] [Rate badla] [Bik gaya]. A tap gets a 10-minute Undo. (2.3, 2.4)
 - The quote says "demand", gives the confirmation time and "token se pehle tak". It never says "final". (2.2)
 - At night it replies quickly (about 15 s), so the bubbles share the same minute. (2.1)
-- The handoff trigger is the buyer asking for the owner ("Malik se baat karwa dein"). The buyer hears "{Owner} khud yahan jawab denge". The card uses the same format as "Ali (…4521): DHA 6, 1 kanal, ~1.6 cr cash, Sat visit." with [Main sambhalta hoon] / [Bot continue]. **Note:** the unit and amount are changed to this story's 10 marla and ~1.5 cr, so the loop stays consistent. (2.10)
-- The hot list arrives **because he typed `hot`**. It is not an automatic morning push, which is not built. Each row shows its demand, its number of questions and when it was last confirmed, with [Sab theek] [Badlo]. (2.5)
+- The handoff trigger is the buyer asking for the owner ("Malik se baat karwa dein"). The buyer hears the exact handoff line "Imran will reply here personally. Imran khud yahan jawab denge." The card uses the format of "Ali (…4521): DHA 6, 1 kanal, ~1.6 cr cash, Sat visit." with [Main sambhalta hoon] / [Bot continue]. **Note:** the unit and amount are changed to the shared site fixture (DHA 6, 10 marla, ~1.5 crore), so every mock agrees. (2.10)
+- The hot list arrives **because he typed `hot`**. It is not an automatic morning push, which is not built. Each row shows its demand, its number of asks and when it was last confirmed, with [Sab theek] [Badlo]. (2.5)
 - The stage carries an "Illustrative" tag. No performance figures appear in it.
 
 ## Frames

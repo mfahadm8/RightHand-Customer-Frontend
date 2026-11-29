@@ -164,93 +164,91 @@
   .rh-pricing-value-row { font-size: 13px; }
 }
 
-/* Motion: hidden start states (one-shot, CI receipt curves). */
-.rh-pricing-value-card {
+/* Motion: hidden start states, only once JS has armed the visual (useArmed). SSR / no-JS / reduced motion show
+   the final frame. One short pass (CI receipt curves), finished in under 1.2 s so the card is never seen empty. */
+.rh-armed .rh-pricing-value-card {
   opacity: 0;
   transform: translate(-14px, 10px) scale(.965);
   transform-origin: center bottom;
 }
 
-.rh-pricing-value-pill {
+.rh-armed .rh-pricing-value-pill,
+.rh-armed .rh-pricing-value-title {
   opacity: 0;
   transform: translateY(-10px) scale(.96);
 }
 
-.rh-pricing-value-title {
-  opacity: 0;
-  transform: translateY(-10px) scale(.96);
-}
-
-.rh-pricing-value-row {
+.rh-armed .rh-pricing-value-row {
   opacity: .16;
   transform: translateX(-13px) scaleX(.93);
   transform-origin: left center;
 }
 
-.rh-pricing-value-check,
-.rh-pricing-value-value {
+.rh-armed .rh-pricing-value-check,
+.rh-armed .rh-pricing-value-value {
   opacity: 0;
   transform: scale(.7);
 }
 
-.rh-pricing-value-first {
+.rh-armed .rh-pricing-value-first {
   opacity: 0;
   transform: translate(16px, 9px) scale(.96);
 }
 
-.rh-pricing-value-first-amount {
-  display: inline-block;
+.rh-pricing-value-first-amount { display: inline-block; }
+
+.rh-armed .rh-pricing-value-first-amount {
   opacity: 0;
   transform: scale(.7);
 }
 
-.rh-pricing-value-then,
-.rh-pricing-value-foot {
+.rh-armed .rh-pricing-value-then,
+.rh-armed .rh-pricing-value-foot {
   opacity: 0;
   transform: translateY(6px);
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-card {
-  animation: rh-pricing-value-settle .64s .2s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: rh-pricing-value-settle .45s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-pill {
-  animation: rh-pricing-value-pop .48s .62s cubic-bezier(.2, 1.32, .42, 1) forwards;
+  animation: rh-pricing-value-pop .36s .14s cubic-bezier(.2, 1.32, .42, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-title {
-  animation: rh-pricing-value-in .4s .74s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: rh-pricing-value-in .3s .2s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-row {
-  animation: rh-pricing-value-row-in .38s cubic-bezier(.22, 1, .36, 1) forwards;
-  animation-delay: calc(.96s + var(--rh-pv-i, 0) * 180ms);
+  animation: rh-pricing-value-row-in .3s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation-delay: calc(.26s + var(--rh-pv-i, 0) * 70ms);
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-check {
-  animation: rh-pricing-value-chip .26s cubic-bezier(.18, 1.42, .42, 1) forwards;
-  animation-delay: calc(1.12s + var(--rh-pv-i, 0) * 180ms);
+  animation: rh-pricing-value-chip .22s cubic-bezier(.18, 1.42, .42, 1) forwards;
+  animation-delay: calc(.34s + var(--rh-pv-i, 0) * 70ms);
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-value {
-  animation: rh-pricing-value-chip .28s cubic-bezier(.18, 1.42, .42, 1) forwards;
-  animation-delay: calc(1.2s + var(--rh-pv-i, 0) * 180ms);
+  animation: rh-pricing-value-chip .22s cubic-bezier(.18, 1.42, .42, 1) forwards;
+  animation-delay: calc(.38s + var(--rh-pv-i, 0) * 70ms);
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-first {
-  animation: rh-pricing-value-settle .58s 1.86s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: rh-pricing-value-settle .4s .56s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-first-amount {
-  animation: rh-pricing-value-chip .38s 2.18s cubic-bezier(.18, 1.42, .42, 1) forwards;
+  animation: rh-pricing-value-chip .3s .72s cubic-bezier(.18, 1.42, .42, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-then {
-  animation: rh-pricing-value-in .4s 2.3s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: rh-pricing-value-in .3s .76s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .rh-pricing-value-stage.is-visible .rh-pricing-value-foot {
-  animation: rh-pricing-value-in .4s 2.46s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: rh-pricing-value-in .3s .84s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 @keyframes rh-pricing-value-settle {

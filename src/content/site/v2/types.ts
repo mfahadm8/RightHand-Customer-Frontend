@@ -47,6 +47,8 @@ export interface HomeHeroContent {
   /** 1-2 paragraphs. The first renders semibold (CI style). */
   paragraphs: string[];
   cta: CtaContent;
+  /** Optional plain-text risk-reducer line under the CTA (not a link, not a second button). */
+  note?: string;
 }
 
 /** PageHeroSection (CI shared/Hero). Light two-column hero for /features and /onboarding. */
@@ -139,7 +141,8 @@ export interface PricingPlan {
 /** PricingSection (ShowMeProof layout: two dark plan cards, red band with the one CTA). */
 export interface PricingContent extends SectionHead {
   plans: [PricingPlan, PricingPlan];
-  band: { lines: string[]; cta: CtaContent };
+  /** cta is optional: omit it when another CTA closes the page (one primary CTA per view). */
+  band: { lines: string[]; cta?: CtaContent };
 }
 
 /** SetupSection (CI CtaTrial). Portrait visual left, bullets and CTA right. */
@@ -224,17 +227,17 @@ export interface HomeContent {
   leaks: LeakRadialContent;
   whatItDoes: WhatItDoesContent;
   steps: StepsContent;
-  afterReply: AfterReplyContent;
-  proof: ProofContent;
+  afterReply?: AfterReplyContent;
+  proof?: ProofContent;
   pricing: PricingContent;
-  setup: SetupContent;
+  setup?: SetupContent;
   finalCta: FinalCtaContent;
 }
 
 export interface HowItWorksContent {
   hero: DarkHeroContent;
   steps: StepsContent;
-  handles: LeakRadialContent;
+  handles?: LeakRadialContent;
   costBars: CostBarsContent;
   why: CardCtaContent;
   phone: SplitNoteContent;

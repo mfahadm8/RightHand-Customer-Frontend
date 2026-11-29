@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PageHeroContent } from "@/content/site/v2/types";
 import { CiCta } from "../CiCta";
 
@@ -15,10 +15,10 @@ export const PageHeroSection = ({ content, visual, imgBgColor }: PageHeroSection
   <section id="hero" className="hero-section bg-white container">
     <div className="hero-container grid grid-cols-1 md:grid-cols-2 bg-white">
       <div className="hero-content bg-white py-20">
-        <p className="text-[#82C441]">{content.eyebrow}</p>
+        <p className="text-[#4F7D22]">{content.eyebrow}</p>
         <h1 className="text-4xl md:text-5xl font-[700] leading-tight text-gray-900">{content.title}</h1>
         <div className="hero-description space-y-3">
-          <p className="text-lg text-gray-700 font-semibold">{content.description}</p>
+          <p className="text-lg text-gray-700 md:font-semibold">{content.description}</p>
           {content.details && <p className="text-gray-600">{content.details}</p>}
         </div>
         <div className="hero-buttons flex items-center gap-6 pt-4">
@@ -27,7 +27,7 @@ export const PageHeroSection = ({ content, visual, imgBgColor }: PageHeroSection
       </div>
       <div
         className="hero-image-area py-20 mx-auto ml-0 md:ml-12 flex justify-center items-center"
-        style={{ backgroundColor: imgBgColor || "#F6F6F6" }}
+        style={{ backgroundColor: imgBgColor || "#F6F6F6", "--rh-hero-panel": imgBgColor || "#F6F6F6" } as CSSProperties}
       >
         {visual}
       </div>
