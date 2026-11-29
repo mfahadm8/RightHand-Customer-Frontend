@@ -8,20 +8,22 @@ import { pathToFileURL } from "node:url";
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-const { render, SEO, SITE_URL } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
+const { render, SEO, SITE_URL, OG_IMAGE } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 
 const escapeAttr = (value) =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** { route: { title, description, canonical, ogImage, noindex } } built from the app's SEO table. */
+/** { route: { title, description, ogTitle, ogDescription, canonical, ogImage, noindex } } built from the app's SEO table. */
 const ROUTES = Object.fromEntries(
   Object.entries(SEO).map(([route, seo]) => [
     route,
     {
       title: seo.title,
       description: seo.description,
+      ogTitle: seo.ogTitle || seo.title,
+      ogDescription: seo.ogDescription || seo.description,
       canonical: `${SITE_URL}${route ? `/${route}` : "/"}`,
-      ogImage: `${SITE_URL}/og.png`,
+      ogImage: OG_IMAGE.url,
       noindex: Boolean(seo.noindex),
       url: route === "404" ? "/404" : seo.path,
     },
@@ -37,13 +39,14 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   let html = shell.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
   html = setMeta(html, /(<meta name="description" content=")[^"]*(")/, meta.description);
   html = setMeta(html, /(<link rel="canonical" href=")[^"]*(")/, meta.canonical);
-  html = setMeta(html, /(<meta property="og:title" content=")[^"]*(")/, meta.title);
-  html = setMeta(html, /(<meta property="og:description" content=")[^"]*(")/, meta.description);
+  html = setMeta(html, /(<meta property="og:title" content=")[^"]*(")/, meta.ogTitle);
+  html = setMeta(html, /(<meta property="og:description" content=")[^"]*(")/, meta.ogDescription);
   html = setMeta(html, /(<meta property="og:url" content=")[^"]*(")/, meta.canonical);
   html = setMeta(html, /(<meta property="og:image" content=")[^"]*(")/, meta.ogImage);
-  html = setMeta(html, /(<meta name="twitter:title" content=")[^"]*(")/, meta.title);
-  html = setMeta(html, /(<meta name="twitter:description" content=")[^"]*(")/, meta.description);
+  html = setMeta(html, /(<meta name="twitter:title" content=")[^"]*(")/, meta.ogTitle);
+  html = setMeta(html, /(<meta name="twitter:description" content=")[^"]*(")/, meta.ogDescription);
   html = setMeta(html, /(<meta name="twitter:image" content=")[^"]*(")/, meta.ogImage);
+  html = setMeta(html, /(<meta property="og:image:alt" content=")[^"]*(")/, OG_IMAGE.alt);
   if (meta.noindex) {
     html = html
       .replace(/\s*<link rel="canonical"[^>]*>/, "")

@@ -1,6 +1,8 @@
 /**
- * FAQ copy per page. PLACEHOLDER from the foundation pass; rewritten by builder "content-faq-seo"
- * (five real objections per page, answers 20-35 words, docs/website/product-facts.md section 6).
+ * FAQ copy per page (builder copy:faq). Twelve real dealer objections from docs/website/product-facts.md
+ * section 6, split four per page so no question repeats across pages. Each question is under 10 words in the
+ * dealer's voice; each answer starts with a direct answer and runs 20-35 words. Reasoning: docs/website/copy/faq.md.
+ * Banned words (product-facts section 8) are avoided: no "zero risk", "24/7", "final price", "templates".
  */
 import type { FaqSectionContent } from "./types";
 
@@ -12,43 +14,80 @@ const dataNote = {
   ],
 };
 
+/** Home: the trust blockers a dealer settles before handing his number to anything. */
 export const homeFaq: FaqSectionContent = {
-  eyebrow: "Before you start",
-  title: "What dealers usually ask first",
-  description: "Straight answers about prices, your number and your clients.",
+  eyebrow: "Before you connect your number",
+  title: "What dealers ask before they start",
+  description:
+    "RightHand answers buyers on your own number, so these are the questions to settle first.",
   items: [
-    { q: "Will it quote a wrong price?", a: "It can only send an amount you confirmed in the last 2 days. Anything else is blocked and the buyer hears it is being confirmed. A wrong tap has a 10-minute Undo." },
-    { q: "Will it message my old clients?", a: "No. It answers new contacts only. Anyone you have chatted with, your saved contacts and your staff phones stay yours for good." },
-    { q: "Do I need a new number or app?", a: "No. You keep your number and the WhatsApp Business app, and you see every message. If you write in a chat, RightHand sends nothing." },
-    { q: "Will buyers know it is a bot?", a: "If a buyer asks, it says plainly that it is an automated assistant. It hands the chat to you the moment the buyer wants a person." },
-    { q: "Does it bargain for me?", a: "Never. Bargaining, token, payment, transfer and legal questions come straight to you with a short card, and the chat becomes yours." },
+    {
+      q: "Will it ever quote a rate I haven't confirmed?",
+      a: "No. It only sends a demand you confirmed in the last 2 days, and never calls it final. Any other amount is blocked and the buyer hears you'll confirm. Wrong tap? 10-minute Undo.",
+    },
+    {
+      q: "Can my number get banned?",
+      a: "Your number only replies to people who messaged first. No broadcasts, no cold messages. Anything proactive comes from RightHand's own number, and only to you. Nobody can honestly promise no risk.",
+    },
+    {
+      q: "Will buyers know it's a bot?",
+      a: "Yes, if they ask. It introduces itself as your business's assistant and says plainly it is automated. It never claims to be human, and hands over when a buyer wants a person.",
+    },
+    {
+      q: "What does it cost, and who pays WhatsApp?",
+      a: "PKR 15,000 a month for a solo dealer, PKR 25,000 for an office, and the first month is PKR 5,000. Every Meta and AWS cost is ours, never billed to you.",
+    },
   ],
   note: dataNote,
 };
 
+/** How it works: what it does inside a live chat, and what it leaves to the dealer. */
 export const howItWorksFaq: FaqSectionContent = {
   eyebrow: "Questions about the details",
-  title: "How the rules work in practice",
-  description: "What happens when you are busy, when nobody taps, and when you reply yourself.",
+  title: "What it does in your chats",
+  description: "What happens when you reply yourself, which languages it speaks, and what it leaves to you.",
   items: [
-    { q: "What if I reply myself?", a: "RightHand sends nothing. Any message you write makes that chat yours until it has been quiet for 7 days or you hand it back." },
-    { q: "What if nobody taps the ask?", a: "After 20 minutes the buyer is told you will reply yourself, and the chat becomes yours. At most 5 new asks go out per day." },
-    { q: "Can my munshi tap the buttons?", a: "Yes. Every registered phone gets the ask, the first tap wins, and each tap is recorded by the phone's last 4 digits." },
-    { q: "Does it understand voice notes?", a: "Not yet, it is coming soon. Today buyer voice notes come to you, and stock updates are typed or forwarded." },
-    { q: "Can my number get banned?", a: "Your number only replies to people who messaged first. There are no broadcasts. We watch its health, and nobody can promise zero risk." },
+    {
+      q: "What if I reply to the buyer myself?",
+      a: "Then it sends nothing. By day it waits your reply delay first, 6 minutes unless you change it. Any message you write makes that chat yours until 7 quiet days pass.",
+    },
+    {
+      q: "Does it reply in Urdu and Roman Urdu?",
+      a: "Yes. It replies in the buyer's language: English, Roman Urdu or Urdu script. It copies your tone from your own typed replies, but never takes prices or facts from them.",
+    },
+    {
+      q: "Will it post in my dealer groups?",
+      a: "No. It only replies in one-to-one chats where a new buyer wrote first. It does not post in groups or on Status, and it never messages owners or co-brokers.",
+    },
+    {
+      q: "Does it understand voice notes?",
+      a: "Not yet, voice notes are coming soon. Today a buyer's voice note, photo or file without text comes straight to you, and you send stock changes by typing or forwarding them.",
+    },
   ],
 };
 
+/** Onboarding: time, card, cancelling and data, the last questions before the first message. */
 export const onboardingFaq: FaqSectionContent = {
   eyebrow: "Before setup",
-  title: "Questions about getting started",
-  description: "What you need, what it costs, and how to stop.",
+  title: "What dealers ask about starting",
+  description: "Time, payment, stopping and your data. Settle them here before you message us.",
   items: [
-    { q: "Do I need a credit card?", a: "No. Your first month is PKR 5,000 on either plan, and payment is arranged at setup. There is no lock-in." },
-    { q: "Why do I need Facebook?", a: "WhatsApp's official connection needs a Facebook login once. Our staff help you create or recover one during setup." },
-    { q: "Is there a QR code?", a: "No QR code. A Connect WhatsApp message arrives in your Business app. You tap it, log in and confirm. The link expires in 15 minutes." },
-    { q: "Who pays for WhatsApp and AI?", a: "Varcaz pays every Meta and AWS cost. They are never billed to you, and we take no share of your commission." },
-    { q: "How do I stop?", a: "Switch RightHand off or disconnect at any time, and cancel with one WhatsApp message to us." },
+    {
+      q: "How long does setup take?",
+      a: "Connecting is a few taps on your phone: open our link, log in to Facebook, confirm. Then staff draft your stock from your chats, and nothing is quoted until you confirm it.",
+    },
+    {
+      q: "Do I need a credit card?",
+      a: "No. There is no credit card and no card on file. Your first month is PKR 5,000 on either plan, and payment is arranged with you at setup.",
+    },
+    {
+      q: "Can I cancel any time?",
+      a: "Yes. Switch RightHand off or disconnect whenever you like, and cancel with one WhatsApp message to us. There is no lock-in, and your number and chats stay yours.",
+    },
+    {
+      q: "What happens to my chats and data?",
+      a: "Your chats stay in your app. RightHand uses past chats to learn your stock, tone and old clients, and keeps what buyers asked for up to 60 days, for matching.",
+    },
   ],
   note: dataNote,
 };
