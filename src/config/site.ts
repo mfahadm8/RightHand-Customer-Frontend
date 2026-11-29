@@ -1,10 +1,12 @@
 /** Public site settings. Values come from VITE_* build variables (see .env.example). */
 export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL || "contact@varcaz.com";
-export const LEGAL_ENTITY: string = import.meta.env.VITE_LEGAL_ENTITY || "Varcaz";
+export const LEGAL_ENTITY: string = import.meta.env.VITE_LEGAL_ENTITY || "Varcaz (SMC-Private) Limited";
+/** SECP corporate unique identification number of the legal entity. */
+export const LEGAL_REG: string = import.meta.env.VITE_LEGAL_REG || "SECP CUIN 0263788";
 /** Sales WhatsApp number, digits only in international format (e.g. 923001234567). Empty = email fallback. */
 export const SALES_WHATSAPP: string = (import.meta.env.VITE_SALES_WHATSAPP || "").replace(/\D/g, "");
 /** Postal address for the footer and legal pages. The line is hidden when empty. */
-export const BUSINESS_ADDRESS: string = import.meta.env.VITE_BUSINESS_ADDRESS || "";
+export const BUSINESS_ADDRESS: string = import.meta.env.VITE_BUSINESS_ADDRESS || "House no. 908, Street no. 12, Kashmir Colony, near Railway Station, Taxila, District Rawalpindi, Punjab, Pakistan";
 export const SITE_URL: string = (import.meta.env.VITE_SITE_URL || "https://righthand.pk").replace(/\/$/, "");
 /** Optional founder name for the "talk to us directly" line on home. Shown only with a sales number. */
 export const FOUNDER_NAME: string = import.meta.env.VITE_FOUNDER_NAME || "";

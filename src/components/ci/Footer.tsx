@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import logoForDark from "@/assets/brand/righthand-logo-light.svg";
-import { BUSINESS_ADDRESS, CONTACT_EMAIL, LEGAL_ENTITY } from "@/config/site";
+import { BUSINESS_ADDRESS, CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_REG } from "@/config/site";
 import { footer, nav, navLinks } from "@/content/site/v2/common";
 import { CiCta } from "./CiCta";
 import { routeCtaContext } from "./routeCtaContext";
@@ -24,6 +24,9 @@ export const Footer = ({ showCta = true }: FooterProps) => {
             <img src={logoForDark} alt="RightHand" width={686} height={140} className="ci-logo" />
           </Link>
           <p className="copyright">{footer.bottomLine(LEGAL_ENTITY)}</p>
+          <p className="copyright">
+            {LEGAL_ENTITY} · {LEGAL_REG}
+          </p>
         </div>
         <div className="footer-links">
           <div className="footer-column">
