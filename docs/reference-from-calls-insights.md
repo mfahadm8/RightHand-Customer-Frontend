@@ -29,3 +29,5 @@ Not copied:
 Nothing new copied. Used as is from the existing copy: `StatusChip`, the card pattern from `DESIGN_CONTEXT.md` (neutral-50 page, white `rounded-xl shadow-sm` cards, neutral-50 nested cards), and the typography utilities (`h3`-`h6`, `body-sm`, `body-xs`).
 
 The WhatsApp link, retry button and tour link reuse the class list of the shared `Button` ("primary"/"secondary", size "lg") on plain `<a>`/`<button>` elements, because the shared `Button` renders a `motion.button` and pulls framer-motion (about 50 KB gzipped) into the buyer page. The shared component itself is unchanged.
+
+Fix round (same branch): `src/pages/listing/components/AvailabilityChip.tsx` uses `StatusChip` unchanged for "Sold" (`error`) and "Ask to confirm availability" (`warning`). For "Available" it repeats the `StatusChip` markup and classes with two token swaps: dot `secondary-700` and text `neutral-800` on the existing `status-green-10` tint, because the shared `success` variant (`secondary-500` text on a 20% tint) is about 1.8:1 contrast. The shared `StatusChip` is unchanged. Nothing new copied from Calls Insight.
