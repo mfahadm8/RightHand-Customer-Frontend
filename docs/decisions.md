@@ -4,6 +4,11 @@ Newest first. Open questions live in the planning doc's Interview section until 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-01 | Listing page strings: a tiny in-repo translator (`src/i18n/`, English and Roman Urdu, `?lang=ur-Latn`), no i18n library | Two languages and about 35 strings; keeps JavaScript under the 3G budget |
+| 2026-12-01 | Listing API type hand-written in `src/api/publicListing.ts` with a runtime check, until the OpenAPI client is generated | Backend built in parallel; one file to adjust; a bad response never renders wrong facts |
+| 2026-12-01 | Listing page uses the Calls Insight Button classes on plain `<a>`/`<button>` instead of the shared `Button` component | The shared Button pulls framer-motion (about 50 KB gzipped, measured) into the page |
+| 2026-12-01 | Listing page reads `VITE_API_BASE_URL` (existing key), not a new `VITE_API_BASE` | One key for one value |
+| 2026-12-01 | Test tooling: Vitest, Testing Library and jsdom as dev dependencies only | Component tests for page states; nothing ships to buyers |
 | 2026-11-26 | UI design system: copied verbatim from Calls Insight (Varcaz product); no new components | Fahad's instruction; one Varcaz look |
 | 2026-11-26 | AWS access through the local CLI profile `callsinsight`; external signups done by Fahad in the browser, guided by the agent | Credentials stay with Fahad |
 | 2026-11-26 | Admin app state: TanStack Query for server data, Zustand for UI state, no Redux | Less code; caching built in |
