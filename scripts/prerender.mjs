@@ -12,12 +12,13 @@ const ROUTES = {
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+if (!shell.includes("<!--/boot-->")) throw new Error("index.html lost its <!--boot--> placeholder");
 const { render } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 
 for (const [route, title] of Object.entries(ROUTES)) {
   const html = shell
     .replace("<title>Varcaz Dealers</title>", `<title>${title}</title>`)
-    .replace('<div id="root"></div>', `<div id="root">${render(`/${route}`)}</div>`);
+    .replace(/<!--boot-->[\s\S]*?<!--\/boot-->/, () => render(`/${route}`));
   fs.writeFileSync(path.join(dist, `${route}.html`), html);
   console.log(`prerendered /${route}`);
 }

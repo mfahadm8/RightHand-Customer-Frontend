@@ -1,13 +1,14 @@
 # Varcaz Dealers Customer Frontend
 
-Status: foundation. Pages so far: `/privacy` and `/terms`.
+Status: foundation. Pages so far: `/privacy`, `/terms` and the public listing page `/l/<slug>` (spec 0015).
 
 ## Run locally
 
 ```bash
-cp .env.example .env.local   # set VITE_CONTACT_EMAIL
+cp .env.example .env.local   # set VITE_CONTACT_EMAIL and VITE_API_BASE_URL
 npm install
 npm run dev                  # http://localhost:5173/privacy
+npm run lint && npm run typecheck && npm test
 npm run build                # type check + production build in dist/
 ```
 
