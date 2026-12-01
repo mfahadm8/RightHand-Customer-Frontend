@@ -1,15 +1,16 @@
-import type { ListingDealer } from "@/api/publicListing";
+import type { PublicBusiness } from "@/api/publicListing";
 import type { Translate } from "@/i18n/i18n";
+import { isImageUrl } from "../format";
 
 interface DealerCardProps {
-  dealer: ListingDealer;
+  dealer: PublicBusiness;
   t: Translate;
 }
 
 /** Dealer branding from the API: logo (or initial) and name. The number is only used in the WhatsApp link. */
 const DealerCard = ({ dealer, t }: DealerCardProps) => (
   <section className="bg-white rounded-xl p-5 shadow-sm flex items-center gap-4">
-    {dealer.logo_url ? (
+    {isImageUrl(dealer.logo_url) ? (
       <img
         src={dealer.logo_url}
         alt={t("listing.dealerLogo", { name: dealer.name })}
@@ -23,7 +24,7 @@ const DealerCard = ({ dealer, t }: DealerCardProps) => (
         aria-hidden="true"
         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-neutral-800 text-white h5-light"
       >
-        {dealer.name.trim().charAt(0).toUpperCase()}
+        {dealer.name.trim().charAt(0).toUpperCase() || "?"}
       </span>
     )}
     <div className="min-w-0">

@@ -1,14 +1,16 @@
-import type { ListingPhoto } from "@/api/publicListing";
 import type { Translate } from "@/i18n/i18n";
+import { isImageUrl } from "../format";
 
 interface PhotoGalleryProps {
-  photos: ListingPhoto[];
+  /** Public image URLs from the API; the API gives no alt text, so it is "<title>, Photo n of m". */
+  photos: string[];
   title: string;
   t: Translate;
 }
 
 /** Swipeable photo strip. Only the first photo loads eagerly; the rest wait until near the screen. */
-const PhotoGallery = ({ photos, title, t }: PhotoGalleryProps) => {
+const PhotoGallery = ({ photos: urls, title, t }: PhotoGalleryProps) => {
+  const photos = urls.filter(isImageUrl);
   if (photos.length === 0) return null;
   const total = photos.length;
 
@@ -19,13 +21,13 @@ const PhotoGallery = ({ photos, title, t }: PhotoGalleryProps) => {
         aria-label={t("listing.photos")}
         className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-800"
       >
-        {photos.map((photo, index) => {
+        {photos.map((url, index) => {
           const position = t("listing.photoCount", { n: index + 1, total });
           return (
-            <li key={`${photo.url}-${index}`} className="relative w-full shrink-0 snap-center">
+            <li key={`${url}-${index}`} className="relative w-full shrink-0 snap-center">
               <img
-                src={photo.url}
-                alt={photo.alt.trim() || `${title}, ${position}`}
+                src={url}
+                alt={`${title}, ${position}`}
                 loading={index === 0 ? "eager" : "lazy"}
                 decoding="async"
                 width={800}

@@ -24,9 +24,9 @@ const ListingPage = () => {
   const listing = state.kind === "ready" ? state.listing : null;
 
   useEffect(() => {
-    if (!listing || opened.current === listing.code) return;
-    opened.current = listing.code;
-    track("page_open", { listing_code: listing.code, source });
+    if (!listing || opened.current === listing.slug) return;
+    opened.current = listing.slug;
+    track("page_open", { listing_code: listing.code ?? listing.slug, source });
     document.title = listing.title;
   }, [listing, source]);
 
@@ -68,7 +68,7 @@ const ListingPage = () => {
             <KeyFacts listing={listing} t={t} locale={locale} />
             <TourSlot href={null} label={t("listing.tour")} />
             <PhotoGallery photos={listing.photos} title={listing.title} t={t} />
-            <DealerCard dealer={listing.dealer} t={t} />
+            <DealerCard dealer={listing.business} t={t} />
           </>
         )}
       </main>
@@ -78,7 +78,7 @@ const ListingPage = () => {
             <WhatsAppButton
               href={href}
               label={listing.status === "gone" ? t("listing.whatsappGone") : t("listing.whatsapp")}
-              onTap={() => track("whatsapp_tap", { listing_code: listing.code, source })}
+              onTap={() => track("whatsapp_tap", { listing_code: listing.code ?? listing.slug, source })}
             />
           </div>
         </div>
