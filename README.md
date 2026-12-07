@@ -1,4 +1,4 @@
-# Varcaz Dealers Customer Frontend
+# RightHand Customer Frontend
 
 Status: foundation. Pages so far: `/privacy`, `/terms` and the public listing page `/l/<slug>` (spec 0015).
 
