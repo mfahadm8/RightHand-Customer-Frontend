@@ -73,7 +73,7 @@ The buyers' side: public listing pages, the 360 tour viewer, a dealer's listings
 - **Link previews without a server:** WhatsApp and Facebook do not run JavaScript, so when a listing is published the backend writes a tiny static HTML file per listing to S3 (`/l/<code>/index.html`) with its title, description and image tags, which then loads the app. Still static, still free at idle.
 - **Mobile first,** designed at 360 px wide. Touch targets at least 44 px.
 - **Languages:** English and Roman Urdu at launch, layout ready for Urdu (right to left). All strings in translation files.
-- **Tour viewer:** Photo Sphere Viewer with the Map and Virtual Tour plugins, wrapped in one component. Opens on the floor plan or site map. If WebGL fails, the photo gallery and video still work.
+- **Tour viewer:** Photo Sphere Viewer with the Markers and Video plugins, loaded only when a buyer opens a room. Opens on the floor plan or cutaway overview with a pin per room; data is one static `tour.json` per listing (see `docs/specs/0002-listing-virtual-tour.md`). If WebGL fails, the photo gallery and video still work.
 - **Every WhatsApp link carries the listing code** so the agent knows the context.
 - **Track only what is needed:** page open, tour opened, room viewed, WhatsApp tapped, tagged by listing and link source. No third-party ad trackers at launch.
 - **Dealer branding** (logo, name, number) comes from the API, never from a hardcoded tenant list.

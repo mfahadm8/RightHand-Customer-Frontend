@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import ListingPage from "@/pages/listing/ListingPage";
+import { TOURS_ENABLED } from "@/config/site";
 
 export interface LegalPages {
   Privacy: ComponentType;
@@ -16,6 +17,9 @@ const lazyLegal: LegalPages = {
   Terms: lazy(() => import("@/pages/legal/TermsOfUse")),
 };
 
+/** The 360 tour page stays off until VITE_TOURS_ENABLED is "true" (Fahad 2026-12-07). */
+const TourPage = TOURS_ENABLED ? lazy(() => import("@/pages/tour/TourPage")) : null;
+
 export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
   <Suspense fallback={null}>
     <Routes>
@@ -23,6 +27,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/terms" element={<legal.Terms />} />
       <Route path="/data-deletion" element={<legal.Privacy />} />
       <Route path="/l/:slug" element={<ListingPage />} />
+      {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<Navigate to="/privacy" replace />} />
     </Routes>
   </Suspense>

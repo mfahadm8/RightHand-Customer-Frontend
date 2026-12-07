@@ -1,0 +1,7 @@
+/* Door markers are drawn by the 360 viewer outside React, so they are styled here. */
+.tour-door {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 2px solid #fff; background: rgb(var(--color-neutral-800) / 0.85); color: #fff;
+  font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.tour-door:hover { background: rgb(var(--color-primary-500) / 1); }
