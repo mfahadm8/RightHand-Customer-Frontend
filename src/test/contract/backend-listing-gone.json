@@ -1,0 +1,29 @@
+{
+  "slug": "9tems8f9udwd",
+  "code": "1",
+  "title": "Corner plot",
+  "property_type": "plot",
+  "deal_type": "sale",
+  "size": {
+    "value": 10.0,
+    "unit": "marla"
+  },
+  "block_phase": "Block C",
+  "area": "Example Town",
+  "status": "gone",
+  "availability": "gone",
+  "status_label": "Sold or not available",
+  "price": null,
+  "price_note": "gone",
+  "last_confirmed_at": "2026-11-26T10:00:00Z",
+  "photos": [],
+  "business": {
+    "name": "Business A",
+    "logo_url": null,
+    "whatsapp_number": "+920000000000"
+  },
+  "whatsapp": {
+    "url": "https://wa.me/920000000000?text=Hi%2C%20I%27m%20interested%20in%20listing%20%231%20%28Corner%20plot%29",
+    "text": "Hi, I'm interested in listing #1 (Corner plot)"
+  }
+}

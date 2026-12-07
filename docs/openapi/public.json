@@ -1,0 +1,539 @@
+{
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "title": "Details"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "PropertyType": {
+        "enum": [
+          "plot",
+          "house",
+          "flat",
+          "commercial"
+        ],
+        "title": "PropertyType",
+        "type": "string"
+      },
+      "PublicBusiness": {
+        "additionalProperties": false,
+        "properties": {
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Public PNG/JPEG on the public site, or null",
+            "title": "Logo Url"
+          },
+          "name": {
+            "description": "The business's display name",
+            "title": "Name",
+            "type": "string"
+          },
+          "whatsapp_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's WhatsApp number, E.164",
+            "title": "Whatsapp Number"
+          }
+        },
+        "required": [
+          "name",
+          "logo_url",
+          "whatsapp_number"
+        ],
+        "title": "PublicBusiness",
+        "type": "object"
+      },
+      "PublicListing": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "availability": {
+            "description": "available: live and confirmed within the business's window; unconfirmed: live but older (ask the business); gone: sold or not available",
+            "enum": [
+              "available",
+              "unconfirmed",
+              "gone"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "block_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Phase"
+          },
+          "business": {
+            "$ref": "#/components/schemas/PublicBusiness"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's short listing number, e.g. 12",
+            "title": "Code"
+          },
+          "deal_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sale",
+                  "rent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deal Type"
+          },
+          "last_confirmed_at": {
+            "description": "When the business last confirmed it (UTC)",
+            "format": "date-time",
+            "title": "Last Confirmed At",
+            "type": "string"
+          },
+          "photos": {
+            "description": "Public image URLs (none yet: always empty)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicPrice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null whenever the bot may not state it"
+          },
+          "price_note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "needs_confirmation",
+                  "on_request",
+                  "gone"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why price is null; null when a price is shown",
+            "title": "Price Note"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropertyType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slug": {
+            "description": "The random public ID in /l/<slug>",
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "gone"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_label": {
+            "description": "English label: \"Available\", \"Ask to confirm availability\" or \"Sold or not available\"",
+            "title": "Status Label",
+            "type": "string"
+          },
+          "title": {
+            "description": "The business's title, else size, type, block and area",
+            "title": "Title",
+            "type": "string"
+          },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicWhatsApp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no WhatsApp number is set"
+          }
+        },
+        "required": [
+          "slug",
+          "code",
+          "title",
+          "property_type",
+          "deal_type",
+          "size",
+          "block_phase",
+          "area",
+          "status",
+          "availability",
+          "status_label",
+          "price",
+          "price_note",
+          "last_confirmed_at",
+          "photos",
+          "business",
+          "whatsapp"
+        ],
+        "title": "PublicListing",
+        "type": "object"
+      },
+      "PublicPrice": {
+        "additionalProperties": false,
+        "properties": {
+          "demand_pkr": {
+            "description": "The demand the business last confirmed",
+            "title": "Demand Pkr",
+            "type": "integer"
+          },
+          "display": {
+            "description": "Ready to show, e.g. \"PKR 1.5 crore\"",
+            "title": "Display",
+            "type": "string"
+          },
+          "max_pkr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Upper end when the business gave a range",
+            "title": "Max Pkr"
+          }
+        },
+        "required": [
+          "demand_pkr",
+          "max_pkr",
+          "display"
+        ],
+        "title": "PublicPrice",
+        "type": "object"
+      },
+      "PublicSize": {
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/SizeUnit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "PublicSize",
+        "type": "object"
+      },
+      "PublicWhatsApp": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "The prefilled message; carries the listing code (#12)",
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "description": "https://wa.me/<digits>?text=<url-encoded text>",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "text"
+        ],
+        "title": "PublicWhatsApp",
+        "type": "object"
+      },
+      "SizeUnit": {
+        "enum": [
+          "marla",
+          "kanal",
+          "sqft"
+        ],
+        "title": "SizeUnit",
+        "type": "string"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Buyer-facing listing pages. No login; rate-limited and cacheable.",
+    "title": "RightHand Public API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/public/listings/{slug}": {
+      "get": {
+        "description": "A live or gone listing's public facts for the buyer page. Drafts and unknown slugs\nare 404. A demand is shown only when the bot itself may state it.",
+        "operationId": "public_get_listing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicListing"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unknown slug or not public",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this client",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get Public Listing",
+        "tags": [
+          "public"
+        ]
+      }
+    }
+  }
+}

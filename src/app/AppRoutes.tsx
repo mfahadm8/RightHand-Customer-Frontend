@@ -1,16 +1,34 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
-import TermsOfUse from "@/pages/legal/TermsOfUse";
+import ListingPage from "@/pages/listing/ListingPage";
+import { TOURS_ENABLED } from "@/config/site";
 
-const TourPage = lazy(() => import("@/pages/tour/TourPage"));
+export interface LegalPages {
+  Privacy: ComponentType;
+  Terms: ComponentType;
+}
 
-export const AppRoutes = () => (
-  <Routes>
-    <Route path="/privacy" element={<PrivacyPolicy />} />
-    <Route path="/terms" element={<TermsOfUse />} />
-    <Route path="/data-deletion" element={<PrivacyPolicy />} />
-    <Route path="/l/:code/tour" element={<Suspense fallback={null}><TourPage /></Suspense>} />
-    <Route path="*" element={<Navigate to="/privacy" replace />} />
-  </Routes>
+/**
+ * Legal pages load as their own chunk in the browser, so a listing link (the 3G path) ships
+ * only the listing page. The build-time prerender passes them in eagerly (entry-server.tsx).
+ */
+const lazyLegal: LegalPages = {
+  Privacy: lazy(() => import("@/pages/legal/PrivacyPolicy")),
+  Terms: lazy(() => import("@/pages/legal/TermsOfUse")),
+};
+
+/** The 360 tour page stays off until VITE_TOURS_ENABLED is "true" (Fahad 2026-12-07). */
+const TourPage = TOURS_ENABLED ? lazy(() => import("@/pages/tour/TourPage")) : null;
+
+export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
+  <Suspense fallback={null}>
+    <Routes>
+      <Route path="/privacy" element={<legal.Privacy />} />
+      <Route path="/terms" element={<legal.Terms />} />
+      <Route path="/data-deletion" element={<legal.Privacy />} />
+      <Route path="/l/:slug" element={<ListingPage />} />
+      {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
+      <Route path="*" element={<Navigate to="/privacy" replace />} />
+    </Routes>
+  </Suspense>
 );

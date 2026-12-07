@@ -5,19 +5,20 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ROUTES = {
-  privacy: "Privacy Policy | Varcaz Dealers",
-  terms: "Terms of Use | Varcaz Dealers",
-  "data-deletion": "Delete your data | Varcaz Dealers",
+  privacy: "Privacy Policy | RightHand",
+  terms: "Terms of Use | RightHand",
+  "data-deletion": "Delete your data | RightHand",
 };
 
 const dist = path.resolve("dist");
 const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+if (!shell.includes("<!--/boot-->")) throw new Error("index.html lost its <!--boot--> placeholder");
 const { render } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 
 for (const [route, title] of Object.entries(ROUTES)) {
   const html = shell
-    .replace("<title>Varcaz Dealers</title>", `<title>${title}</title>`)
-    .replace('<div id="root"></div>', `<div id="root">${render(`/${route}`)}</div>`);
+    .replace("<title>RightHand</title>", `<title>${title}</title>`)
+    .replace(/<!--boot-->[\s\S]*?<!--\/boot-->/, () => render(`/${route}`));
   fs.writeFileSync(path.join(dist, `${route}.html`), html);
   console.log(`prerendered /${route}`);
 }
