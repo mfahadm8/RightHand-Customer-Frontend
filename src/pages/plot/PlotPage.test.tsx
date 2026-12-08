@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ok, setupListingTestEnv } from "@/test/renderListing";
 import snapshot from "@/test/contract/backend-plot-link.json";
@@ -48,6 +48,24 @@ describe("PlotPage (spec 0021)", () => {
     env.fetchMock.mockResolvedValue(ok({ ...snapshot, tap_url: "https://evil.example/" }));
     renderAt();
     expect((await screen.findByTestId("whatsapp-button")).getAttribute("href")).toBe(snapshot.business.whatsapp_url);
+  });
+
+  it("opens the whole society map from the icon, with directions to this plot (spec 0024)", async () => {
+    const map = { plots: [{ c: "FH-C-14", b: "C", n: "14", o: [[72.75, 33.71], [72.7502, 33.71], [72.7502, 33.7102], [72.75, 33.71]] }] };
+    env.fetchMock.mockImplementation((url: string) => Promise.resolve(ok(String(url).startsWith("/m/") ? map : { ...snapshot, map_url: "/m/faisal-hills/0123456789abcdef.json" })));
+    renderAt();
+    fireEvent.click(await screen.findByRole("button", { name: "See the whole Faisal Hills map" }));
+    expect(await screen.findByRole("dialog", { name: "Faisal Hills map" })).toBeTruthy();
+    expect(screen.getByTestId("map-directions").getAttribute("href")).toBe(snapshot.directions.url);
+    fireEvent.click(screen.getByRole("button", { name: "Close map" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("has no map icon without a map file", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByTestId("open-map")).toBeNull();
   });
 
   it("refuses a snapshot whose WhatsApp link does not carry the plot code", async () => {

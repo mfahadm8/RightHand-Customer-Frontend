@@ -17,6 +17,8 @@ export interface PlotSnapshot {
   paused?: boolean;
   /** "wa/" (spec 0023): a redirect page next to this one, so WhatsApp taps show in the access logs. */
   tap_url?: string | null;
+  /** Spec 0024: the society's map file (`/m/<society>/<hash>.json`); null while paused. */
+  map_url?: string | null;
   /** Set by fetchPlot: where the WhatsApp button goes. */
   tap_href?: string;
   disclaimer: string;

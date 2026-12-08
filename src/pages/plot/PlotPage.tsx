@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { MessageCircle, Navigation, Phone } from "lucide-react";
+import { Map as MapIcon, MessageCircle, Navigation, Phone } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
 import type { Translate } from "@/i18n/i18n";
 import { DEALER_SIGNUP_URL } from "@/config/site";
@@ -11,6 +11,8 @@ import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
 
+/** Spec 0024: Leaflet and the map file load only when the buyer opens the map. */
+const SocietyMap = lazy(() => import("./SocietyMap"));
 const card = "rounded-xl border border-neutral-100 bg-white";
 const STALE_DAYS = 30;
 /** Worked out on the phone from the date, so a link shared long ago still says when it is old. */
@@ -56,17 +58,27 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
 
 const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
   const [then, setThen] = useState(0);
+  const [mapOpen, setMapOpen] = useState(false);
   const versions = plot.imagery.versions;
   const facts = [plot.size, plot.dim, ...plot.features.map((f) => t(`plot.feature.${f}` as "plot.feature.corner"))].filter(Boolean);
   const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
   return (
     <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
-      <div>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0">
         <h1 className="text-3xl font-bold leading-tight">{t("plot.title", { no: `${plot.block}-${plot.plot_no}` })}</h1>
         <p className="text-sm text-neutral-500">
           {plot.street ? t("plot.place", { street: plot.street, block: plot.block, society: plot.society }) : t("plot.placeNoStreet", { block: plot.block, society: plot.society })}
         </p>
+        </div>
+        {plot.map_url && (
+          <button type="button" onClick={() => setMapOpen(true)} aria-label={t("plot.map.open", { society: plot.society })} data-testid="open-map"
+            className="ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-neutral-900 bg-white">
+            <MapIcon aria-hidden="true" className="h-5 w-5" />
+          </button>
+        )}
       </div>
+      {mapOpen && <Suspense fallback={null}><SocietyMap plot={plot} t={t} onClose={() => setMapOpen(false)} /></Suspense>}
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
       <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
