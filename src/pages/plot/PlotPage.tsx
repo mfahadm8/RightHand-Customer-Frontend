@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Map as MapIcon, MessageCircle, Navigation, Phone } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
@@ -10,9 +10,9 @@ import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
 import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
+import MapDialog from "./MapDialog";
+import { isMapUrl } from "./societyMap";
 
-/** Spec 0024: Leaflet and the map file load only when the buyer opens the map. */
-const SocietyMap = lazy(() => import("./SocietyMap"));
 const card = "rounded-xl border border-neutral-100 bg-white";
 const STALE_DAYS = 30;
 /** Worked out on the phone from the date, so a link shared long ago still says when it is old. */
@@ -59,6 +59,15 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
 const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
   const [then, setThen] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
+  // The map gets its own history entry, so Android's back button closes it instead of leaving
+  // the page (from WhatsApp, back on the first page closes the browser).
+  useEffect(() => {
+    const onBack = () => setMapOpen(false);
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+  const openMap = () => (window.history.pushState({ ...window.history.state, map: 1 }, ""), setMapOpen(true));
+  const closeMap = useCallback(() => (window.history.state?.map ? window.history.back() : setMapOpen(false)), []);
   const versions = plot.imagery.versions;
   const facts = [plot.size, plot.dim, ...plot.features.map((f) => t(`plot.feature.${f}` as "plot.feature.corner"))].filter(Boolean);
   const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
@@ -71,14 +80,14 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
           {plot.street ? t("plot.place", { street: plot.street, block: plot.block, society: plot.society }) : t("plot.placeNoStreet", { block: plot.block, society: plot.society })}
         </p>
         </div>
-        {plot.map_url && (
-          <button type="button" onClick={() => setMapOpen(true)} aria-label={t("plot.map.open", { society: plot.society })} data-testid="open-map"
+        {isMapUrl(plot.map_url) && (
+          <button type="button" onClick={openMap} aria-label={t("plot.map.open", { society: plot.society })} data-testid="open-map"
             className="ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-neutral-900 bg-white">
             <MapIcon aria-hidden="true" className="h-5 w-5" />
           </button>
         )}
       </div>
-      {mapOpen && <Suspense fallback={null}><SocietyMap plot={plot} t={t} onClose={() => setMapOpen(false)} /></Suspense>}
+      {mapOpen && <MapDialog plot={plot} t={t} onClose={closeMap} />}
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
       <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
@@ -86,6 +95,16 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
         {versions[then] && `${t("plot.dragHint", { year: versions[then].date.slice(0, 4) })} `}
         <span className="text-neutral-500">Imagery © {plot.imagery.attribution}</span>
       </p>
+      {plot.terrain && (
+        <section className={`${card} px-3 py-2.5`}>
+          <h2 className="text-sm font-bold">{t("plot.ground.title")}</h2>
+          <p className="mt-0.5 text-sm">{plot.terrain.note}</p>
+          {plot.terrain.change_m != null && (
+            <p className="mt-0.5 text-xs text-neutral-500">{t("plot.ground.change", { m: `${plot.terrain.change_m > 0 ? "+" : ""}${plot.terrain.change_m}` })}</p>
+          )}
+          <p className="mt-0.5 text-xs text-neutral-500">{t("plot.ground.source")}</p>
+        </section>
+      )}
       {versions.length > 1 && (
         <section className="pt-3"><h2 className="mb-2 text-lg font-bold">{t("plot.years")}</h2><YearStrip plot={plot} then={then} onPick={setThen} /></section>
       )}

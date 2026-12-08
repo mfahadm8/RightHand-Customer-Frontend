@@ -1,11 +1,11 @@
-/* Spec 0024: the pin (tapped plot) and the plot numbers shown when zoomed in. */
+/* Spec 0025: the pin (tapped plot) and the plot numbers shown when zoomed in. */
 .society-pin {
   position: absolute;
   transform: translate(-50%, -100%);
   margin-top: -6px;
   white-space: nowrap;
   border-radius: 8px;
-  background: #dc425f;
+  background: #c42f4b;
   padding: 2px 8px;
   font: 700 14px/1.4 system-ui, sans-serif;
   color: #fff;
@@ -19,14 +19,15 @@
   transform: translateX(-50%);
   border: 6px solid transparent;
   border-bottom: 0;
-  border-top-color: #dc425f;
+  border-top-color: #c42f4b;
 }
-.society-label span,
-.society-label {
-  white-space: nowrap;
+/* Leaflet positions the icon itself; the span centres the number on the plot's middle. */
+.society-label span {
+  position: absolute;
   transform: translate(-50%, -50%);
-  font: 700 11px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  font: 700 12px/1 system-ui, sans-serif;
   color: #fff;
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
   pointer-events: none;
 }

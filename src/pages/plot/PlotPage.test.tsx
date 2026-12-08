@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ok, setupListingTestEnv } from "@/test/renderListing";
 import snapshot from "@/test/contract/backend-plot-link.json";
@@ -50,15 +50,43 @@ describe("PlotPage (spec 0021)", () => {
     expect((await screen.findByTestId("whatsapp-button")).getAttribute("href")).toBe(snapshot.business.whatsapp_url);
   });
 
-  it("opens the whole society map from the icon, with directions to this plot (spec 0024)", async () => {
-    const map = { plots: [{ c: "FH-C-14", b: "C", n: "14", o: [[72.75, 33.71], [72.7502, 33.71], [72.7502, 33.7102], [72.75, 33.71]] }] };
-    env.fetchMock.mockImplementation((url: string) => Promise.resolve(ok(String(url).startsWith("/m/") ? map : { ...snapshot, map_url: "/m/faisal-hills/0123456789abcdef.json" })));
+  it("opens the whole society map from the icon; Escape and back close it (spec 0025)", async () => {
+    const index = { blocks: [{ b: "C", box: [72.75, 33.71, 72.7502, 33.7102], url: "/m/faisal-hills/fedcba9876543210.json" }] };
+    const block = { plots: [{ c: "FH-C-14", b: "C", n: "14", o: [[72.75, 33.71], [72.7502, 33.71], [72.7502, 33.7102], [72.75, 33.71]] }] };
+    const files: Record<string, unknown> = { "/m/faisal-hills/0123456789abcdef.json": index, "/m/faisal-hills/fedcba9876543210.json": block };
+    env.fetchMock.mockImplementation((url: string) => Promise.resolve(ok(files[String(url)] ?? { ...snapshot, map_url: "/m/faisal-hills/0123456789abcdef.json" })));
     renderAt();
-    fireEvent.click(await screen.findByRole("button", { name: "See the whole Faisal Hills map" }));
-    expect(await screen.findByRole("dialog", { name: "Faisal Hills map" })).toBeTruthy();
+    // jsdom has no canvas: Leaflet's canvas renderer draws into a no-op context.
+    const noop: unknown = new Proxy(() => noop, { get: () => noop });
+    HTMLCanvasElement.prototype.getContext = (() => noop) as unknown as HTMLCanvasElement["getContext"];
+    const icon = await screen.findByRole("button", { name: "See the whole Faisal Hills map" });
+    icon.focus();
+    fireEvent.click(icon);
+    const dialog = await screen.findByRole("dialog", { name: "Faisal Hills map" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close map" }));
     expect(screen.getByTestId("map-directions").getAttribute("href")).toBe(snapshot.directions.url);
-    fireEvent.click(screen.getByRole("button", { name: "Close map" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await screen.findByTestId("society-map");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(icon);
+  });
+
+  it("shows a retry when the map file cannot load", async () => {
+    env.fetchMock.mockImplementation((url: string) =>
+      String(url).startsWith("/m/") ? Promise.resolve(new Response("", { status: 500 })) : Promise.resolve(ok({ ...snapshot, map_url: "/m/faisal-hills/0123456789abcdef.json" })));
+    renderAt();
+    fireEvent.click(await screen.findByTestId("open-map"));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("shows the ground evidence when the snapshot has it (spec 0025)", async () => {
+    const terrain = { note: "Low-lying in 2000: about 5 m below the land around it", rel_2000_m: -4.6, change_m: -2.8 };
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, terrain }));
+    renderAt();
+    expect(await screen.findByText("Ground: valley or filled?")).toBeTruthy();
+    expect(screen.getByText(terrain.note)).toBeTruthy();
+    expect(screen.getByText("Ground level change, 2000 to about 2013: -2.8 m")).toBeTruthy();
   });
 
   it("has no map icon without a map file", async () => {

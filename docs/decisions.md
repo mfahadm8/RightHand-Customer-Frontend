@@ -34,3 +34,4 @@ Newest first. Open questions live in the planning doc's Interview section until 
 | 2026-11-26 | Start from scratch on a clean `foundation` branch; copy from the old BOD code on `main` only what a planned feature needs | Avoids carrying unused BOD modules and data |
 | 2026-11-26 | Fresh git history: Varcaz history starts with no BOD commits | Old history holds BOD clients, account IDs and PRs |
 | 2026-11-26 | AWS: one account `893685201076` for dev and prod, region `ap-southeast-2` | Fahad's choice |
+| 2026-12-08 | Full society map on plot pages (backend spec 0025) uses Leaflet 1.9 (BSD, about 45 KB gzipped), loaded only when the buyer opens the map; outlines on one canvas, Esri imagery, Google Maps directions to any tapped plot. Map dialog, pin and number labels are new UI (Calls Insight has no map) | Fahad asked for the full map with plot numbers; Leaflet is the smallest proven map library and costs nothing until opened |
