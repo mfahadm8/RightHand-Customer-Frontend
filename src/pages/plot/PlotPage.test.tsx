@@ -37,6 +37,19 @@ describe("PlotPage (spec 0021)", () => {
     expect(await screen.findByText(/Not reconfirmed for over 30 days/)).toBeTruthy();
   });
 
+  it("sends WhatsApp taps through the tap page when the snapshot has one (spec 0023)", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, tap_url: "wa/" }));
+    renderAt();
+    const button = await screen.findByTestId("whatsapp-button");
+    expect(button.getAttribute("href")).toMatch(/^\/p\/FH-C-14\/[A-Za-z0-9-]+\/wa\/$/);
+  });
+
+  it("ignores any tap_url other than the relative tap page", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, tap_url: "https://evil.example/" }));
+    renderAt();
+    expect((await screen.findByTestId("whatsapp-button")).getAttribute("href")).toBe(snapshot.business.whatsapp_url);
+  });
+
   it("refuses a snapshot whose WhatsApp link does not carry the plot code", async () => {
     const business = { ...snapshot.business, whatsapp_url: "https://wa.me/920000000000?text=Hi" };
     env.fetchMock.mockResolvedValue(ok({ ...snapshot, business }));

@@ -15,6 +15,10 @@ export interface PlotSnapshot {
   /** null while paused (spec 0022): the dealer hasn't paid or can't share; the plot stays. */
   business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string } | null;
   paused?: boolean;
+  /** "wa/" (spec 0023): a redirect page next to this one, so WhatsApp taps show in the access logs. */
+  tap_url?: string | null;
+  /** Set by fetchPlot: where the WhatsApp button goes. */
+  tap_href?: string;
   disclaimer: string;
   possession: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean } | null;
   directions: { exact: boolean; url: string };
@@ -39,5 +43,6 @@ export async function fetchPlot(code: string, handle: string, signal: AbortSigna
   if (!plot.business) return { ...plot, paused: true };
   const wa = plot.business.whatsapp_url;
   if (!wa.startsWith("https://wa.me/") || !decodeURIComponent(wa).includes(code)) throw new Error("error");
-  return plot;
+  // Only the known relative page is trusted; anything else goes straight to wa.me.
+  return { ...plot, tap_href: plot.tap_url === "wa/" ? `/p/${code}/${handle}/wa/` : wa };
 }
