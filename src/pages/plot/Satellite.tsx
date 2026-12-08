@@ -55,9 +55,11 @@ export function Compare({ plot, then, labels }: CompareProps) {
       )}
       {old && <span className="absolute left-2 top-2 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-bold text-white">{year(old.date)}</span>}
       <span className="absolute right-2 top-2 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-bold text-white">{labels.now}</span>
-      <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-bold text-white">
-        {plot.business.name} · <span className="text-secondary-300">{plot.business.phone_display}</span>
-      </span>
+      {plot.business && (
+        <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-bold text-white">
+          {plot.business.name} · <span className="text-secondary-300">{plot.business.phone_display}</span>
+        </span>
+      )}
       {old && (
         <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} aria-label={labels.drag}
           aria-valuetext={`${year(old.date)} ${split}%, ${labels.now} ${100 - split}%`}

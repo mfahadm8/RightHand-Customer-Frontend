@@ -15,4 +15,6 @@ Backend side and the full story: backend `docs/specs/0021-dealer-plot-link.md`.
 
 **Weight:** the page is its own lazy chunk (about 4 kB gzipped). Satellite tiles load lazily: about 6 at zoom 19 per side of the compare, 1 to 2 per strip thumbnail.
 
-**Not live until:** the public site is deployed and Fahad clears Esri Wayback commercial use and showing plot outlines publicly.
+**Paused links (backend spec 0022):** when the dealer hasn't paid or may no longer share, `plot.json` has `business: null` and `paused: true`. The page keeps the plot, possession, imagery and footer, shows a grey bar ("This plot page is paused. Ask the dealer who sent it for a fresh link.") and drops the dealer bar, the corner stamp, WhatsApp and Directions. A link the dealer stopped sharing is gone (not found).
+
+**Not live until:** the public site is deployed. Esri imagery stays on while Fahad asks Esri about commercial use (2026-12-08).

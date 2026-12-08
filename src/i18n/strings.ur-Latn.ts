@@ -85,6 +85,7 @@ export const urLatn: Strings = {
   "plot.live": "live",
   "plot.soon": "jald",
   "plot.soonList": "B-17, Multi Gardens, Gulberg, Top City",
+  "plot.paused": "Yeh plot page abhi ruka hua hai. Jis dealer ne bheja hai us se naya link maangein.",
   "plot.madeWith": "Yeh plot page RightHand se bana.",
   "plot.getYours": "Dealer hain? Apne number wale plot links banwayein →",
   "plot.whatsapp": "WhatsApp {name}",

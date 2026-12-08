@@ -12,7 +12,9 @@ export interface PlotSnapshot {
   centroid: [number, number];
   outline: number[][];
   imagery: { tile_url: string; attribution: string; versions: { release: number; date: string }[] };
-  business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string };
+  /** null while paused (spec 0022): the dealer hasn't paid or can't share; the plot stays. */
+  business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string } | null;
+  paused?: boolean;
   disclaimer: string;
   possession: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean } | null;
   directions: { exact: boolean; url: string };
@@ -33,7 +35,9 @@ export async function fetchPlot(code: string, handle: string, signal: AbortSigna
     throw new Error("not_found");
   })) as PlotSnapshot;
   // The WhatsApp message must carry the plot code, so the agent knows which plot the buyer means.
-  const wa = plot.business?.whatsapp_url ?? "";
-  if (plot.code !== code || !wa.startsWith("https://wa.me/") || !decodeURIComponent(wa).includes(code)) throw new Error("error");
+  if (plot.code !== code) throw new Error("error");
+  if (!plot.business) return { ...plot, paused: true };
+  const wa = plot.business.whatsapp_url;
+  if (!wa.startsWith("https://wa.me/") || !decodeURIComponent(wa).includes(code)) throw new Error("error");
   return plot;
 }

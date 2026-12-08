@@ -19,8 +19,8 @@ const day = (iso: string, locale: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 
 /** The dealer's name and number, pinned on top: the first thing a buyer (or a rival) sees. */
-const DealerBar = ({ plot, t }: { plot: PlotSnapshot; t: Translate }) => {
-  const { name, phone, phone_display: shown, logo_url: logo } = plot.business;
+const DealerBar = ({ business, plot, t }: { business: NonNullable<PlotSnapshot["business"]>; plot: PlotSnapshot; t: Translate }) => {
+  const { name, phone, phone_display: shown, logo_url: logo } = business;
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-neutral-900 px-4 py-2.5 text-white">
       {logo ? <img src={logo} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
@@ -112,7 +112,7 @@ const PlotPage = () => {
   useEffect(() => {
     if (!plot) return;
     track("page_open", { listing_code: plot.code, source });
-    document.title = `${t("plot.title", { no: plot.code })} · ${plot.business.name}`;
+    document.title = plot.business ? `${t("plot.title", { no: plot.code })} · ${plot.business.name}` : t("plot.title", { no: plot.code });
   }, [plot, source, t]);
 
   return (
@@ -127,14 +127,16 @@ const PlotPage = () => {
       )}
       {plot && (
         <>
-          <DealerBar plot={plot} t={t} />
+          {plot.business ? <DealerBar business={plot.business} plot={plot} t={t} /> : (
+            <p role="status" className="bg-neutral-200 px-4 py-3 text-sm font-bold text-neutral-900">{t("plot.paused")}</p>
+          )}
           <Plot plot={plot} t={t} locale={locale} />
           <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
             <p>{t("plot.madeWith")}</p>
             <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
             <LanguageSwitch lang={lang} label={t("lang.switchTo")} ariaLabel={t("lang.switchLabel")} onChange={setLang} />
           </footer>
-          <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {plot.business && <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto flex max-w-[720px] gap-2">
               <a href={plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
                 onClick={() => track("whatsapp_tap", { listing_code: plot.code, source })}
@@ -147,7 +149,7 @@ const PlotPage = () => {
                 <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
               </a>
             </div>
-          </div>
+          </div>}
         </>
       )}
     </div>

@@ -83,6 +83,7 @@ export const en = {
   "plot.live": "live",
   "plot.soon": "soon",
   "plot.soonList": "B-17, Multi Gardens, Gulberg, Top City",
+  "plot.paused": "This plot page is paused. Ask the dealer who sent it for a fresh link.",
   "plot.madeWith": "Plot page made with RightHand.",
   "plot.getYours": "Are you a dealer? Get plot links with your own number →",
   "plot.whatsapp": "WhatsApp {name}",
