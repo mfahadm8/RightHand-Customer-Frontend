@@ -70,7 +70,10 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
       <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
-      {versions[then] && <p className="text-xs text-neutral-500">{t("plot.dragHint", { year: versions[then].date.slice(0, 4) })}</p>}
+      <p className="text-xs text-neutral-500">
+        {versions[then] && `${t("plot.dragHint", { year: versions[then].date.slice(0, 4) })} `}
+        <span className="text-neutral-500">Imagery © {plot.imagery.attribution}</span>
+      </p>
       {versions.length > 1 && (
         <section className="pt-3"><h2 className="mb-2 text-lg font-bold">{t("plot.years")}</h2><YearStrip plot={plot} then={then} onPick={setThen} /></section>
       )}
