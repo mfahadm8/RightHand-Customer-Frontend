@@ -7,3 +7,5 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "";
 export const TOURS_BASE_URL: string = import.meta.env.VITE_TOURS_BASE_URL ?? "";
 /** The 360 tour page (spec 0002) is off unless this is "true". */
 export const TOURS_ENABLED: boolean = import.meta.env.VITE_TOURS_ENABLED === "true";
+/** "Get plot links with your own number" on plot pages (spec 0020): the sales page, tagged as coming from a plot link. */
+export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://righthand.pk/?ref=plot-link";

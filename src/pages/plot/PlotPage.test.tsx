@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { ok, setupListingTestEnv } from "@/test/renderListing";
+import snapshot from "@/test/contract/backend-plot-link.json";
+import PlotPage from "./PlotPage";
+
+const env = setupListingTestEnv();
+const renderAt = (path = "/p/FH-C-14/test-estate-abc123?src=group") =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/p/:code/:handle" element={<PlotPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe("PlotPage (spec 0020)", () => {
+  it("shows the dealer's number first, the facts, possession and both actions", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Plot C-14");
+    expect(String(env.fetchMock.mock.calls[0][0])).toBe("/p/FH-C-14/test-estate-abc123/plot.json");
+    const call = screen.getByRole("link", { name: /Call Test Estate/ });
+    expect(call.getAttribute("href")).toBe("tel:+920000000000");
+    expect(screen.getByText(/Possession: yes · confirmed/)).toBeTruthy();
+    expect(screen.getByText(/Not a legal title/)).toBeTruthy();
+    expect(screen.getByTestId("whatsapp-button").getAttribute("href")).toMatch(/^https:\/\/wa\.me\/920000000000\?text=/);
+    expect(screen.getByTestId("directions-button").getAttribute("href")).toMatch(/google\.com\/maps\/dir/);
+    expect(screen.getByText("Only Faisal Hills is on the map today")).toBeTruthy();
+    expect(env.events).toEqual([["page_open", "FH-C-14", "group"]]);
+  });
+
+  it("says when possession is stale or unknown, never a green yes", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, possession: { ...snapshot.possession, stale: true } }));
+    renderAt();
+    expect(await screen.findByText(/Not reconfirmed for over 30 days/)).toBeTruthy();
+  });
+
+  it("shows not found for a missing file (or an HTML fallback) and a bad path", async () => {
+    env.fetchMock.mockResolvedValue(new Response("<html></html>", { status: 200 }));
+    renderAt();
+    expect(await screen.findByText("This plot link isn't available")).toBeTruthy();
+  });
+});

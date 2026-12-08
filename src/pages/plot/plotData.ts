@@ -1,0 +1,37 @@
+/** The static plot link snapshot, `/p/<code>/<handle>/plot.json` (backend spec 0020). */
+export interface PlotSnapshot {
+  code: string;
+  society: string;
+  block: string;
+  street: string | null;
+  plot_no: string;
+  size: string | null;
+  dim: string | null;
+  features: string[];
+  distances_m: Partial<Record<"gate" | "park" | "mosque", number>>;
+  centroid: [number, number];
+  outline: number[][];
+  imagery: { tile_url: string; attribution: string; versions: { release: number; date: string }[] };
+  business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string };
+  disclaimer: string;
+  possession: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean } | null;
+  directions: { exact: boolean; url: string };
+}
+
+export type PlotState = { kind: "loading" } | { kind: "ready"; plot: PlotSnapshot } | { kind: "not_found" | "error" };
+
+const SAFE = /^[A-Za-z0-9-]{1,60}$/;
+
+/** Loads the snapshot next to the page. A malformed path never reaches the network. */
+export async function fetchPlot(code: string, handle: string, signal: AbortSignal): Promise<PlotSnapshot> {
+  if (!SAFE.test(code) || !SAFE.test(handle)) throw new Error("not_found");
+  const res = await fetch(`/p/${code}/${handle}/plot.json`, { signal, cache: "no-cache" });
+  if (res.status === 403 || res.status === 404) throw new Error("not_found");
+  if (!res.ok) throw new Error("error");
+  // A SPA fallback answers a missing file with HTML: that is "not found" too.
+  const plot = (await res.json().catch(() => {
+    throw new Error("not_found");
+  })) as PlotSnapshot;
+  if (plot.code !== code || !plot.business?.whatsapp_url?.startsWith("https://wa.me/")) throw new Error("error");
+  return plot;
+}

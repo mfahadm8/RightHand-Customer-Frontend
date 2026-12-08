@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { MessageCircle, Navigation, Phone } from "lucide-react";
+import { useLang } from "@/i18n/useLang";
+import type { Translate } from "@/i18n/i18n";
+import { DEALER_SIGNUP_URL } from "@/config/site";
+import { track } from "@/tracking/track";
+import PageStatus from "@/pages/listing/components/PageStatus";
+import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
+import type { PlotSnapshot } from "./plotData";
+import { usePlot } from "./usePlot";
+import { Compare, YearStrip } from "./Satellite";
+
+const card = "rounded-xl border border-neutral-100 bg-white";
+const day = (iso: string, locale: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+
+/** The dealer's name and number, pinned on top: the first thing a buyer (or a rival) sees. */
+const DealerBar = ({ plot, t }: { plot: PlotSnapshot; t: Translate }) => {
+  const { name, phone, phone_display: shown, logo_url: logo } = plot.business;
+  return (
+    <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-neutral-900 px-4 py-2.5 text-white">
+      {logo ? <img src={logo} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
+        : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary-500 font-bold text-neutral-900">{name.slice(0, 2).toUpperCase()}</span>}
+      <div className="min-w-0">
+        <p className="truncate font-bold leading-tight">{name}</p>
+        <p className="text-xs text-neutral-200">{t("plot.dealerOf", { society: plot.society })}</p>
+      </div>
+      <a href={`tel:${phone}`} aria-label={t("plot.callLabel", { name, phone: shown })} className="ms-auto flex min-h-11 flex-col items-end justify-center">
+        <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><Phone aria-hidden="true" className="h-4 w-4" />{shown}</span>
+        <span className="text-[10px] text-neutral-200">{t("plot.tapToCall")}</span>
+      </a>
+    </header>
+  );
+};
+
+const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
+  const p = plot.possession;
+  const fresh = p && !p.stale;
+  return (
+    <section className={`${card} px-3 py-2.5`}>
+      <p className="flex items-center gap-2 text-sm font-bold">
+        <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${fresh && p.status === "yes" ? "bg-secondary-700" : "bg-neutral-200"}`} />
+        {p ? `${t(`plot.possession.${p.status}`)} · ${t("plot.confirmed", { date: day(p.as_of, locale) })}` : t("plot.noArea")}
+      </p>
+      {p && <p className="mt-0.5 text-xs text-neutral-500">{t("plot.source", { source: p.source })}</p>}
+      {p?.stale && <p className="mt-0.5 text-xs font-bold text-primary-700">{t("plot.stale")}</p>}
+      <p className="mt-0.5 text-xs text-neutral-500">{t("plot.disclaimer")}</p>
+    </section>
+  );
+};
+
+const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
+  const [then, setThen] = useState(0);
+  const versions = plot.imagery.versions;
+  const facts = [plot.size, plot.dim, ...plot.features.map((f) => t(`plot.feature.${f}` as "plot.feature.corner"))].filter(Boolean);
+  const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
+  return (
+    <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
+      <div>
+        <h1 className="text-3xl font-bold leading-tight">{t("plot.title", { no: `${plot.block}-${plot.plot_no}` })}</h1>
+        <p className="text-sm text-neutral-500">{t("plot.place", { street: plot.street ?? "", block: plot.block, society: plot.society })}</p>
+      </div>
+      <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
+      <Possession plot={plot} t={t} locale={locale} />
+      <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
+      {versions[then] && <p className="text-xs text-neutral-500">{t("plot.dragHint", { year: versions[then].date.slice(0, 4) })}</p>}
+      {versions.length > 1 && (
+        <section className="pt-3"><h2 className="mb-2 text-lg font-bold">{t("plot.years")}</h2><YearStrip plot={plot} then={then} onPick={setThen} /></section>
+      )}
+      <p className="flex items-center gap-1.5 pt-2 text-xs text-neutral-500">
+        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${plot.directions.exact ? "bg-secondary-700" : "bg-neutral-200"}`} />
+        {t(plot.directions.exact ? "plot.exact" : "plot.approx")}
+      </p>
+      {places.length > 0 && (
+        <section className="pt-3">
+          <h2 className="mb-2 text-lg font-bold">{t("plot.nearby")}</h2>
+          <dl className={`${card} divide-y divide-neutral-100 text-sm`}>
+            {places.map((k) => <div key={k} className="flex justify-between px-3 py-2.5"><dt>{t(`plot.${k}`)}</dt><dd className="font-bold">{t("plot.metres", { n: plot.distances_m[k] ?? 0 })}</dd></div>)}
+          </dl>
+        </section>
+      )}
+      <section className={`${card} p-3`}>
+        <p className="text-sm font-bold">{t("plot.coverage", { society: plot.society })}</p>
+        <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
+          <li className="rounded-full bg-secondary-100 px-2.5 py-1 font-bold text-secondary-700">● {plot.society} · {t("plot.live")}</li>
+          {t("plot.soonList").split(", ").map((s) => <li key={s} className="rounded-full border border-dashed border-neutral-150 px-2.5 py-1 text-neutral-500">{s} · {t("plot.soon")}</li>)}
+        </ul>
+      </section>
+    </main>
+  );
+};
+
+/** Dealer plot link, /p/:code/:handle (spec 0020). Static snapshot, no login, no API. */
+const PlotPage = () => {
+  const { code = "", handle = "" } = useParams();
+  const [params] = useSearchParams();
+  const source = params.get("src");
+  const { lang, t, setLang, dir, locale } = useLang();
+  const state = usePlot(code, handle);
+  const plot = state.kind === "ready" ? state.plot : null;
+
+  useEffect(() => {
+    if (!plot) return;
+    track("page_open", { listing_code: plot.code, source });
+    document.title = `${t("plot.title", { no: plot.code })} · ${plot.business.name}`;
+  }, [plot, source, t]);
+
+  return (
+    <div lang={lang} dir={dir} className="min-h-screen bg-neutral-50 pb-28 text-neutral-900">
+      {state.kind === "loading" && <div className="p-4"><PageStatus busy title={t("plot.loading")} /></div>}
+      {(state.kind === "not_found" || state.kind === "error") && (
+        <div className="p-4"><PageStatus title={t(`plot.${state.kind === "error" ? "error" : "notFound"}.title`)} body={t(`plot.${state.kind === "error" ? "error" : "notFound"}.body`)} /></div>
+      )}
+      {plot && (
+        <>
+          <DealerBar plot={plot} t={t} />
+          <Plot plot={plot} t={t} locale={locale} />
+          <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+            <p>{t("plot.madeWith")}</p>
+            <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
+            <LanguageSwitch lang={lang} label={t("lang.switchTo")} ariaLabel={t("lang.switchLabel")} onChange={setLang} />
+          </footer>
+          <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto flex max-w-[720px] gap-2">
+              <a href={plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
+                onClick={() => track("whatsapp_tap", { listing_code: plot.code, source })}
+                className="flex h-13 min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
+                <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="truncate">{t("plot.whatsapp", { name: plot.business.name })}</span>
+              </a>
+              <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"
+                onClick={() => track("directions_tap", { listing_code: plot.code, source })}
+                className="flex min-h-12 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white px-3 text-sm font-bold">
+                <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
+              </a>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default PlotPage;
