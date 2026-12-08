@@ -15,7 +15,7 @@ const renderAt = (path = "/p/FH-C-14/test-estate-abc123?src=group") =>
     </MemoryRouter>,
   );
 
-describe("PlotPage (spec 0020)", () => {
+describe("PlotPage (spec 0021)", () => {
   it("shows the dealer's number first, the facts, possession and both actions", async () => {
     env.fetchMock.mockResolvedValue(ok(snapshot));
     renderAt();

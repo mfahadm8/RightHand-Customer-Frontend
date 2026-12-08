@@ -1,6 +1,6 @@
-# 0020 Dealer plot link (buyer page)
+# 0021 Dealer plot link (buyer page)
 
-Backend side and the full story: backend `docs/specs/0020-dealer-plot-link.md`.
+Backend side and the full story: backend `docs/specs/0021-dealer-plot-link.md`.
 
 **Route:** `/p/:code/:handle` reads `/p/<code>/<handle>/plot.json`, a static snapshot the backend writes when a dealer shares a plot. No API call, no login.
 

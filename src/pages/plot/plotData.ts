@@ -1,4 +1,4 @@
-/** The static plot link snapshot, `/p/<code>/<handle>/plot.json` (backend spec 0020). */
+/** The static plot link snapshot, `/p/<code>/<handle>/plot.json` (backend spec 0021). */
 export interface PlotSnapshot {
   code: string;
   society: string;

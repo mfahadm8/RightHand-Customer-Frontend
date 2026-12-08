@@ -1,4 +1,4 @@
-/** Web Mercator tiles for a small box around a plot (spec 0020). Pure, no map library. */
+/** Web Mercator tiles for a small box around a plot (spec 0021). Pure, no map library. */
 const TILE = 256;
 
 export interface Tile {

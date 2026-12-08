@@ -100,7 +100,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   );
 };
 
-/** Dealer plot link, /p/:code/:handle (spec 0020). Static snapshot, no login, no API. */
+/** Dealer plot link, /p/:code/:handle (spec 0021). Static snapshot, no login, no API. */
 const PlotPage = () => {
   const { code = "", handle = "" } = useParams();
   const [params] = useSearchParams();

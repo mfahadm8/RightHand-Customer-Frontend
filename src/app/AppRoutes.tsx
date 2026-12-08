@@ -17,7 +17,7 @@ const lazyLegal: LegalPages = {
   Terms: lazy(() => import("@/pages/legal/TermsOfUse")),
 };
 
-/** Dealer plot links (spec 0020): their own chunk, so a listing link does not ship them. */
+/** Dealer plot links (spec 0021): their own chunk, so a listing link does not ship them. */
 const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
 
 /** The 360 tour page stays off until VITE_TOURS_ENABLED is "true" (Fahad 2026-12-07). */
