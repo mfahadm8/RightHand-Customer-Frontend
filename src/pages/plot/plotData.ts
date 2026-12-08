@@ -32,6 +32,8 @@ export async function fetchPlot(code: string, handle: string, signal: AbortSigna
   const plot = (await res.json().catch(() => {
     throw new Error("not_found");
   })) as PlotSnapshot;
-  if (plot.code !== code || !plot.business?.whatsapp_url?.startsWith("https://wa.me/")) throw new Error("error");
+  // The WhatsApp message must carry the plot code, so the agent knows which plot the buyer means.
+  const wa = plot.business?.whatsapp_url ?? "";
+  if (plot.code !== code || !wa.startsWith("https://wa.me/") || !decodeURIComponent(wa).includes(code)) throw new Error("error");
   return plot;
 }

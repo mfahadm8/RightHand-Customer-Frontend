@@ -12,6 +12,9 @@ import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
 
 const card = "rounded-xl border border-neutral-100 bg-white";
+const STALE_DAYS = 30;
+/** Worked out on the phone from the date, so a link shared long ago still says when it is old. */
+const isStale = (asOf: string) => Date.now() - new Date(`${asOf}T00:00:00`).getTime() > STALE_DAYS * 86_400_000;
 const day = (iso: string, locale: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 
@@ -28,7 +31,7 @@ const DealerBar = ({ plot, t }: { plot: PlotSnapshot; t: Translate }) => {
       </div>
       <a href={`tel:${phone}`} aria-label={t("plot.callLabel", { name, phone: shown })} className="ms-auto flex min-h-11 flex-col items-end justify-center">
         <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><Phone aria-hidden="true" className="h-4 w-4" />{shown}</span>
-        <span className="text-[10px] text-neutral-200">{t("plot.tapToCall")}</span>
+        <span className="text-xs text-neutral-200">{t("plot.tapToCall")}</span>
       </a>
     </header>
   );
@@ -36,7 +39,8 @@ const DealerBar = ({ plot, t }: { plot: PlotSnapshot; t: Translate }) => {
 
 const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
   const p = plot.possession;
-  const fresh = p && !p.stale;
+  const stale = p ? p.stale || isStale(p.as_of) : false;
+  const fresh = p && !stale;
   return (
     <section className={`${card} px-3 py-2.5`}>
       <p className="flex items-center gap-2 text-sm font-bold">
@@ -44,7 +48,7 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
         {p ? `${t(`plot.possession.${p.status}`)} · ${t("plot.confirmed", { date: day(p.as_of, locale) })}` : t("plot.noArea")}
       </p>
       {p && <p className="mt-0.5 text-xs text-neutral-500">{t("plot.source", { source: p.source })}</p>}
-      {p?.stale && <p className="mt-0.5 text-xs font-bold text-primary-700">{t("plot.stale")}</p>}
+      {stale && <p className="mt-0.5 text-xs font-bold text-primary-700">{t("plot.stale")}</p>}
       <p className="mt-0.5 text-xs text-neutral-500">{t("plot.disclaimer")}</p>
     </section>
   );
@@ -59,7 +63,9 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
     <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
       <div>
         <h1 className="text-3xl font-bold leading-tight">{t("plot.title", { no: `${plot.block}-${plot.plot_no}` })}</h1>
-        <p className="text-sm text-neutral-500">{t("plot.place", { street: plot.street ?? "", block: plot.block, society: plot.society })}</p>
+        <p className="text-sm text-neutral-500">
+          {plot.street ? t("plot.place", { street: plot.street, block: plot.block, society: plot.society }) : t("plot.placeNoStreet", { block: plot.block, society: plot.society })}
+        </p>
       </div>
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
@@ -83,7 +89,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
       <section className={`${card} p-3`}>
         <p className="text-sm font-bold">{t("plot.coverage", { society: plot.society })}</p>
         <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
-          <li className="rounded-full bg-secondary-100 px-2.5 py-1 font-bold text-secondary-700">● {plot.society} · {t("plot.live")}</li>
+          <li className="rounded-full bg-secondary-100 px-2.5 py-1 font-bold text-neutral-900">● {plot.society} · {t("plot.live")}</li>
           {t("plot.soonList").split(", ").map((s) => <li key={s} className="rounded-full border border-dashed border-neutral-150 px-2.5 py-1 text-neutral-500">{s} · {t("plot.soon")}</li>)}
         </ul>
       </section>
@@ -97,7 +103,7 @@ const PlotPage = () => {
   const [params] = useSearchParams();
   const source = params.get("src");
   const { lang, t, setLang, dir, locale } = useLang();
-  const state = usePlot(code, handle);
+  const { state, retry } = usePlot(code, handle);
   const plot = state.kind === "ready" ? state.plot : null;
 
   useEffect(() => {
@@ -110,7 +116,11 @@ const PlotPage = () => {
     <div lang={lang} dir={dir} className="min-h-screen bg-neutral-50 pb-28 text-neutral-900">
       {state.kind === "loading" && <div className="p-4"><PageStatus busy title={t("plot.loading")} /></div>}
       {(state.kind === "not_found" || state.kind === "error") && (
-        <div className="p-4"><PageStatus title={t(`plot.${state.kind === "error" ? "error" : "notFound"}.title`)} body={t(`plot.${state.kind === "error" ? "error" : "notFound"}.body`)} /></div>
+        <div className="p-4">{state.kind === "error" ? (
+            <PageStatus title={t("plot.error.title")} body={t(navigator.onLine === false ? "listing.offline.body" : "plot.error.body")} retryLabel={t("listing.retry")} onRetry={retry} />
+          ) : (
+            <PageStatus title={t("plot.notFound.title")} body={t("plot.notFound.body")} />
+          )}</div>
       )}
       {plot && (
         <>
@@ -125,7 +135,7 @@ const PlotPage = () => {
             <div className="mx-auto flex max-w-[720px] gap-2">
               <a href={plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
                 onClick={() => track("whatsapp_tap", { listing_code: plot.code, source })}
-                className="flex h-13 min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
+                className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
                 <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="truncate">{t("plot.whatsapp", { name: plot.business.name })}</span>
               </a>
               <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"

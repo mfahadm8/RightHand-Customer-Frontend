@@ -43,7 +43,8 @@ export function Compare({ plot, then, labels }: CompareProps) {
   const [split, setSplit] = useState(50);
   const old = plot.imagery.versions[then];
   return (
-    <div className="relative mx-auto h-[250px] max-w-[358px] overflow-hidden rounded-xl">
+    // Always left to right: "then" is on the left in every language, so the drag follows the finger.
+    <div dir="ltr" className="relative mx-auto h-[250px] max-w-[358px] overflow-hidden rounded-xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-900">
       <SatView plot={plot} release={null} zoom={19} w={W} h={H} />
       {old && (
         <div className="absolute inset-y-0 left-0 overflow-hidden border-r-[3px] border-white" style={{ width: `${split}%` }}>
@@ -57,9 +58,10 @@ export function Compare({ plot, then, labels }: CompareProps) {
       <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-bold text-white">
         {plot.business.name} · <span className="text-secondary-300">{plot.business.phone_display}</span>
       </span>
-      <span className="pointer-events-none absolute bottom-2 left-2 text-[9px] text-white/80">© {plot.imagery.attribution.split(",")[0]}</span>
+      <span className="pointer-events-none absolute bottom-0 left-0 max-w-[55%] bg-neutral-900/50 px-1.5 py-0.5 text-[11px] leading-tight text-white">© {plot.imagery.attribution}</span>
       {old && (
         <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} aria-label={labels.drag}
+          aria-valuetext={`${year(old.date)} ${split}%, ${labels.now} ${100 - split}%`}
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
       )}
       {old && (

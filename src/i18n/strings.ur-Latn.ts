@@ -59,6 +59,7 @@ export const urLatn: Strings = {
   "plot.callLabel": "{name} ko {phone} par call karein",
   "plot.title": "Plot {no}",
   "plot.place": "{street}, {block} Block · {society}",
+  "plot.placeNoStreet": "{block} Block · {society}",
   "plot.possession.yes": "Possession: haan",
   "plot.possession.no": "Possession: nahin",
   "plot.possession.partial": "Possession: kuch hissa",

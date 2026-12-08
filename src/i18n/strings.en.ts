@@ -57,6 +57,7 @@ export const en = {
   "plot.callLabel": "Call {name} on {phone}",
   "plot.title": "Plot {no}",
   "plot.place": "{street}, {block} Block · {society}",
+  "plot.placeNoStreet": "{block} Block · {society}",
   "plot.possession.yes": "Possession: yes",
   "plot.possession.no": "Possession: no",
   "plot.possession.partial": "Possession: partial",

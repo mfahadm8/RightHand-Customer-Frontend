@@ -31,10 +31,17 @@ describe("PlotPage (spec 0020)", () => {
     expect(env.events).toEqual([["page_open", "FH-C-14", "group"]]);
   });
 
-  it("says when possession is stale or unknown, never a green yes", async () => {
-    env.fetchMock.mockResolvedValue(ok({ ...snapshot, possession: { ...snapshot.possession, stale: true } }));
+  it("says possession is old when its date is over 30 days ago, even if the file says fresh", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, possession: { ...snapshot.possession, as_of: "2020-01-01", stale: false } }));
     renderAt();
     expect(await screen.findByText(/Not reconfirmed for over 30 days/)).toBeTruthy();
+  });
+
+  it("refuses a snapshot whose WhatsApp link does not carry the plot code", async () => {
+    const business = { ...snapshot.business, whatsapp_url: "https://wa.me/920000000000?text=Hi" };
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, business }));
+    renderAt();
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
   it("shows not found for a missing file (or an HTML fallback) and a bad path", async () => {
