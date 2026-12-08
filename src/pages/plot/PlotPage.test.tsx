@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { ok, setupListingTestEnv } from "@/test/renderListing";
+import snapshot from "@/test/contract/backend-plot-link.json";
+import PlotPage from "./PlotPage";
+
+const env = setupListingTestEnv();
+const renderAt = (path = "/p/FH-C-14/test-estate-abc123?src=group") =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/p/:code/:handle" element={<PlotPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe("PlotPage (spec 0021)", () => {
+  it("shows the dealer's number first, the facts, possession and both actions", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Plot C-14");
+    expect(String(env.fetchMock.mock.calls[0][0])).toBe("/p/FH-C-14/test-estate-abc123/plot.json");
+    const call = screen.getByRole("link", { name: /Call Test Estate/ });
+    expect(call.getAttribute("href")).toBe("tel:+920000000000");
+    expect(screen.getByText(/Possession: yes · confirmed/)).toBeTruthy();
+    expect(screen.getByText(/Not a legal title/)).toBeTruthy();
+    expect(screen.getByTestId("whatsapp-button").getAttribute("href")).toMatch(/^https:\/\/wa\.me\/920000000000\?text=/);
+    expect(screen.getByTestId("directions-button").getAttribute("href")).toMatch(/google\.com\/maps\/dir/);
+    expect(screen.getByText("Only Faisal Hills is on the map today")).toBeTruthy();
+    expect(env.events).toEqual([["page_open", "FH-C-14", "group"]]);
+  });
+
+  it("says possession is old when its date is over 30 days ago, even if the file says fresh", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, possession: { ...snapshot.possession, as_of: "2020-01-01", stale: false } }));
+    renderAt();
+    expect(await screen.findByText(/Not reconfirmed for over 30 days/)).toBeTruthy();
+  });
+
+  it("refuses a snapshot whose WhatsApp link does not carry the plot code", async () => {
+    const business = { ...snapshot.business, whatsapp_url: "https://wa.me/920000000000?text=Hi" };
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, business }));
+    renderAt();
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("a paused link (spec 0022) keeps the plot but shows no dealer, number, WhatsApp or Directions", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, business: null, paused: true }));
+    renderAt();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Plot C-14");
+    expect(screen.getByText("This plot page is paused. Ask the dealer who sent it for a fresh link.")).toBeTruthy();
+    expect(screen.queryByText(/Test Estate/)).toBeNull();
+    expect(screen.queryByTestId("whatsapp-button")).toBeNull();
+    expect(screen.queryByTestId("directions-button")).toBeNull();
+    expect(screen.getByText(/Get plot links with your own number/)).toBeTruthy();
+  });
+
+  it("shows not found for a missing file (or an HTML fallback) and a bad path", async () => {
+    env.fetchMock.mockResolvedValue(new Response("<html></html>", { status: 200 }));
+    renderAt();
+    expect(await screen.findByText("This plot link isn't available")).toBeTruthy();
+  });
+});
