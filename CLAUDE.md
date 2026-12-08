@@ -4,6 +4,8 @@ Public listing pages and 360 tours that buyers open from WhatsApp links.
 
 These rules apply to every change in this repo, by people and AI agents alike. Rules marked *(open decision)* wait on an answer from Fahad; record answers in `docs/decisions.md`.
 
+**Cost and AWS rules:** read `AGENTS.md` first (free tier only, no paid resource without Fahad's OK).
+
 ## How we work
 
 1. **Interview before major decisions.** Anything that changes architecture, cost, a vendor, data handling, or what gets deleted is raised with Fahad first, with a recommendation. Small, reversible choices are made and reported.
