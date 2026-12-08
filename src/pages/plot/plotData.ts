@@ -15,8 +15,12 @@ export interface PlotSnapshot {
   /** null while paused (spec 0022): the dealer hasn't paid or can't share; the plot stays. */
   business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string } | null;
   paused?: boolean;
+  /** Spec 0025: valley or filled, from the 2000 ground level and its change to about 2013. */
+  terrain?: { note: string; rel_2000_m: number | null; change_m: number | null } | null;
   /** "wa/" (spec 0023): a redirect page next to this one, so WhatsApp taps show in the access logs. */
   tap_url?: string | null;
+  /** Spec 0025: the society's map index (`/m/<society>/<hash>.json`); null while paused. */
+  map_url?: string | null;
   /** Set by fetchPlot: where the WhatsApp button goes. */
   tap_href?: string;
   disclaimer: string;
