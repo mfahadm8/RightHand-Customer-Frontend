@@ -60,6 +60,7 @@ export const urLatn: Strings = {
   "plot.title": "Plot {no}",
   "plot.place": "{street}, {block} Block · {society}",
   "plot.placeNoStreet": "{block} Block · {society}",
+  "plot.numberInferred": "Plot number saath wale plots se andaza lagaya gaya, society plan par likha nahin. WhatsApp par confirm karein.",
   "plot.possession.yes": "Possession: haan",
   "plot.possession.no": "Possession: nahin",
   "plot.possession.partial": "Possession: kuch hissa",

@@ -5,6 +5,8 @@ export interface PlotSnapshot {
   block: string;
   street: string | null;
   plot_no: string;
+  /** True when the number was worked out from neighbouring plots, not read off the society plan. */
+  number_inferred?: boolean;
   size: string | null;
   dim: string | null;
   features: string[];

@@ -22,8 +22,8 @@ describe("society map (spec 0025)", () => {
     const signal = new AbortController().signal;
     vi.stubGlobal("fetch", json({ blocks: [{ b: "C", box: [1, 2, 3, 4], url: URL_OK }, { b: "X", box: [1], url: "https://evil.example/" }] }));
     expect((await fetchBlocks(URL_OK, signal)).map((b) => b.b)).toEqual(["C"]);
-    vi.stubGlobal("fetch", json({ plots: [{ c: "FH-C-1", b: "C", n: "1", o: square }, { c: "x" }] }));
-    expect((await fetchPlots(URL_OK, signal)).map((p) => p.n)).toEqual(["1"]);
+    vi.stubGlobal("fetch", json({ plots: [{ c: "FH-C-1", b: "C", n: "1", o: square }, { c: "FH-C-UA1B2C3", b: "C", n: null, o: square }, { c: "x" }] }));
+    expect((await fetchPlots(URL_OK, signal)).map((p) => p.n)).toEqual(["1", null]);
     await expect(fetchPlots("https://evil.example/m.json", signal)).rejects.toThrow();
   });
 });

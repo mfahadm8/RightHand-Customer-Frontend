@@ -58,6 +58,7 @@ export const en = {
   "plot.title": "Plot {no}",
   "plot.place": "{street}, {block} Block · {society}",
   "plot.placeNoStreet": "{block} Block · {society}",
+  "plot.numberInferred": "Plot number worked out from the plots beside it, not printed on the society plan. Confirm it on WhatsApp.",
   "plot.possession.yes": "Possession: yes",
   "plot.possession.no": "Possession: no",
   "plot.possession.partial": "Possession: partial",

@@ -52,10 +52,10 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
       if (map.getZoom() < LABEL_ZOOM) return;
       const view = map.getBounds();
       const c = map.getCenter();
-      rows.filter((r) => r.c !== pinned && view.contains(r.mid))
+      rows.filter((r) => r.n && r.c !== pinned && view.contains(r.mid))
         .sort((a, b) => c.distanceTo(a.mid) - c.distanceTo(b.mid))
         .slice(0, MAX_LABELS)
-        .forEach((r) => L.marker(r.mid, { icon: tag(r.n), interactive: false, keyboard: false }).addTo(labels));
+        .forEach((r) => L.marker(r.mid, { icon: tag(r.n!), interactive: false, keyboard: false }).addTo(labels));
     };
     const pick = (r: Row | null) => {
       pinned = r?.c ?? plot.code;
@@ -74,7 +74,7 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
         rows.push(r);
         L.polygon(p.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
           color: mine ? "#c42f4b" : "#ffffff", weight: mine ? 3 : 1.5, fillColor: "#c42f4b", fillOpacity: mine ? 0.3 : 0.08,
-        }).on("click", () => pick(mine ? null : r)).addTo(map);
+        }).on("click", () => p.n && pick(mine ? null : r)).addTo(map);
       }
       relabel();
     };
