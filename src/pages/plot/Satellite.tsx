@@ -1,9 +1,12 @@
 import { useState } from "react";
 import type { PlotSnapshot } from "./plotData";
 import { outlinePoints, tilesFor } from "./tiles";
+import { ESRI_KEY } from "../../config/site";
 
-/** Today's Esri imagery; the snapshot's tile_url serves the dated Wayback releases. */
-const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+/** Today's Esri imagery, licensed through our ArcGIS key when set; the snapshot's tile_url serves the dated Wayback releases. */
+const LIVE = ESRI_KEY
+  ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(ESRI_KEY)}`
+  : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
 interface ViewProps {
   plot: PlotSnapshot;
