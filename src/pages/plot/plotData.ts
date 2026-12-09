@@ -27,7 +27,8 @@ export interface PlotSnapshot {
   tap_href?: string;
   disclaimer: string;
   possession: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean } | null;
-  directions: { exact: boolean; url: string };
+  /** null while paused (spec 0022): no way to the plot either. */
+  directions: { exact: boolean; url: string } | null;
 }
 
 export type PlotState = { kind: "loading" } | { kind: "ready"; plot: PlotSnapshot } | { kind: "not_found" | "error" };

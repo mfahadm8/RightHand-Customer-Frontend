@@ -109,10 +109,10 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
       {versions.length > 1 && (
         <section className="pt-3"><h2 className="mb-2 text-lg font-bold">{t("plot.years")}</h2><YearStrip plot={plot} then={then} onPick={setThen} /></section>
       )}
-      <p className="flex items-center gap-1.5 pt-2 text-xs text-neutral-500">
+      {plot.directions && <p className="flex items-center gap-1.5 pt-2 text-xs text-neutral-500">
         <span aria-hidden="true" className={`h-2 w-2 rounded-full ${plot.directions.exact ? "bg-secondary-700" : "bg-neutral-200"}`} />
         {t(plot.directions.exact ? "plot.exact" : "plot.approx")}
-      </p>
+      </p>}
       {places.length > 0 && (
         <section className="pt-3">
           <h2 className="mb-2 text-lg font-bold">{t("plot.nearby")}</h2>
@@ -175,11 +175,11 @@ const PlotPage = () => {
                 className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
                 <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="truncate">{t("plot.whatsapp", { name: plot.business.name })}</span>
               </a>
-              <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"
+              {plot.directions && <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"
                 onClick={() => track("directions_tap", { listing_code: plot.code, source })}
                 className="flex min-h-12 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white px-3 text-sm font-bold">
                 <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
-              </a>
+              </a>}
             </div>
           </div>}
         </>

@@ -28,3 +28,14 @@ test("a missing plot link says so instead of a blank page", async ({ page }) => 
   await page.goto("/p/FH-C-99/nobody-000000");
   await expect(page.getByRole("alert")).toContainText("This plot link isn't available");
 });
+
+test("a paused plot link (backend shape, directions null) shows the plot and a paused note, no crash", async ({ page }) => {
+  const paused = { ...snapshot, business: null, tap_url: null, map_url: null, paused: true, directions: null };
+  await page.route("**/p/FH-C-14/test-estate-abc123/plot.json", (r) => r.fulfill({ json: paused }));
+  await page.goto("/p/FH-C-14/test-estate-abc123?src=wa");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plot C-14");
+  await expect(page.getByRole("status")).toHaveText("This plot page is paused. Ask the dealer who sent it for a fresh link.");
+  await expect(page.getByTestId("directions-button")).toHaveCount(0);
+  await expect(page.getByTestId("whatsapp-button")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
