@@ -3,7 +3,8 @@ export interface MapPlot {
   /** Plot code, block, plot number and outline ([lng, lat] pairs). */
   c: string;
   b: string;
-  n: string;
+  /** Null when the society plan shows no readable number: drawn as an outline only. */
+  n: string | null;
   o: [number, number][];
 }
 
@@ -47,7 +48,7 @@ export async function fetchBlocks(url: string, signal: AbortSignal): Promise<Map
 export async function fetchPlots(url: string, signal: AbortSignal): Promise<MapPlot[]> {
   const data = await getJson(url, signal);
   if (!Array.isArray(data.plots)) throw new Error("error");
-  return (data.plots as MapPlot[]).filter((p) => typeof p.n === "string" && Array.isArray(p.o) && p.o.length >= 3);
+  return (data.plots as MapPlot[]).filter((p) => (typeof p.n === "string" || p.n === null) && Array.isArray(p.o) && p.o.length >= 3);
 }
 
 /** The middle of an outline as [lat, lng] (the mean of its corners: plots are small and convex). */
