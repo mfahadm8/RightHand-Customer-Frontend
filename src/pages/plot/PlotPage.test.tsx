@@ -6,6 +6,8 @@ import snapshot from "@/test/contract/backend-plot-link.json";
 import PlotPage from "./PlotPage";
 
 const env = setupListingTestEnv();
+// Exactly what the backend writes while paused (plot_link.snapshot, spec 0022): no dealer, map or way there.
+const paused = { ...snapshot, business: null, tap_url: null, map_url: null, paused: true, directions: null };
 const renderAt = (path = "/p/FH-C-14/test-estate-abc123?src=group") =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -104,7 +106,7 @@ describe("PlotPage (spec 0021)", () => {
   });
 
   it("a paused link (spec 0022) keeps the plot but shows no dealer, number, WhatsApp or Directions", async () => {
-    env.fetchMock.mockResolvedValue(ok({ ...snapshot, business: null, paused: true }));
+    env.fetchMock.mockResolvedValue(ok(paused));
     renderAt();
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Plot C-14");
     expect(screen.getByText("This plot page is paused. Ask the dealer who sent it for a fresh link.")).toBeTruthy();
