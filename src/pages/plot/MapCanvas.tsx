@@ -41,7 +41,8 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
     const own = `${plot.block}-${plot.plot_no}`;
     const map = L.map(box.current, { zoomControl: false, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, START_ZOOM);
     map.attributionControl.setPrefix(false);
-    L.tileLayer(LIVE, { maxNativeZoom: 19, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
+    // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills: stretch 18 instead.
+    L.tileLayer(LIVE, { maxNativeZoom: 18, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
     const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false }).addTo(map);
     let pinned = plot.code;
     const rows: Row[] = [];
