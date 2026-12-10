@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Map as MapIcon, MessageCircle, Navigation, Phone } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
@@ -12,6 +12,20 @@ import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
 import MapDialog from "./MapDialog";
 import { isMapUrl, km, prefetchMap } from "./societyMap";
+import { isMaking } from "./make/scene";
+
+const MakeImages = lazy(() => import("./make/MakeImages")); // spec 0036: only in make mode
+
+/** The URL fragment, kept current: `#make` opens the share pictures, "#" goes back. */
+function useHash() {
+  const [hash, setHash] = useState(() => (typeof window === "undefined" ? "" : window.location.hash));
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash;
+}
 
 const card = "rounded-xl border border-neutral-100 bg-white";
 const STALE_DAYS = 30;
@@ -140,6 +154,7 @@ const PlotPage = () => {
   const { lang, t, setLang, dir, locale } = useLang();
   const { state, retry } = usePlot(code, handle);
   const plot = state.kind === "ready" ? state.plot : null;
+  const making = isMaking(useHash());
 
   useEffect(() => {
     if (!plot) return;
@@ -162,7 +177,11 @@ const PlotPage = () => {
           {plot.business ? <DealerBar business={plot.business} plot={plot} t={t} /> : (
             <p role="status" className="bg-neutral-200 px-4 py-3 text-sm font-bold text-neutral-900">{t("plot.paused")}</p>
           )}
-          <Plot plot={plot} t={t} locale={locale} />
+          {making ? (
+            <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
+              <MakeImages plot={plot} t={t} locale={locale} />
+            </Suspense>
+          ) : <Plot plot={plot} t={t} locale={locale} />}
           <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
             <p>{t("plot.madeWith")}</p>
             <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
