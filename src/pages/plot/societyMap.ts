@@ -1,54 +1,116 @@
-/** The full society map on a plot page (spec 0025): an index of blocks, one static file each. */
+/** The public society map (backend spec 0030): one small index (`/m/<society>/map.json`) with
+ * block outlines, amenities and a list of plot tiles, then only the tiles on screen. */
 export interface MapPlot {
-  /** Plot code, block, plot number and outline ([lng, lat] pairs). */
+  /** Plot code and number (null when the plan shows no readable number). */
   c: string;
-  b: string;
-  /** Null when the society plan shows no readable number: drawn as an outline only. */
-  n: string | null;
+  n?: string;
+  /** Size, street, flags (bit 0 corner, 1 park facing, 2 boulevard, 3 number inferred), plan colour. */
+  s?: string;
+  st?: string;
+  f?: number;
+  fill?: string;
+  /** Neighbouring plot codes, and the index of its possession area in `MapIndex.areas`. */
+  nb?: string[];
+  a?: number;
+  /** Outline as [lng, lat] pairs (decoded from micro-degree deltas). */
   o: [number, number][];
 }
 
-export interface MapBlock {
-  b: string;
-  /** [west, south, east, north] */
-  box: [number, number, number, number];
+export interface MapTile {
+  x: number;
+  y: number;
   url: string;
 }
 
-const SAFE_URL = /^\/m\/[a-z0-9-]{1,60}\/[0-9a-f]{16}\.json$/;
+export interface MapIndex {
+  society: { id: string; name: string; prefix: string | null };
+  zoom: number;
+  blocks: { b: string; count: number; hull: [number, number][] }[];
+  tiles: MapTile[];
+  landmarks: { kind: string; name: string; lat: number; lng: number }[];
+  areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean }[];
+  pins: Record<string, [number, number]>;
+}
+
+const SAFE_INDEX = /^\/m\/([a-z0-9-]{1,60})\/[0-9a-f]{16}\.json$|^\/m\/([a-z0-9-]{1,60})\/map\.json$/;
+const SAFE_TILE = /^\/m\/[a-z0-9-]{1,60}\/[0-9a-f]{16}\.json$/;
 const TIMEOUT_MS = 20_000;
 
-/** Only a same-site map file is ever fetched; the icon shows only for one. */
-export const isMapUrl = (url: string | null | undefined): url is string => !!url && SAFE_URL.test(url);
+/** The society's map index for a snapshot's `map_url`: always the latest `map.json`, so links
+ * shared before spec 0030 (a content-named index) get the fast tiles too. */
+export function indexUrl(url: string | null | undefined): string | null {
+  const m = url ? SAFE_INDEX.exec(url) : null;
+  return m ? `/m/${m[1] ?? m[2]}/map.json` : null;
+}
+export const isMapUrl = (url: string | null | undefined): url is string => indexUrl(url) !== null;
 
 /** A map file, given up after 20 s so a stalled 3G connection shows the retry, not a spinner. */
-async function getJson(url: string, signal: AbortSignal): Promise<Record<string, unknown>> {
-  if (!isMapUrl(url)) throw new Error("error");
-  // Old Android WebViews lack AbortSignal.any/timeout: one controller, aborted by either.
+async function getJson(url: string): Promise<Record<string, unknown>> {
   const ctrl = new AbortController();
-  const stop = () => ctrl.abort();
-  const timer = setTimeout(stop, TIMEOUT_MS);
-  signal.addEventListener("abort", stop);
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error("error");
     return (await res.json()) as Record<string, unknown>;
   } finally {
     clearTimeout(timer);
-    signal.removeEventListener("abort", stop);
   }
 }
 
-export async function fetchBlocks(url: string, signal: AbortSignal): Promise<MapBlock[]> {
-  const data = await getJson(url, signal);
-  if (!Array.isArray(data.blocks)) throw new Error("error");
-  return (data.blocks as MapBlock[]).filter((b) => isMapUrl(b.url) && Array.isArray(b.box) && b.box.length === 4);
+/** One request per file per page: the plot page prefetches, the map reuses; a failure is forgotten. */
+const memo = new Map<string, Promise<unknown>>();
+function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+  if (!memo.has(key)) memo.set(key, load().catch((err: unknown) => (memo.delete(key), Promise.reject(err))));
+  return memo.get(key) as Promise<T>;
 }
 
-export async function fetchPlots(url: string, signal: AbortSignal): Promise<MapPlot[]> {
-  const data = await getJson(url, signal);
+/** [lng0, lat0, dlng1, dlat1, ...] in micro-degrees -> [[lng, lat], ...]. */
+export function decode(flat: number[]): [number, number][] {
+  const out: [number, number][] = [];
+  let [x, y] = [0, 0];
+  for (let i = 0; i + 1 < flat.length; i += 2) {
+    x += flat[i];
+    y += flat[i + 1];
+    out.push([x / 1e6, y / 1e6]);
+  }
+  return out;
+}
+
+export const fetchIndex = (url: string, base = "") => once(base + url, () => readIndex(base + url));
+async function readIndex(url: string): Promise<MapIndex> {
+  const data = await getJson(url);
+  if (data.v !== 3 || !Array.isArray(data.tiles) || !Array.isArray(data.blocks)) throw new Error("error");
+  const blocks = (data.blocks as { b: string; count: number; hull: number[] }[]).map((b) => ({ ...b, hull: decode(b.hull) }));
+  const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
+  const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
+  return { ...(data as unknown as MapIndex), blocks, tiles, landmarks: list(data.landmarks), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
+}
+
+export const fetchTile = (url: string, base = "") =>
+  SAFE_TILE.test(url) ? once(base + url, () => readTile(base + url)) : Promise.reject(new Error("error"));
+async function readTile(url: string): Promise<MapPlot[]> {
+  const data = await getJson(url);
   if (!Array.isArray(data.plots)) throw new Error("error");
-  return (data.plots as MapPlot[]).filter((p) => (typeof p.n === "string" || p.n === null) && Array.isArray(p.o) && p.o.length >= 3);
+  return (data.plots as (Omit<MapPlot, "o"> & { o: number[] })[])
+    .filter((p) => typeof p.c === "string" && Array.isArray(p.o) && p.o.length >= 6)
+    .map((p) => ({ ...p, o: decode(p.o) }));
+}
+
+/** The web-mercator tile (x, y) holding a point, as the backend numbers them. */
+export function tileOf(lng: number, lat: number, zoom: number): [number, number] {
+  const n = 2 ** zoom;
+  const y = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n;
+  return [Math.floor(((lng + 180) / 360) * n), Math.floor(y)];
+}
+
+/** Tiles meeting the view [west, south, east, north], the one under `centre` first. */
+export function tilesInView(index: MapIndex, [w, s, e, n]: number[], [lat, lng]: [number, number]): MapTile[] {
+  const [x0, y0] = tileOf(w, n, index.zoom);
+  const [x1, y1] = tileOf(e, s, index.zoom);
+  const [cx, cy] = tileOf(lng, lat, index.zoom);
+  return index.tiles
+    .filter((t) => t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1)
+    .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
 }
 
 /** The middle of an outline as [lat, lng] (the mean of its corners: plots are small and convex). */
@@ -62,3 +124,33 @@ export function middle(outline: [number, number][]): [number, number] {
 
 export const directionsTo = ([lat, lng]: [number, number]) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+/** "0.2 km": distances always in km to one decimal (a few metres reads as "0.1 km"). */
+export const km = (metres: number) => `${Math.max(0.1, Math.round(metres / 100) / 10).toFixed(1)} km`;
+
+/** Metres between two [lat, lng] points (the backend's `haversine_m`). */
+export function metresBetween([lat1, lng1]: number[], [lat2, lng2]: number[]) {
+  const rad = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2;
+  return Math.round(12_742_000 * Math.asin(Math.sqrt(a)));
+}
+
+/** Amenity colour by kind, as on the admin map; any other kind is dark grey. */
+export const KIND_COLOURS: Record<string, string> = {
+  mosque: "#7c3aed", school: "#2563eb", hospital: "#dc2626", park: "#15803d", ground: "#0d9488",
+  graveyard: "#525252", commercial: "#ea580c", gate: "#111827",
+};
+
+/** While the buyer reads the plot page: the map code, the index and the plot's own tile, so the
+ * map opens at once (all immutable or 5-minute cached files, about 60 KB in all). */
+export function prefetchMap(mapUrl: string | null | undefined, [lat, lng]: [number, number], loadCode: () => Promise<unknown>) {
+  const url = indexUrl(mapUrl);
+  if (!url) return;
+  const idle = (window as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => void }).requestIdleCallback;
+  const go = () => {
+    void loadCode().catch(() => {});
+    fetchIndex(url).then((i) => tilesInView(i, [lng, lat, lng, lat], [lat, lng]).forEach((t) => void fetchTile(t.url).catch(() => {})), () => {});
+  };
+  if (idle) idle(go, { timeout: 3000 });
+  else setTimeout(go, 1500);
+}

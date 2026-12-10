@@ -17,6 +17,10 @@ test("plot page works with no login and fits a 360 px phone", async ({ page }) =
   await expect(page.getByText(/Not a legal title/)).toBeVisible();
   await expect(page.getByTestId("whatsapp-button")).toHaveAttribute("href", /^https:\/\/wa\.me\/920000000000\?text=/);
   await expect(page.getByTestId("directions-button")).toHaveAttribute("href", /google\.com\/maps\/dir/);
+  // Distances in km, never metres; a plot pin not yet confirmed says nothing about "approximate".
+  await expect(page.getByText("0.1 km")).toHaveCount(2); // park 142 m, gate 110 m
+  await expect(page.getByText("0.2 km")).toBeVisible(); // mosque 163 m
+  await expect(page.getByText(/ m$|approximate|not yet confirmed/i)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   for (const id of ["whatsapp-button", "directions-button"]) {
     const box = (await page.getByTestId(id).boundingBox())!;
@@ -38,4 +42,22 @@ test("a paused plot link (backend shape, directions null) shows the plot and a p
   await expect(page.getByTestId("directions-button")).toHaveCount(0);
   await expect(page.getByTestId("whatsapp-button")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("the society map opens on its small tiles: block outline, amenities, then plot numbers (spec 0030)", async ({ page }) => {
+  const TILE = "/m/faisal-hills/0123456789abcdef.json";
+  const square = (lng: number, lat: number) => [Math.round(lng * 1e6), Math.round(lat * 1e6), 100, 0, 0, 80, -100, 0];
+  const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, areas: [], pins: {},
+    blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 5 : n)) }],
+    tiles: [{ x: 46015, y: 26245, url: TILE }], landmarks: [{ kind: "mosque", name: "Jamia Masjid", lat: 33.6975, lng: 72.769 }] };
+  const plots = [{ c: "FH-C-14", n: "14", o: square(72.76866, 33.69717) }, { c: "FH-C-15", n: "15", o: square(72.7688, 33.69717) }];
+  const hits: string[] = [];
+  await page.route("**/m/faisal-hills/**", (r) => (hits.push(new URL(r.request().url()).pathname),
+    r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } })));
+  const shared = { ...snapshot, map_url: "/m/faisal-hills/aaaaaaaaaaaaaaaa.json" }; // shared before spec 0030
+  await page.route("**/p/FH-C-14/test-estate-abc123/plot.json", (r) => r.fulfill({ json: shared }));
+  await page.goto("/p/FH-C-14/test-estate-abc123");
+  await page.getByTestId("open-map").click();
+  await expect(page.locator(".society-label")).toHaveText(["15"]); // its own plot carries the pin instead
+  expect(new Set(hits)).toEqual(new Set(["/m/faisal-hills/map.json", TILE])); // the old snapshot's map_url still finds map.json
 });
