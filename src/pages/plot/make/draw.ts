@@ -22,7 +22,7 @@ export interface Scene {
   plots: MapPlot[];
   places: { kind: string; label: string; lat: number; lng: number }[];
   lines: Line[];
-  brand: { text: string; logo: CanvasImageSource } | null;
+  brand: { text: string; logo: CanvasImageSource | null } | null;
 }
 
 const font = (g: CanvasRenderingContext2D, weight: number, px: number) => (g.font = `${weight} ${Math.round(px)}px ${FONT}`);
@@ -76,10 +76,11 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     if (p.n && inside(m, 20)) g.fillText(p.n, m[0], m[1]);
   }
   for (const a of s.places) {
-    const [x, y] = at([a.lng, a.lat]), fillColour = AMENITY_FILL[a.kind];
-    if (!fillColour || !inside([x, y], 60)) continue;
+    const [ax, ay] = at([a.lng, a.lat]), fillColour = AMENITY_FILL[a.kind];
+    if (!fillColour || !inside([ax, ay], 60)) continue;
     font(g, 700, Math.max(22, scale * 7));
     const w = g.measureText(a.label).width + 30, h = Math.max(44, scale * 14);
+    const x = Math.min(Math.max(ax, w / 2 + 8), W - w / 2 - 8), y = Math.min(Math.max(ay, h / 2 + 8), H - h / 2 - 8); // whole label in frame
     g.fillStyle = fillColour;
     g.strokeStyle = "#4a4a4a";
     g.lineWidth = 2;
@@ -152,14 +153,14 @@ function caption(g: CanvasRenderingContext2D, W: number, H: number, bottom: numb
 
 /** "Founding dealer on [RightHand] righthand.pk" or "Map by [RightHand] righthand.pk". */
 function brand(g: CanvasRenderingContext2D, y: number, b: NonNullable<Scene["brand"]>) {
-  const h = 30, w = (h * 686) / 140, x = 44;
-  font(g, 500, 22);
+  const h = 40, w = b.logo ? (h * 686) / 140 : 0, x = 44;
+  font(g, 500, 30);
   g.fillStyle = "rgba(255,255,255,.9)";
   g.textBaseline = "middle";
   g.fillText(b.text, x, y);
   const tw = g.measureText(b.text).width;
-  g.drawImage(b.logo, x + tw + 10, y - h / 2 - 1, w, h);
-  font(g, 700, 22);
+  if (b.logo) g.drawImage(b.logo, x + tw + 10, y - h / 2 - 1, w, h);
+  font(g, 700, 30);
   g.fillStyle = "#fff";
   g.fillText("righthand.pk", x + tw + w + 22, y);
 }
@@ -171,6 +172,6 @@ export function draw(canvas: HTMLCanvasElement, size: Size, s: Scene) {
   const g = canvas.getContext("2d");
   if (!g) throw new Error("no_canvas");
   map(g, W, H, size, s);
-  const end = caption(g, W, H, bottom - (s.brand ? 44 : 0), s.lines, px);
-  if (s.brand) brand(g, end + 12, s.brand);
+  const end = caption(g, W, H, bottom - (s.brand ? 56 : 0), s.lines, px);
+  if (s.brand) brand(g, end + 16, s.brand);
 }

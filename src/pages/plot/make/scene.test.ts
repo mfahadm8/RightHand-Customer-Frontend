@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translator } from "@/i18n/i18n";
 import type { PlotSnapshot } from "../plotData";
+import { SIZES } from "./draw";
 import { brandText, captionLines, demandOf, isMaking, markOf } from "./scene";
 
 const t = translator("en");
@@ -8,7 +9,14 @@ const base = {
   code: "FH-EXECUTIVE-1400", society: "Faisal Hills", block: "EXECUTIVE", plot_no: "1400", size: "10 marla", features: ["corner"],
   business: { name: "Ali Estate", phone: "+923001234567", phone_display: "0300 1234567", logo_url: null, whatsapp_url: "https://wa.me/1" },
 } as unknown as PlotSnapshot;
-const texts = (p: PlotSnapshot, demand: number | null, near = {}) => captionLines(p, near, demand, t, "en-PK").map((l) => l.text);
+const texts = (p: PlotSnapshot, demand: number | null, near = {}) => captionLines(p, near, demand, t, "en-PK", new Date("2026-12-10T12:00:00")).map((l) => l.text);
+
+describe("share picture sizes", () => {
+  it("keeps the caption above WhatsApp Status's reply bar (bottom 340 px)", () => {
+    const [, h, bottom] = SIZES.status;
+    expect(h - bottom).toBeGreaterThanOrEqual(340);
+  });
+});
 
 describe("share picture text", () => {
   it("reads the demand only from #make&d=", () => {
@@ -27,7 +35,7 @@ describe("share picture text", () => {
       "Faisal Hills · Executive Block",
       "Plot 1400 · 10 marla, corner",
       "Masjid 0.2 km · School 0.9 km (by road)",
-      "Demand PKR 1.25 crore",
+      "Demand PKR 1.25 crore · Dec 2026",
       "Ali Estate  0300 1234567",
     ]);
   });

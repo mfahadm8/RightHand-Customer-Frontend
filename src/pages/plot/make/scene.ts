@@ -21,9 +21,11 @@ export const isMaking = (hash: string) => /^#make(&|$)/.test(hash);
 /** Older snapshots have no mark: a dealer on them is treated as founding (the RightHand line shows). */
 export const markOf = (plot: PlotSnapshot): Mark => (!plot.business ? "free" : plot.mark === "paid" ? "paid" : "founding");
 
-const blockName = (b: string, t: Translate) => (b.length <= 2 ? t("plot.make.block", { b }) : `${b[0]}${b.slice(1).toLowerCase()} Block`);
+const blockName = (b: string, t: Translate) =>
+  b.length <= 2 ? t("plot.make.block", { b }) : t("plot.make.blockNamed", { b: `${b[0]}${b.slice(1).toLowerCase()}` });
 
-export function captionLines(plot: PlotSnapshot, near: Record<string, number>, demand: number | null, t: Translate, locale: string): Line[] {
+/** `today` dates the demand: a picture lives on in Status and Facebook after the price changes. */
+export function captionLines(plot: PlotSnapshot, near: Record<string, number>, demand: number | null, t: Translate, locale: string, today = new Date()): Line[] {
   const mark = markOf(plot);
   const kind = plot.features.includes("corner") ? `, ${t("plot.feature.corner").toLowerCase()}` : "";
   const lines: Line[] = [
@@ -31,9 +33,9 @@ export function captionLines(plot: PlotSnapshot, near: Record<string, number>, d
     { text: `${t("plot.make.plot", { no: plot.plot_no })}${plot.size ? ` · ${plot.size}` : ""}${kind}`, weight: 500, scale: 0.9 },
   ];
   const close = NEAR.filter((k) => near[k] != null).map((k) => t(`plot.make.near.${k}` as StringKey, { km: km(near[k]) }));
-  if (close.length) lines.push({ text: `${close.join(" · ")} ${t("plot.make.byRoad")}`, weight: 400, scale: 0.66, colour: "#e8e8e8" });
+  if (close.length) lines.push({ text: `${close.join(" · ")} ${t("plot.make.byRoad")}`, weight: 400, scale: 0.8, colour: "#e8e8e8" });
   if (mark !== "free" && plot.business) {
-    if (demand) lines.push({ text: t("plot.make.demand", { amount: formatPkr(demand, t, locale) }), weight: 700, scale: 0.85, colour: "#9be36d" });
+    if (demand) lines.push({ text: t("plot.make.demand", { amount: formatPkr(demand, t, locale), month: today.toLocaleDateString(locale, { month: "short", year: "numeric" }) }), weight: 700, scale: 0.85, colour: "#9be36d" });
     lines.push({ text: `${plot.business.name}  ${plot.business.phone_display}`, weight: 700, scale: 1.1 });
   }
   return lines;

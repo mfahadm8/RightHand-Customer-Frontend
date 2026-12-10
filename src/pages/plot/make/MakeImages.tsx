@@ -25,7 +25,10 @@ async function around(plot: PlotSnapshot) {
   if (!url) return null;
   const [lat, lng] = plot.centroid, d = REACH_M / 111_000, dl = d / Math.cos((lat * Math.PI) / 180);
   const index = await fetchIndex(url);
-  const tiles = await Promise.all(tilesInView(index, [lng - dl, lat - d, lng + dl, lat + d], [lat, lng]).map((t) => fetchTile(t.url)));
+  // Each tile gives up after 20 s; the pictures use the tiles that came (the plot's own comes first).
+  const got = await Promise.allSettled(tilesInView(index, [lng - dl, lat - d, lng + dl, lat + d], [lat, lng]).map((t) => fetchTile(t.url)));
+  const tiles = got.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  if (!tiles.length) throw new Error("no_tiles");
   const seen = new Set<string>([plot.code]);
   const plots = tiles.flat().filter((p: MapPlot) => !seen.has(p.c) && seen.add(p.c));
   return { plots, landmarks: index.landmarks };
@@ -44,22 +47,24 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
     plots: data.plots,
     places: data.landmarks.map((l) => ({ ...l, label: t(`plot.make.place.${l.kind}` as StringKey) ?? "" })),
     lines: captionLines(plot, near, demandOf(hash), t, locale),
-    brand: text ? { text, logo: await image(logoUrl) } : null,
+    brand: text ? { text, logo: await image(logoUrl).catch(() => null) } : null, // no logo: the words still say righthand.pk
   };
-  return Promise.all(
-    SIZES.map(async (size) => {
-      const canvas = document.createElement("canvas");
-      draw(canvas, size, scene);
-      const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.9));
-      if (!blob) throw new Error("no_blob");
-      const file = new File([blob], `plot-${plot.code}-${size}.jpg`, { type: "image/jpeg" });
-      return { size, file, url: URL.createObjectURL(blob) };
-    }),
-  );
+  const out: Picture[] = [];
+  for (const size of SIZES) { // one at a time, so a cheap phone holds one big canvas, not three
+    const canvas = document.createElement("canvas");
+    draw(canvas, size, scene);
+    const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.9));
+    canvas.width = 0;
+    if (!blob) throw new Error("no_blob");
+    const file = new File([blob], `plot-${plot.code}-${size}.jpg`, { type: "image/jpeg" });
+    out.push({ size, file, url: URL.createObjectURL(blob) });
+  }
+  return out;
 }
 
 export default function MakeImages({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true, made: Picture[] = [];
     make(plot, t, locale, window.location.hash).then(
@@ -67,7 +72,7 @@ export default function MakeImages({ plot, t, locale }: { plot: PlotSnapshot; t:
       () => live && setState({ kind: "failed" }),
     );
     return () => ((live = false), made.forEach((p) => URL.revokeObjectURL(p.url)));
-  }, [plot, t, locale]);
+  }, [plot, t, locale, attempt]);
   const files = state.kind === "ready" ? state.pictures.map((p) => p.file) : [];
   const canShare = files.length > 0 && !!navigator.canShare?.({ files });
   const button = "flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-bold";
@@ -76,7 +81,14 @@ export default function MakeImages({ plot, t, locale }: { plot: PlotSnapshot; t:
       <h1 className="text-2xl font-bold leading-tight">{t("plot.make.title")}</h1>
       <p className="text-sm text-neutral-500">{t("plot.make.help")}</p>
       {state.kind === "loading" && <p role="status" className="text-sm">{t("plot.make.loading")}</p>}
-      {state.kind === "failed" && <p role="alert" className="text-sm font-bold text-primary-700">{t("plot.make.failed")}</p>}
+      {state.kind === "failed" && (
+        <>
+          <p role="alert" className="text-sm font-bold text-primary-700">{t("plot.make.failed")}</p>
+          <button type="button" className={`${button} border-[1.5px] border-neutral-900 bg-white`} onClick={() => { setState({ kind: "loading" }); setAttempt((n) => n + 1); }}>
+            {t("plot.make.retry")}
+          </button>
+        </>
+      )}
       {state.kind === "unavailable" && <p role="status" className="text-sm font-bold">{t("plot.make.unavailable")}</p>}
       {state.kind === "ready" && (
         <>
