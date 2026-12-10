@@ -82,7 +82,8 @@ async function readIndex(url: string): Promise<MapIndex> {
   if (data.v !== 3 || !Array.isArray(data.tiles) || !Array.isArray(data.blocks)) throw new Error("error");
   const blocks = (data.blocks as { b: string; count: number; hull: number[] }[]).map((b) => ({ ...b, hull: decode(b.hull) }));
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
-  return { ...(data as unknown as MapIndex), blocks, tiles };
+  const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
+  return { ...(data as unknown as MapIndex), blocks, tiles, landmarks: list(data.landmarks), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>
