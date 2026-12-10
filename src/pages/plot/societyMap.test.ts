@@ -5,7 +5,7 @@ const square: [number, number][] = [[72.75, 33.71], [72.7502, 33.71], [72.7502, 
 const TILE = "/m/faisal-hills/0123456789abcdef.json";
 const json = (data: unknown) => vi.fn().mockResolvedValue(new Response(JSON.stringify(data)));
 
-describe("society map (spec 0030)", () => {
+describe("society map (spec 0034)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("puts the pin in the middle of a plot and builds a Google Maps directions link", () => {

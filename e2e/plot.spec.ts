@@ -44,7 +44,7 @@ test("a paused plot link (backend shape, directions null) shows the plot and a p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("the society map opens on its small tiles: block outline, amenities, then plot numbers (spec 0030)", async ({ page }) => {
+test("the society map opens on its small tiles: block outline, amenities, then plot numbers (spec 0034)", async ({ page }) => {
   const TILE = "/m/faisal-hills/0123456789abcdef.json";
   const square = (lng: number, lat: number) => [Math.round(lng * 1e6), Math.round(lat * 1e6), 100, 0, 0, 80, -100, 0];
   const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, areas: [], pins: {},
@@ -54,7 +54,7 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   const hits: string[] = [];
   await page.route("**/m/faisal-hills/**", (r) => (hits.push(new URL(r.request().url()).pathname),
     r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } })));
-  const shared = { ...snapshot, map_url: "/m/faisal-hills/aaaaaaaaaaaaaaaa.json" }; // shared before spec 0030
+  const shared = { ...snapshot, map_url: "/m/faisal-hills/aaaaaaaaaaaaaaaa.json" }; // shared before spec 0034
   await page.route("**/p/FH-C-14/test-estate-abc123/plot.json", (r) => r.fulfill({ json: shared }));
   await page.goto("/p/FH-C-14/test-estate-abc123");
   await page.getByTestId("open-map").click();

@@ -1,4 +1,4 @@
-/** The public society map (backend spec 0030): one small index (`/m/<society>/map.json`) with
+/** The public society map (backend spec 0034): one small index (`/m/<society>/map.json`) with
  * block outlines, amenities and a list of plot tiles, then only the tiles on screen. */
 export interface MapPlot {
   /** Plot code and number (null when the plan shows no readable number). */
@@ -37,7 +37,7 @@ const SAFE_TILE = /^\/m\/[a-z0-9-]{1,60}\/[0-9a-f]{16}\.json$/;
 const TIMEOUT_MS = 20_000;
 
 /** The society's map index for a snapshot's `map_url`: always the latest `map.json`, so links
- * shared before spec 0030 (a content-named index) get the fast tiles too. */
+ * shared before spec 0034 (a content-named index) get the fast tiles too. */
 export function indexUrl(url: string | null | undefined): string | null {
   const m = url ? SAFE_INDEX.exec(url) : null;
   return m ? `/m/${m[1] ?? m[2]}/map.json` : null;
