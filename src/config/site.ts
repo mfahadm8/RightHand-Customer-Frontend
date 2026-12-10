@@ -9,3 +9,5 @@ export const TOURS_BASE_URL: string = import.meta.env.VITE_TOURS_BASE_URL ?? "";
 export const TOURS_ENABLED: boolean = import.meta.env.VITE_TOURS_ENABLED === "true";
 /** "Get plot links with your own number" on plot pages (spec 0021): the sales page, tagged as coming from a plot link. */
 export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://righthand.pk/?ref=plot-link";
+/** ArcGIS Location Platform API key (basemap privilege, locked to our domains) that licenses the Esri imagery. Public by design. */
+export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
