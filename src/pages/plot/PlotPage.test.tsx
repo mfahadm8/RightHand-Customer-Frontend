@@ -18,6 +18,19 @@ const renderAt = (path = "/p/FH-C-14/test-estate-abc123?src=group") =>
   );
 
 describe("PlotPage (spec 0021)", () => {
+  it("opens the share pictures in make mode, and says so when the link has no map (spec 0036)", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    window.location.hash = "#make&d=12500000";
+    try {
+      renderAt();
+      expect(await screen.findByTestId("make-images")).toBeTruthy();
+      expect(await screen.findByText("Pictures are not available for this link.")).toBeTruthy();
+      expect(screen.queryByTestId("directions-button")).not.toBeNull(); // the dealer bar and buttons stay
+    } finally {
+      window.location.hash = "";
+    }
+  });
+
   it("shows the dealer's number first, the facts, possession and both actions", async () => {
     env.fetchMock.mockResolvedValue(ok(snapshot));
     renderAt();
