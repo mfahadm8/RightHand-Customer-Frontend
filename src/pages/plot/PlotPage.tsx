@@ -11,7 +11,7 @@ import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
 import MapDialog from "./MapDialog";
-import { isMapUrl } from "./societyMap";
+import { isMapUrl, km, prefetchMap } from "./societyMap";
 
 const card = "rounded-xl border border-neutral-100 bg-white";
 const STALE_DAYS = 30;
@@ -66,6 +66,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
   }, []);
+  useEffect(() => prefetchMap(plot.map_url, plot.centroid, () => import("./MapCanvas")), [plot]);
   const openMap = () => (window.history.pushState({ ...window.history.state, map: 1 }, ""), setMapOpen(true));
   const closeMap = useCallback(() => (window.history.state?.map ? window.history.back() : setMapOpen(false)), []);
   const versions = plot.imagery.versions;
@@ -109,15 +110,14 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
       {versions.length > 1 && (
         <section className="pt-3"><h2 className="mb-2 text-lg font-bold">{t("plot.years")}</h2><YearStrip plot={plot} then={then} onPick={setThen} /></section>
       )}
-      {plot.directions && <p className="flex items-center gap-1.5 pt-2 text-xs text-neutral-500">
-        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${plot.directions.exact ? "bg-secondary-700" : "bg-neutral-200"}`} />
-        {t(plot.directions.exact ? "plot.exact" : "plot.approx")}
+      {plot.directions?.exact && <p className="flex items-center gap-1.5 pt-2 text-xs text-neutral-500">
+        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary-700" />{t("plot.exact")}
       </p>}
       {places.length > 0 && (
         <section className="pt-3">
           <h2 className="mb-2 text-lg font-bold">{t("plot.nearby")}</h2>
           <dl className={`${card} divide-y divide-neutral-100 text-sm`}>
-            {places.map((k) => <div key={k} className="flex justify-between px-3 py-2.5"><dt>{t(`plot.${k}`)}</dt><dd className="font-bold">{t("plot.metres", { n: plot.distances_m[k] ?? 0 })}</dd></div>)}
+            {places.map((k) => <div key={k} className="flex justify-between px-3 py-2.5"><dt>{t(`plot.${k}`)}</dt><dd className="font-bold">{km(plot.distances_m[k] ?? 0)}</dd></div>)}
           </dl>
         </section>
       )}
