@@ -44,18 +44,20 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
     const own = `${plot.block}-${plot.plot_no}`;
     const map = L.map(box.current, { zoomControl: false, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, START_ZOOM);
     map.attributionControl.setPrefix(false);
-    // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills: stretch 18 instead.
-    L.tileLayer(LIVE, { maxNativeZoom: 18, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
+    // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills, and weak signal needs
+    // fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
+    L.tileLayer(LIVE, { maxNativeZoom: 17, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
     const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false }).addTo(map);
     let pinned = plot.code;
-    const rows: Row[] = [];
+    /** Spec 0047: only the tiles on screen are drawn; a tile's rows stay in memory once fetched. */
+    const drawn = new Map<string, { group: L.LayerGroup; rows: Row[] }>();
     const labels = L.layerGroup().addTo(map);
     const relabel = () => {
       labels.clearLayers();
       if (map.getZoom() < LABEL_ZOOM) return;
       const view = map.getBounds();
       const c = map.getCenter();
-      rows.filter((r) => r.n && r.c !== pinned && view.contains(r.mid))
+      [...drawn.values()].flatMap((d) => d.rows).filter((r) => r.n && r.c !== pinned && view.contains(r.mid))
         .sort((a, b) => c.distanceTo(a.mid) - c.distanceTo(b.mid))
         .slice(0, MAX_LABELS)
         .forEach((r) => L.marker(r.mid, { icon: tag(r.n!), interactive: false, keyboard: false }).addTo(labels));
@@ -70,29 +72,40 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
       map.setView(plot.centroid, START_ZOOM);
       pick(null);
     };
-    const add = (plots: MapPlot[]) => {
-      for (const p of plots) {
-        const r: Row = { ...p, b: blockOf(p.c, plot), mid: middle(p.o) };
-        const mine = p.c === plot.code;
-        rows.push(r);
-        L.polygon(p.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
+    const add = (url: string, plots: MapPlot[]) => {
+      const rows = plots.map((p): Row => ({ ...p, b: blockOf(p.c, plot), mid: middle(p.o) }));
+      const group = L.layerGroup(rows.map((r) => {
+        const mine = r.c === plot.code;
+        return L.polygon(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
           color: mine ? "#c42f4b" : "#ffffff", weight: mine ? 3 : 1.5, fillColor: "#c42f4b", fillOpacity: mine ? 0.3 : 0.08,
-        }).on("click", () => p.n && pick(mine ? null : r)).addTo(map);
-      }
+        }).on("click", () => r.n && pick(mine ? null : r));
+      })).addTo(map);
+      drawn.set(url, { group, rows });
       relabel();
     };
-    const loaded = new Set<string>();
     let index: MapIndex | null = null;
-    const load = (t: MapTile) => {
-      if (loaded.has(t.url)) return;
-      loaded.add(t.url);
-      fetchTile(t.url).then((rows) => !ctrl.signal.aborted && add(rows), () => loaded.delete(t.url)); // retried on the next pan
-    };
-    const loadInView = () => {
-      if (!index || map.getZoom() < PLOT_ZOOM) return;
-      const b = map.getBounds();
+    const inView = () => {
+      if (!index || map.getZoom() < PLOT_ZOOM) return [];
+      const b = map.getBounds().pad(0.25);
       const c = map.getCenter();
-      tilesInView(index, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], [c.lat, c.lng]).forEach(load);
+      return tilesInView(index, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], [c.lat, c.lng]);
+    };
+    const load = (t: MapTile) => {
+      if (drawn.has(t.url)) return;
+      // fetchTile keeps each file for the page (a failure is retried on the next pan).
+      fetchTile(t.url).then((plots) => {
+        if (!ctrl.signal.aborted && !drawn.has(t.url) && inView().includes(t)) add(t.url, plots);
+      }, () => {});
+    };
+    /** Draw the tiles on screen (the buyer's own first), drop the rest. */
+    const loadInView = () => {
+      const wanted = inView();
+      for (const [url, d] of drawn) {
+        if (wanted.some((t) => t.url === url)) continue;
+        d.group.remove();
+        drawn.delete(url);
+      }
+      wanted.forEach(load);
     };
     const overview = (i: MapIndex) => {
       for (const b of i.blocks) {
@@ -104,6 +117,7 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);
       }
     };
+    map.on("zoomstart", () => labels.clearLayers()); // numbers would be moved on every zoom frame
     map.on("moveend", () => (loadInView(), relabel()));
     fetchIndex(indexUrl(plot.map_url) ?? "").then((i) => {
       if (ctrl.signal.aborted) return;
