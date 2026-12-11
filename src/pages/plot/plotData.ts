@@ -16,6 +16,7 @@ export interface PlotSnapshot {
   imagery: { tile_url: string; attribution: string; versions: { release: number; date: string }[] };
   /** null while paused (spec 0022): the dealer hasn't paid or can't share; the plot stays. */
   business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string } | null;
+  /** True: paused (spec 0022). False with no business: a new dealer not approved yet (spec 0047). */
   paused?: boolean;
   /** Spec 0036: the share pictures' RightHand line. `paid`: none; `founding`: "Founding dealer on
    * righthand.pk"; `free`: no dealer, "Map by RightHand". Missing on links shared before it. */
@@ -50,7 +51,8 @@ export async function fetchPlot(code: string, handle: string, signal: AbortSigna
   })) as PlotSnapshot;
   // The WhatsApp message must carry the plot code, so the agent knows which plot the buyer means.
   if (plot.code !== code) throw new Error("error");
-  if (!plot.business) return { ...plot, paused: true };
+  // Spec 0047: a new dealer not approved yet shares the full page without a dealer (paused: false).
+  if (!plot.business) return { ...plot, paused: plot.paused !== false };
   const wa = plot.business.whatsapp_url;
   if (!wa.startsWith("https://wa.me/") || !decodeURIComponent(wa).includes(code)) throw new Error("error");
   // Only the known relative page is trusted; anything else goes straight to wa.me.

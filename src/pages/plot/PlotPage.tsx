@@ -174,7 +174,7 @@ const PlotPage = () => {
       )}
       {plot && (
         <>
-          {plot.business ? <DealerBar business={plot.business} plot={plot} t={t} /> : (
+          {plot.business ? <DealerBar business={plot.business} plot={plot} t={t} /> : plot.paused && (
             <p role="status" className="bg-neutral-200 px-4 py-3 text-sm font-bold text-neutral-900">{t("plot.paused")}</p>
           )}
           {making ? (
@@ -187,16 +187,16 @@ const PlotPage = () => {
             <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
             <LanguageSwitch lang={lang} label={t("lang.switchTo")} ariaLabel={t("lang.switchLabel")} onChange={setLang} />
           </footer>
-          {plot.business && <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {(plot.business || plot.directions) && <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto flex max-w-[720px] gap-2">
-              <a href={plot.tap_href ?? plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
+              {plot.business && <a href={plot.tap_href ?? plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
                 onClick={() => track("whatsapp_tap", { listing_code: plot.code, source })}
                 className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
                 <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="truncate">{t("plot.whatsapp", { name: plot.business.name })}</span>
-              </a>
+              </a>}
               {plot.directions && <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"
                 onClick={() => track("directions_tap", { listing_code: plot.code, source })}
-                className="flex min-h-12 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white px-3 text-sm font-bold">
+                className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white px-3 text-sm font-bold${plot.business ? "" : " flex-1"}`}>
                 <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
               </a>}
             </div>

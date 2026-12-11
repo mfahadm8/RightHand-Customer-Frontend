@@ -129,6 +129,16 @@ describe("PlotPage (spec 0021)", () => {
     expect(screen.getByText(/Get plot links with your own number/)).toBeTruthy();
   });
 
+  it("a new dealer not approved yet (spec 0047) gets the plot and Directions, with no dealer or paused note", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, business: null, tap_url: null, paused: false, mark: "free" }));
+    renderAt();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Plot C-14");
+    expect(screen.queryByText(/This plot page is paused/)).toBeNull();
+    expect(screen.queryByText(/Test Estate/)).toBeNull();
+    expect(screen.queryByTestId("whatsapp-button")).toBeNull();
+    expect(screen.getByTestId("directions-button")).toBeTruthy();
+  });
+
   it("shows not found for a missing file (or an HTML fallback) and a bad path", async () => {
     env.fetchMock.mockResolvedValue(new Response("<html></html>", { status: 200 }));
     renderAt();
