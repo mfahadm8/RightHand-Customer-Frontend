@@ -114,7 +114,7 @@ const SocietyMapPage = () => {
               ))}
             </ul>
           )}
-          <nav aria-label={t("map.blocks")} hidden={!!query.trim()} className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap">
+          <nav aria-label={t("map.blocks")} className={`${query.trim() ? "hidden" : "flex"} gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap`}>
             <button type="button" aria-pressed={!block} onClick={() => goBlock("")} className={chip(!block)}>{t("map.allBlocks")}</button>
             {blocks.map((b) => (
               <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b)}</button>
