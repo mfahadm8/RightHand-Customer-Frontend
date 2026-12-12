@@ -146,7 +146,7 @@ describe("PlotPage (spec 0021)", () => {
   });
 });
 
-describe("PlotPage, Gold extras (spec 0048)", () => {
+describe("PlotPage, Gold extras (spec 0049)", () => {
   it("says the picture is not a file or ownership check, under then and now", async () => {
     env.fetchMock.mockResolvedValue(ok(snapshot));
     renderAt();

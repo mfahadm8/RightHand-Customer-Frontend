@@ -10,7 +10,7 @@ import { fetchMyPlots, isStale, type MyPlots } from "./myPlots";
 
 type State = { kind: "loading" } | { kind: "ready"; data: MyPlots } | { kind: "not_found" | "error" };
 
-/** My plots (spec 0048): one link with all of a Gold dealer's live plots. Static file, no login. */
+/** My plots (spec 0049): one link with all of a Gold dealer's live plots. Static file, no login. */
 const MyPlotsPage = () => {
   const { handle = "" } = useParams();
   const source = useSearchParams()[0].get("src");

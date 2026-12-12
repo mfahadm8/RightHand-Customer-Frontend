@@ -1,6 +1,6 @@
-# 0048 My plots: one link with all of a Gold dealer's live plots
+# 0049 My plots: one link with all of a Gold dealer's live plots
 
-Status: approved by Fahad 2026-12-12 (marketing plan recommendations 2, 3, 4 and 6; "implement and roll out everything"). Backend spec 0048 writes the file this page reads.
+Status: approved by Fahad 2026-12-12 (marketing plan recommendations 2, 3, 4 and 6; "implement and roll out everything"). Backend spec 0049 writes the file this page reads.
 
 ## Problem
 

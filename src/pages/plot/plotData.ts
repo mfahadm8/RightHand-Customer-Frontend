@@ -18,7 +18,7 @@ export interface PlotSnapshot {
   business: { name: string; phone: string; phone_display: string; logo_url: string | null; whatsapp_url: string } | null;
   /** True: paused (spec 0022). False with no business: a new dealer not approved yet (spec 0047). */
   paused?: boolean;
-  /** Spec 0048: the dealer has a My plots page at `/d/<handle>/` (Gold). */
+  /** Spec 0049: the dealer has a My plots page at `/d/<handle>/` (Gold). */
   my_plots?: boolean;
   /** Spec 0036: the share pictures' RightHand line. `paid`: none; `founding`: "Founding dealer on
    * righthand.pk"; `free`: no dealer, "Map by RightHand". Missing on links shared before it. */

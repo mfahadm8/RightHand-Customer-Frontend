@@ -1,4 +1,4 @@
-/** A Gold dealer's live plots, `/d/<handle>/stock.json` (backend spec 0048). No plot number, no price. */
+/** A Gold dealer's live plots, `/d/<handle>/stock.json` (backend spec 0049). No plot number, no price. */
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 
 export interface MyPlot {

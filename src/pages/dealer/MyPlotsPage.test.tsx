@@ -15,7 +15,7 @@ const renderAt = (path = "/d/abc123def456?src=wa") =>
     </MemoryRouter>,
   );
 
-describe("My plots (spec 0048)", () => {
+describe("My plots (spec 0049)", () => {
   it("lists the dealer's live plots with block, size and confirmed date, under his name", async () => {
     vi.setSystemTime(new Date("2026-12-12T10:00:00"));
     env.fetchMock.mockResolvedValue(ok(stock));
