@@ -7,6 +7,7 @@ import type { Translate } from "@/i18n/i18n";
 import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
+import LocationBar from "@/pages/plot/LocationBar";
 import { nearest, sheetRow, snapshotOf } from "./societyIndex";
 
 
@@ -44,6 +45,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
         </button>
       </div>
       {open && (<>
+      {picked.ll && <div className="pt-1"><LocationBar to={picked.ll} t={t} dealer={false} /></div>}
       {near.length > 0 && (
         <details data-testid="map-nearby">
           <summary className={sheetRow}>{t("plot.nearby")}</summary>
