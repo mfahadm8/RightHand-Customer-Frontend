@@ -161,4 +161,9 @@ export const urLatn: Strings = {
   "plot.make.place.hospital": "HOSPITAL",
   "plot.make.place.graveyard": "GRAVEYARD",
   "plot.make.place.gate": "GATE",
+  "plot.share": "Yeh plot share karein",
+  "loc.ask": "Dekhein yeh plot aap se kitna door hai",
+  "loc.finding": "Aap ki jagah dhoond rahe hain…",
+  "loc.far": "Yeh plot aap se {km} door hai (seedhi lakeer mein)",
+  "loc.hide": "Band karein",
 };

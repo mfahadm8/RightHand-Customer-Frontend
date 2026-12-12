@@ -4,6 +4,8 @@ import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import type { Translate } from "@/i18n/i18n";
 import type { PlotSnapshot } from "./plotData";
 import type { Picked } from "./MapCanvas";
+import { send } from "@/tracking/beacon";
+import LocationBar from "./LocationBar";
 
 /** Leaflet and the map files load only when the buyer opens the map (spec 0025). */
 const MapCanvas = lazy(() => import("./MapCanvas"));
@@ -25,6 +27,7 @@ export default function MapDialog({ plot, t, onClose }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [home, setHome] = useState(0);
   const fail = useCallback(() => setFailed(true), []);
+  const pick = useCallback((p: Picked | null) => (p?.code && send("plot", { p2: p.code }), setPicked(p)), []);
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
@@ -72,7 +75,7 @@ export default function MapDialog({ plot, t, onClose }: Props) {
         {failed ? failure : (
           <ErrorBoundary key={attempt} fallback={failure}>
             <Suspense fallback={loading}>
-              <MapCanvas plot={plot} onPick={setPicked} onFail={fail} home={home} />
+              <MapCanvas plot={plot} onPick={pick} onFail={fail} home={home} />
             </Suspense>
           </ErrorBoundary>
         )}
@@ -82,13 +85,14 @@ export default function MapDialog({ plot, t, onClose }: Props) {
           </button>
         )}
       </div>
+      {picked?.ll && <div className="bg-white px-4 pt-2"><LocationBar to={picked.ll} t={t} /></div>}
       <div className="flex items-center gap-2 bg-white px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="min-w-0">
           {(picked || plot.code) && <p className="font-bold">{t("plot.title", { no: picked?.name ?? `${plot.block}-${plot.plot_no}` })}</p>}
           <p className="text-xs text-neutral-500">{t(picked ? "plot.map.other" : plot.code ? "plot.map.this" : "map.tap")}</p>
         </div>
         {(picked?.go ?? plot.directions?.url) && (
-          <a href={picked?.go ?? plot.directions?.url} target="_blank" rel="noopener noreferrer" data-testid="map-directions"
+          <a href={picked?.go ?? plot.directions?.url} target="_blank" rel="noopener noreferrer" data-testid="map-directions" onClick={() => send("dir")}
             className="ms-auto flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 px-3 text-sm font-bold">
             <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
           </a>

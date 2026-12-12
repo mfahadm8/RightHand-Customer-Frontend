@@ -159,6 +159,11 @@ export const en = {
   "plot.make.place.hospital": "HOSPITAL",
   "plot.make.place.graveyard": "GRAVEYARD",
   "plot.make.place.gate": "GATE",
+  "plot.share": "Share this plot",
+  "loc.ask": "See how far this plot is from you",
+  "loc.finding": "Finding where you are…",
+  "loc.far": "This plot is {km} from you (straight line)",
+  "loc.hide": "Hide",
 } as const;
 
 export type StringKey = keyof typeof en;

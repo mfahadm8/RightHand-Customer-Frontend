@@ -61,3 +61,15 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   await expect(page.locator(".society-label")).toHaveText(["15"]); // its own plot carries the pin instead
   expect(new Set(hits)).toEqual(new Set(["/m/faisal-hills/map.json", TILE])); // the old snapshot's map_url still finds map.json
 });
+
+test("spec 0051: events reach /e.gif, and the page works when e.gif fails and location is denied", async ({ page, context }) => {
+  const sent: string[] = [];
+  await context.route("**/e.gif?**", (r) => (sent.push(new URL(r.request().url()).search), r.abort()));
+  await page.goto("/p/FH-C-14/test-estate-abc123/?r=Ab12Cd&s=wa");
+  const ask = page.getByRole("button", { name: "See how far this plot is from you" });
+  await ask.click(); // no permission granted: the phone says no
+  await expect(page.getByTestId("location-bar")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plot C-14");
+  await expect.poll(() => sent.find((q) => q.startsWith("?k=open&"))).toMatch(/^\?k=open&p=FH-C-14&d=test-estate-abc123&r=Ab12Cd&s=wa&v=[0-9A-Za-z]{8}&m=Android&tz=/);
+  expect(sent.some((q) => q.startsWith("?k=loc"))).toBe(false);
+});

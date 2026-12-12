@@ -1,16 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
-import { Map as MapIcon, MessageCircle, Navigation, Phone } from "lucide-react";
+import { useParams } from "react-router-dom";
+import { Map as MapIcon, MessageCircle, Navigation, Phone, Share2 } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
 import type { Translate } from "@/i18n/i18n";
 import { DEALER_SIGNUP_URL } from "@/config/site";
-import { track } from "@/tracking/track";
+import { childCode, send, sendOnce, sendOpen, shareUrl } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
 import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
 import MapDialog from "./MapDialog";
+import LocationBar from "./LocationBar";
 import { isMapUrl, km, prefetchMap } from "./societyMap";
 import { isMaking } from "./make/scene";
 
@@ -58,7 +59,8 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
   const stale = p ? p.stale || isStale(p.as_of) : false;
   const fresh = p && !stale;
   return (
-    <section className={`${card} px-3 py-2.5`}>
+    // A tap on the card is the buyer reading it (spec 0051 `possession`); the card has nothing else to tap.
+    <section className={`${card} px-3 py-2.5`} onClick={() => sendOnce("possession")}>
       <p className="flex items-center gap-2 text-sm font-bold">
         <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${fresh && p.status === "yes" ? "bg-secondary-700" : "bg-neutral-200"}`} />
         {p ? `${t(`plot.possession.${p.status}`)} · ${t("plot.confirmed", { date: day(p.as_of, locale) })}` : t("plot.noArea")}
@@ -88,6 +90,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
   return (
     <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
+      <LocationBar to={plot.centroid} t={t} />
       <div className="flex items-start gap-2">
         <div className="min-w-0">
         <h1 className="text-3xl font-bold leading-tight">{t("plot.title", { no: `${plot.block}-${plot.plot_no}` })}</h1>
@@ -147,21 +150,26 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   );
 };
 
+/** Spec 0051: the buyer reshares this page with a child code under theirs (sent once shared). */
+function sharePage(title: string) {
+  const c = childCode(), url = shareUrl(window.location.href, c);
+  if (!navigator.share) return (send("share", { c }), void window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener"));
+  navigator.share({ title, url }).then(() => send("share", { c }), () => {});
+}
+
 /** Dealer plot link, /p/:code/:handle (spec 0021). Static snapshot, no login, no API. */
 const PlotPage = () => {
   const { code = "", handle = "" } = useParams();
-  const [params] = useSearchParams();
-  const source = params.get("src");
   const { lang, t, setLang, dir, locale } = useLang();
   const { state, retry } = usePlot(code, handle);
   const plot = state.kind === "ready" ? state.plot : null;
   const making = isMaking(useHash());
 
+  useEffect(() => (plot ? sendOpen({ p: plot.code, d: handle }) : undefined), [plot, handle]);
   useEffect(() => {
     if (!plot) return;
-    track("page_open", { listing_code: plot.code, source });
     document.title = plot.business ? `${t("plot.title", { no: plot.code })} · ${plot.business.name}` : t("plot.title", { no: plot.code });
-  }, [plot, source, t]);
+  }, [plot, t]);
 
   return (
     <div lang={lang} dir={dir} className="min-h-screen bg-neutral-50 pb-28 text-neutral-900">
@@ -184,6 +192,10 @@ const PlotPage = () => {
             </Suspense>
           ) : <Plot plot={plot} t={t} locale={locale} />}
           <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+            <button type="button" onClick={() => sharePage(t("plot.title", { no: `${plot.block}-${plot.plot_no}` }))} data-testid="share-page"
+              className="mb-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white text-sm font-bold text-neutral-900">
+              <Share2 aria-hidden="true" className="h-4 w-4" />{t("plot.share")}
+            </button>
             {plot.business && plot.my_plots && (
               <a href={`/d/${handle}/`} className="mb-3 flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-neutral-900 bg-white text-sm font-bold text-neutral-900">{t("plot.allMine")}</a>
             )}
@@ -196,12 +208,12 @@ const PlotPage = () => {
           {(plot.business || plot.directions) && <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto flex max-w-[720px] gap-2">
               {plot.business && <a href={plot.tap_href ?? plot.business.whatsapp_url} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-button"
-                onClick={() => track("whatsapp_tap", { listing_code: plot.code, source })}
+                onClick={() => send("wa")}
                 className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-500 px-3 font-bold text-neutral-900">
                 <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" /><span className="truncate">{t("plot.whatsapp", { name: plot.business.name })}</span>
               </a>}
               {plot.directions && <a href={plot.directions.url} target="_blank" rel="noopener noreferrer" data-testid="directions-button"
-                onClick={() => track("directions_tap", { listing_code: plot.code, source })}
+                onClick={() => send("dir")}
                 className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white px-3 text-sm font-bold${plot.business ? "" : " flex-1"}`}>
                 <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
               </a>}

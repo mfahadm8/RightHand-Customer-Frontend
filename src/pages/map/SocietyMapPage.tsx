@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useLang } from "@/i18n/useLang";
-import { track } from "@/tracking/track";
+import { send, sendOpen } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
@@ -56,7 +56,6 @@ const SocietyMapPage = () => {
       if (!live) return;
       if (!centroid) return setState({ kind: "error" });
       document.title = t("plot.map.title", { society: index.society.name });
-      track("page_open", { listing_code: `map-${society}`, source: null });
       setState({ kind: "ready", index, plot: {
         code: "", society: index.society.name, block: "", street: null, plot_no: "", size: null, dim: null, features: [],
         distances_m: {}, centroid, outline: [], business: null, disclaimer: "", possession: null, directions: null, map_url: url,
@@ -67,6 +66,9 @@ const SocietyMapPage = () => {
   }, [society, t]);
 
   const index = state.kind === "ready" ? state.index : null;
+  // Spec 0051: `p` is the plot a shared link names, if any; the public map has no dealer (`d`).
+  useEffect(() => (index ? sendOpen({ p: new URLSearchParams(window.location.search).get("plot") ?? undefined }) : undefined), [index]);
+  const onPick = useCallback((p: Picked | null) => (p?.code && send("plot", { p2: p.code }), setPicked(p)), []);
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
@@ -98,7 +100,7 @@ const SocietyMapPage = () => {
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
             <Suspense fallback={<p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white">{t("plot.map.loading")}</p>}>
-              <MapCanvas plot={state.plot} onPick={setPicked} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
+              <MapCanvas plot={state.plot} onPick={onPick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
             </Suspense>
           </ErrorBoundary>
         )}
