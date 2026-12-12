@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import ListingPage from "@/pages/listing/ListingPage";
 import { TOURS_ENABLED } from "@/config/site";
 
@@ -23,6 +23,8 @@ const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
 const MyPlotsPage = lazy(() => import("@/pages/dealer/MyPlotsPage"));
 /** Spec 0050: the whole society map for anyone. */
 const SocietyMapPage = lazy(() => import("@/pages/map/SocietyMapPage"));
+/** A mistyped or removed link: a small page that points to righthand.pk, never the privacy page. */
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 /** The 360 tour page stays off until VITE_TOURS_ENABLED is "true" (Fahad 2026-12-07). */
 const TourPage = TOURS_ENABLED ? lazy(() => import("@/pages/tour/TourPage")) : null;
@@ -38,7 +40,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/d/:handle" element={<MyPlotsPage />} />
       <Route path="/map/:society" element={<SocietyMapPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
-      <Route path="*" element={<Navigate to="/privacy" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   </Suspense>
 );
