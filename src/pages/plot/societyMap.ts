@@ -30,6 +30,8 @@ export interface MapIndex {
   landmarks: { kind: string; name: string; lat: number; lng: number }[];
   areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean }[];
   pins: Record<string, [number, number]>;
+  /** Spec 0037: plot-number search shards, first two characters of the number -> file. */
+  search?: Record<string, string>;
 }
 
 const SAFE_INDEX = /^\/m\/([a-z0-9-]{1,60})\/[0-9a-f]{16}\.json$|^\/m\/([a-z0-9-]{1,60})\/map\.json$/;
@@ -63,6 +65,9 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   if (!memo.has(key)) memo.set(key, load().catch((err: unknown) => (memo.delete(key), Promise.reject(err))));
   return memo.get(key) as Promise<T>;
 }
+
+/** Spec 0050: a search shard (`/m/<society>/<hash>.json`), once per page. */
+export const getJsonOnce = (url: string) => (SAFE_TILE.test(url) ? once(url, () => getJson(url)) : Promise.reject(new Error("error")));
 
 /** [lng0, lat0, dlng1, dlat1, ...] in micro-degrees -> [[lng, lat], ...]. */
 export function decode(flat: number[]): [number, number][] {

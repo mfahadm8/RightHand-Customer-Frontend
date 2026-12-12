@@ -18,6 +18,16 @@ const tag = (n: string) => L.divIcon({ className: "society-label", iconSize: [0,
 export interface Picked {
   name: string;
   go: string;
+  /** Spec 0050: the plot's size, when the plan gives one. */
+  size?: string;
+}
+
+/** Spec 0050: move the map to a block (bounds) or to one plot (searched); `key` changes each time. */
+export interface Focus {
+  key: number;
+  block?: boolean;
+  bounds?: [number, number][];
+  at?: { ll: [number, number]; name: string; size?: string };
 }
 
 interface Props {
@@ -27,6 +37,11 @@ interface Props {
   onFail: () => void;
   /** Bumped by the "This plot" button. */
   home: number;
+  /** Spec 0050: how strongly the plan's colours fill the plots (0 to 1). */
+  opacity?: number;
+  focus?: Focus | null;
+  /** Spec 0050: the plan's colours on screen with their sizes, most common first. */
+  onLegend?: (entries: { fill: string; label: string }[]) => void;
 }
 
 type Row = MapPlot & { b: string; mid: [number, number] };
@@ -34,17 +49,21 @@ const blockOf = (code: string, own: PlotSnapshot) => code.slice(code.indexOf("-"
 
 /** Spec 0025, loaded only when the map opens: today's imagery, the plot's own block first and
  * the others as they come into view, a pin with the tapped plot's number, numbers when zoomed in. */
-export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
+export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, focus, onLegend }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const goHome = useRef<() => void>(() => {});
+  const fade = useRef(opacity);
+  const restyle = useRef<() => void>(() => {});
+  const goTo = useRef<(f: Focus) => void>(() => {});
 
   useEffect(() => {
     if (!box.current) return;
     const ctrl = new AbortController();
     const own = `${plot.block}-${plot.plot_no}`;
     const whole = !plot.code; // spec 0050: the whole society, no plot of the buyer's own
-    const map = L.map(box.current, { zoomControl: whole, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
+    const map = L.map(box.current, { zoomControl: false, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
     map.attributionControl.setPrefix(false);
+    if (whole) L.control.zoom({ position: "bottomright" }).addTo(map);
     // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills, and weak signal needs
     // fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
     L.tileLayer(LIVE, { maxNativeZoom: 17, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
@@ -69,7 +88,7 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
       marker.setLatLng(r ? r.mid : plot.centroid).setIcon(pin(r ? `${r.b}-${r.n}` : own));
       if (r) marker.addTo(map);
       else if (whole) marker.remove();
-      onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid) } : null);
+      onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid), size: r.s } : null);
       relabel();
     };
     goHome.current = () => {
@@ -80,12 +99,15 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
       const rows = plots.map((p): Row => ({ ...p, b: blockOf(p.c, plot), mid: middle(p.o) }));
       const group = L.layerGroup(rows.map((r) => {
         const mine = r.c === plot.code;
+        // Spec 0050: the plan's colour for the plot's size, like the admin map; the buyer's own plot red.
         return L.polygon(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
-          color: mine ? "#c42f4b" : "#ffffff", weight: mine ? 3 : 1.5, fillColor: "#c42f4b", fillOpacity: mine ? 0.3 : 0.08,
+          color: mine ? "#c42f4b" : "#ffffff", weight: mine ? 3 : 1, fillColor: mine ? "#c42f4b" : r.fill ?? "#f0d9a6",
+          fillOpacity: mine ? 0.3 : fade.current,
         }).on("click", () => r.n && pick(mine ? null : r));
       })).addTo(map);
       drawn.set(url, { group, rows });
       relabel();
+      legend();
     };
     let index: MapIndex | null = null;
     const inView = () => {
@@ -121,6 +143,32 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);
       }
     };
+    const legend = () => {
+      if (!onLegend) return;
+      const seen = new Map<string, Map<string, number>>();
+      for (const d of drawn.values()) for (const r of d.rows) {
+        if (!r.fill || !r.s) continue;
+        const sizes = seen.get(r.fill) ?? new Map<string, number>();
+        sizes.set(r.s, (sizes.get(r.s) ?? 0) + 1);
+        seen.set(r.fill, sizes);
+      }
+      const total = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+      onLegend([...seen].sort((a, b) => total(b[1]) - total(a[1])).slice(0, 6)
+        .map(([fill, sizes]) => ({ fill, label: [...sizes].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(", ") })));
+    };
+    restyle.current = () => {
+      for (const d of drawn.values()) d.group.eachLayer((l) => (l as L.Polygon).options.fillColor !== "#c42f4b" && (l as L.Polygon).setStyle({ fillOpacity: fade.current }));
+    };
+    goTo.current = (f: Focus) => {
+      // A block opens at plot zoom (its plots drawn); "All blocks" shows the outlines.
+      if (f.bounds?.length) map.fitBounds(L.latLngBounds(f.bounds), { padding: [16, 16], maxZoom: 17, animate: false });
+      if (f.bounds?.length && f.block && map.getZoom() < PLOT_ZOOM) map.setZoom(PLOT_ZOOM);
+      if (!f.at) return;
+      map.setView(f.at.ll, LABEL_ZOOM);
+      pinned = "";
+      marker.setLatLng(f.at.ll).setIcon(pin(f.at.name)).addTo(map);
+      onPick({ name: f.at.name, go: directionsTo(f.at.ll), size: f.at.size });
+    };
     map.on("zoomstart", () => labels.clearLayers()); // numbers would be moved on every zoom frame
     map.on("moveend", () => (loadInView(), relabel()));
     fetchIndex(indexUrl(plot.map_url) ?? "").then((i) => {
@@ -133,11 +181,20 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
       ctrl.abort();
       map.remove();
     };
-  }, [plot, onPick, onFail]);
+  }, [plot, onPick, onFail, onLegend]);
 
   useEffect(() => {
     if (home) goHome.current();
   }, [home]);
+
+  useEffect(() => {
+    fade.current = opacity;
+    restyle.current();
+  }, [opacity]);
+
+  useEffect(() => {
+    if (focus) goTo.current(focus);
+  }, [focus]);
 
   return <div ref={box} dir="ltr" className="absolute inset-0" data-testid="society-map" />;
 }
