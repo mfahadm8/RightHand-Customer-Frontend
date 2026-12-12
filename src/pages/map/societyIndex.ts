@@ -62,3 +62,10 @@ export const kindName = (t: Translate, kind: string) => {
   return s ? s.charAt(0) + s.slice(1).toLowerCase() : kind;
 };
 export const sheetRow = "flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-800";
+
+/** Spec 0050: the plot a shared link names (`?plot=FH-A-99-A`), found through the same search files. */
+export async function findPlot(index: Pick<MapIndex, "search">, code: string): Promise<Hit | null> {
+  const [, block = "", ...rest] = code.split("-");
+  const hits = await searchPlots(index, `${block} ${rest.join("-")}`);
+  return hits.find((h) => h.c === code) ?? null;
+}

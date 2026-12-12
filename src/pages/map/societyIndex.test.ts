@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import shard from "@/test/fx/search-99.json";
-import { blockBounds, blockName, nearest, searchPlots } from "./societyIndex";
+import { blockBounds, blockName, findPlot, nearest, searchPlots } from "./societyIndex";
 
 const index = {
   zoom: 16,
@@ -31,6 +31,12 @@ describe("whole society map (spec 0050)", () => {
     expect(hits[0].n.toUpperCase().replace(/[^0-9A-Z]/g, "")).toBe("99A");
     expect(hits[0].ll).toHaveLength(2);
     expect(await searchPlots(index, "zz")).toEqual([]);
+  });
+
+  it("finds the plot a shared link names, by its code", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => shard })));
+    expect((await findPlot(index, "FH-A-99-A"))?.c).toBe("FH-A-99-A");
+    expect(await findPlot(index, "FH-A-99-ZZ")).toBeNull();
   });
 });
 
