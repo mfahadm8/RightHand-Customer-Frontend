@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outlinePoints, tilesFor, toPixel } from "./tiles";
+import { outlinePoints, tilesFor, toPixel , fitZoom } from "./tiles";
 
 describe("plot tiles", () => {
   it("places the centre in the middle of the box", () => {
@@ -18,5 +18,13 @@ describe("plot tiles", () => {
 
   it("matches the tile scheme at zoom 0", () => {
     expect(toPixel(0, 0, 0)).toEqual([128, 128]);
+  });
+});
+
+describe("fitZoom", () => {
+  it("keeps a small plot at the deepest zoom and fits a big site further out", () => {
+    const box = (m: number) => [[72.8, 33.7], [72.8 + m / 92_600, 33.7], [72.8 + m / 92_600, 33.7 + m / 110_540], [72.8, 33.7]];
+    expect(fitZoom(box(20), 33.7, 250, 18)).toBe(18);
+    expect(fitZoom(box(400), 33.7, 250, 18)).toBeLessThan(16);
   });
 });

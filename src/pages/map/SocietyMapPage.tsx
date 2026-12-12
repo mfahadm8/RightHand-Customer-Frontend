@@ -123,7 +123,7 @@ const SocietyMapPage = () => {
         </div>
       </div>
       <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {picked ? <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => (window.location.hash = "make")} />
+        {picked ? <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => (window.location.hash = "make")} onClose={() => setFocus({ key: Date.now(), clear: true })} />
           : <p className="py-1 text-xs text-neutral-500">{t("map.tap")}</p>}
         <details data-testid="map-key">
           <summary className={sheetRow}>{t("map.key")}</summary>
