@@ -42,12 +42,14 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
     if (!box.current) return;
     const ctrl = new AbortController();
     const own = `${plot.block}-${plot.plot_no}`;
-    const map = L.map(box.current, { zoomControl: false, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, START_ZOOM);
+    const whole = !plot.code; // spec 0050: the whole society, no plot of the buyer's own
+    const map = L.map(box.current, { zoomControl: whole, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
     map.attributionControl.setPrefix(false);
     // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills, and weak signal needs
     // fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
     L.tileLayer(LIVE, { maxNativeZoom: 17, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
-    const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false }).addTo(map);
+    const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false });
+    if (!whole) marker.addTo(map);
     let pinned = plot.code;
     /** Spec 0047: only the tiles on screen are drawn; a tile's rows stay in memory once fetched. */
     const drawn = new Map<string, { group: L.LayerGroup; rows: Row[] }>();
@@ -65,11 +67,13 @@ export default function MapCanvas({ plot, onPick, onFail, home }: Props) {
     const pick = (r: Row | null) => {
       pinned = r?.c ?? plot.code;
       marker.setLatLng(r ? r.mid : plot.centroid).setIcon(pin(r ? `${r.b}-${r.n}` : own));
+      if (r) marker.addTo(map);
+      else if (whole) marker.remove();
       onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid) } : null);
       relabel();
     };
     goHome.current = () => {
-      map.setView(plot.centroid, START_ZOOM);
+      map.setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
       pick(null);
     };
     const add = (url: string, plots: MapPlot[]) => {

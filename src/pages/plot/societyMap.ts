@@ -154,3 +154,16 @@ export function prefetchMap(mapUrl: string | null | undefined, [lat, lng]: [numb
   if (idle) idle(go, { timeout: 3000 });
   else setTimeout(go, 1500);
 }
+
+/** Spec 0050: where the whole society map opens, the middle of its plot tiles (else its landmarks). */
+export function centreOf(index: Pick<MapIndex, "zoom" | "tiles" | "landmarks">): [number, number] | null {
+  const n = 2 ** index.zoom;
+  if (index.tiles.length) {
+    const x = index.tiles.reduce((a, t) => a + t.x + 0.5, 0) / index.tiles.length;
+    const y = index.tiles.reduce((a, t) => a + t.y + 0.5, 0) / index.tiles.length;
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
+    return [lat, (x / n) * 360 - 180];
+  }
+  const l = index.landmarks;
+  return l.length ? [l.reduce((a, m) => a + m.lat, 0) / l.length, l.reduce((a, m) => a + m.lng, 0) / l.length] : null;
+}

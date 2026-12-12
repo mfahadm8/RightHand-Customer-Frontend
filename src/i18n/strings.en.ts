@@ -74,6 +74,8 @@ export const en = {
   "plot.ground.title": "Ground: valley or filled?",
   "plot.ground.change": "Ground level change, 2000 to about 2013: {m} m",
   "plot.ground.source": "From NASA and Copernicus elevation surveys (about 30 m detail). Check soil on site before building.",
+  "map.tap": "Tap any plot to see its number and get directions. Zoom in to see every number.",
+  "map.notFound": "This society map is not available.",
   "plot.map.open": "See the whole {society} map",
   "plot.map.title": "{society} map",
   "plot.map.close": "Close map",
