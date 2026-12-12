@@ -164,6 +164,9 @@ export const en = {
   "loc.finding": "Finding where you are…",
   "loc.far": "This plot is {km} from you (straight line)",
   "loc.hide": "Hide",
+  "loc.shared": "Your area (about 1 km) is shared with the dealer who sent this link.",
+  "loc.private": "Your location stays on your phone.",
+  "loc.privacy": "Privacy",
 } as const;
 
 export type StringKey = keyof typeof en;

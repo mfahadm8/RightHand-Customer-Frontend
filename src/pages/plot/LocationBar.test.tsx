@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("location banner (spec 0051)", () => {
   it("never asks for the location until the buyer taps, then shows the distance and sends a rounded point", () => {
-    render(<LocationBar to={plot} t={t} />);
+    render(<LocationBar to={plot} t={t} dealer />);
     expect(getCurrentPosition).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "See how far this plot is from you" }));
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
@@ -38,20 +38,37 @@ describe("location banner (spec 0051)", () => {
   });
 
   it("hides on deny and stays hidden for the session, without asking", () => {
-    render(<LocationBar to={plot} t={t} />);
+    render(<LocationBar to={plot} t={t} dealer />);
     fireEvent.click(screen.getByRole("button", { name: "See how far this plot is from you" }));
     const [, denied] = getCurrentPosition.mock.calls[0] as [unknown, () => void];
     act(() => denied());
     expect(screen.queryByTestId("location-bar")).toBeNull();
     cleanup();
-    render(<LocationBar to={plot} t={t} />);
+    render(<LocationBar to={plot} t={t} dealer />);
     expect(screen.queryByTestId("location-bar")).toBeNull();
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(urls).toHaveLength(0);
   });
 
+  it("on a dealer's link, says the area is shared with that dealer and links the privacy page", () => {
+    render(<LocationBar to={plot} t={t} dealer />);
+    expect(screen.getByTestId("location-notice").textContent).toBe("Your area (about 1 km) is shared with the dealer who sent this link. Privacy");
+    expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("https://righthand.pk/privacy");
+  });
+
+  it("without a dealer, says the location stays on the phone and sends no loc", () => {
+    render(<LocationBar to={plot} t={t} dealer={false} />);
+    expect(screen.getByTestId("location-notice").textContent).toBe("Your location stays on your phone.");
+    expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See how far this plot is from you" }));
+    const [ok] = getCurrentPosition.mock.calls[0] as [(p: { coords: { latitude: number; longitude: number } }) => void];
+    act(() => ok({ coords: { latitude: 33.6844123, longitude: 73.0478987 } }));
+    expect(screen.getByRole("status").textContent).toBe("This plot is 27.7 km from you (straight line)");
+    expect(urls).toHaveLength(0);
+  });
+
   it("the close button hides it for the session", () => {
-    render(<LocationBar to={plot} t={t} />);
+    render(<LocationBar to={plot} t={t} dealer />);
     fireEvent.click(screen.getByRole("button", { name: "Hide" }));
     expect(screen.queryByTestId("location-bar")).toBeNull();
     expect(sessionStorage.getItem("rh-loc-off")).toBe("1");

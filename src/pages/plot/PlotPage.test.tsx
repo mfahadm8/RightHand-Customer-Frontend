@@ -174,7 +174,7 @@ describe("PlotPage, Gold extras (spec 0049)", () => {
 });
 
 describe("PlotPage, buyer insights (spec 0051)", () => {
-  it("shows the location bar, and sends then and now, possession and a reshare with a child code", async () => {
+  it("shows the location bar, and sends then and now and possession; a page with no code reshares the plain link", async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { share, geolocation: { getCurrentPosition: vi.fn() } }));
     env.fetchMock.mockResolvedValue(ok(snapshot));
@@ -184,9 +184,11 @@ describe("PlotPage, buyer insights (spec 0051)", () => {
     fireEvent.change(screen.getByRole("slider"), { target: { value: "30" } });
     fireEvent.click(screen.getByTestId("share-page"));
     const { url } = share.mock.calls[0][0] as { url: string };
-    const c = new URL(url).searchParams.get("r") ?? "";
-    expect(c).toMatch(/^[0-9A-Za-z]{4}$/); // the test page has no code of its own
-    await waitFor(() => expect(env.beacons.some((u) => u.includes(`k=share&`) && u.endsWith(`&c=${c}`))).toBe(true));
+    expect(new URL(url).searchParams.has("r")).toBe(false); // the test page has no code of its own
+    expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("https://righthand.pk/privacy");
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    await Promise.resolve();
+    expect(env.beacons.some((u) => u.includes("k=share&"))).toBe(false);
     expect(env.beacons.some((u) => u.startsWith("/e.gif?k=possession&p=FH-C-14&"))).toBe(true);
     expect(env.beacons.some((u) => u.startsWith("/e.gif?k=then_now&p=FH-C-14&"))).toBe(true);
   });

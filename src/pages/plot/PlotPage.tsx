@@ -72,7 +72,7 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
   );
 };
 
-const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
+const Plot = ({ plot, t, locale, dealer }: { plot: PlotSnapshot; t: Translate; locale: string; dealer: boolean }) => {
   const [then, setThen] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
   // The map gets its own history entry, so Android's back button closes it instead of leaving
@@ -90,7 +90,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
   return (
     <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
-      <LocationBar to={plot.centroid} t={t} />
+      <LocationBar to={plot.centroid} t={t} dealer={dealer} />
       <div className="flex items-start gap-2">
         <div className="min-w-0">
         <h1 className="text-3xl font-bold leading-tight">{t("plot.title", { no: `${plot.block}-${plot.plot_no}` })}</h1>
@@ -106,7 +106,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
           </button>
         )}
       </div>
-      {mapOpen && <MapDialog plot={plot} t={t} onClose={closeMap} />}
+      {mapOpen && <MapDialog plot={plot} t={t} dealer={dealer} onClose={closeMap} />}
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
       <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
@@ -150,11 +150,13 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   );
 };
 
-/** Spec 0051: the buyer reshares this page with a child code under theirs (sent once shared). */
+/** Spec 0051: the buyer reshares this page with a child code under theirs (sent once shared).
+ * A page that came without a code shares the plain link and sends no `share`. */
 function sharePage(title: string) {
   const c = childCode(), url = shareUrl(window.location.href, c);
-  if (!navigator.share) return (send("share", { c }), void window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener"));
-  navigator.share({ title, url }).then(() => send("share", { c }), () => {});
+  const shared = () => c && send("share", { c });
+  if (!navigator.share) return (shared(), void window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener"));
+  navigator.share({ title, url }).then(shared, () => {});
 }
 
 /** Dealer plot link, /p/:code/:handle (spec 0021). Static snapshot, no login, no API. */
@@ -190,7 +192,7 @@ const PlotPage = () => {
             <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
               <MakeImages plot={plot} t={t} locale={locale} />
             </Suspense>
-          ) : <Plot plot={plot} t={t} locale={locale} />}
+          ) : <Plot plot={plot} t={t} locale={locale} dealer={handle !== ""} />}
           <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
             <button type="button" onClick={() => sharePage(t("plot.title", { no: `${plot.block}-${plot.plot_no}` }))} data-testid="share-page"
               className="mb-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 bg-white text-sm font-bold text-neutral-900">

@@ -166,4 +166,7 @@ export const urLatn: Strings = {
   "loc.finding": "Aap ki jagah dhoond rahe hain…",
   "loc.far": "Yeh plot aap se {km} door hai (seedhi lakeer mein)",
   "loc.hide": "Band karein",
+  "loc.shared": "Aap ka ilaqa (taqreeban 1 km) us dealer ke saath share hota hai jis ne yeh link bheja.",
+  "loc.private": "Aap ki location aap ke phone par hi rehti hai.",
+  "loc.privacy": "Privacy",
 };

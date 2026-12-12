@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useLang } from "@/i18n/useLang";
-import { send, sendOpen } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
@@ -66,9 +65,8 @@ const SocietyMapPage = () => {
   }, [society, t]);
 
   const index = state.kind === "ready" ? state.index : null;
-  // Spec 0051: `p` is the plot a shared link names, if any; the public map has no dealer (`d`).
-  useEffect(() => (index ? sendOpen({ p: new URLSearchParams(window.location.search).get("plot") ?? undefined }) : undefined), [index]);
-  const onPick = useCallback((p: Picked | null) => (p?.code && send("plot", { p2: p.code }), setPicked(p)), []);
+  // Spec 0051: no events here. The public map has no dealer (`d`), and the backend counts no event
+  // without one; the plot page's own map (with `d`) still sends them.
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
@@ -100,7 +98,7 @@ const SocietyMapPage = () => {
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
             <Suspense fallback={<p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white">{t("plot.map.loading")}</p>}>
-              <MapCanvas plot={state.plot} onPick={onPick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
+              <MapCanvas plot={state.plot} onPick={setPicked} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
             </Suspense>
           </ErrorBoundary>
         )}

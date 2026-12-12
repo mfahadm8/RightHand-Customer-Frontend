@@ -5,7 +5,9 @@ type Fields = Record<string, Value>;
 
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const CHANNELS = ["wa", "st", "fb", "ig", "qr", "copy", "grp"];
-const CODE = /^[0-9A-Za-z]{1,12}(\.[0-9A-Za-z]{4}){0,8}$/;
+/** A dealer code is 6 base62 chars; each reshare adds `.xxxx`, at most 3 levels (as the backend parses). */
+const CODE = /^[0-9A-Za-z]{6}(\.[0-9A-Za-z]{4}){0,3}$/;
+const MAX_LEVELS = 3;
 const MARKS = [15, 60, 180, 600];
 
 export const randomCode = (n: number) => Array.from({ length: n }, () => B62[Math.floor(Math.random() * 62)]).join("");
@@ -38,12 +40,17 @@ export const sendOnce = (k: string, extra?: Fields) => void (sent.has(k) || (sen
 
 export const roundLL = ([lat, lng]: [number, number]) => `${lat.toFixed(2)},${lng.toFixed(2)}`;
 
-/** A reshare's code: `<parent>.<4 base62>`, or 4 base62 when the page came without a code. */
-export const childCode = (parent = visit.r) => (parent ? `${parent}.${randomCode(4)}` : randomCode(4));
+/** A reshare's code: `<parent>.<4 base62>`; the same code once the parent is 3 levels deep;
+ * "" when the page came without a code (the plain link goes out, no `share` event). */
+export function childCode(parent = visit.r) {
+  if (!CODE.test(parent)) return "";
+  return parent.split(".").length > MAX_LEVELS ? parent : `${parent}.${randomCode(4)}`;
+}
 /** The page's own link with `r=<child>`; the channel it goes out on is unknown, so `s` is dropped. */
 export function shareUrl(href: string, c: string) {
   const u = new URL(href);
-  u.searchParams.set("r", c);
+  if (c) u.searchParams.set("r", c);
+  else u.searchParams.delete("r");
   u.searchParams.delete("s");
   u.hash = "";
   return u.toString();

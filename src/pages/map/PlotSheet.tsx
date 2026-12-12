@@ -7,7 +7,6 @@ import type { Translate } from "@/i18n/i18n";
 import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
-import { send } from "@/tracking/beacon";
 import LocationBar from "@/pages/plot/LocationBar";
 import { nearest, sheetRow, snapshotOf } from "./societyIndex";
 
@@ -37,7 +36,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           <p className="font-bold">{t("plot.title", { no: picked.name })}</p>
           {picked.size && <p className="text-xs text-neutral-500">{picked.size}</p>}
         </div>
-        <a href={picked.go} target="_blank" rel="noopener noreferrer" data-testid="map-directions" onClick={() => send("dir")}
+        <a href={picked.go} target="_blank" rel="noopener noreferrer" data-testid="map-directions"
           className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 px-3 text-sm font-bold">
           <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
         </a>
@@ -46,7 +45,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
         </button>
       </div>
       {open && (<>
-      {picked.ll && <div className="pt-1"><LocationBar to={picked.ll} t={t} /></div>}
+      {picked.ll && <div className="pt-1"><LocationBar to={picked.ll} t={t} dealer={false} /></div>}
       {near.length > 0 && (
         <details data-testid="map-nearby">
           <summary className={sheetRow}>{t("plot.nearby")}</summary>

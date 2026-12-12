@@ -13,13 +13,15 @@ const MapCanvas = lazy(() => import("./MapCanvas"));
 interface Props {
   plot: PlotSnapshot;
   t: Translate;
+  /** The page came from a dealer's link (`d`): only then may the location point be sent. */
+  dealer: boolean;
   /** Left out on the whole-society page (spec 0050): nothing to close back to. */
   onClose?: () => void;
 }
 
 /** The full-screen map dialog: shows at once (header, loading, close), traps focus, locks the
  * page behind it, and gives focus back to the map icon when it closes. */
-export default function MapDialog({ plot, t, onClose }: Props) {
+export default function MapDialog({ plot, t, dealer, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -85,7 +87,7 @@ export default function MapDialog({ plot, t, onClose }: Props) {
           </button>
         )}
       </div>
-      {picked?.ll && <div className="bg-white px-4 pt-2"><LocationBar to={picked.ll} t={t} /></div>}
+      {picked?.ll && <div className="bg-white px-4 pt-2"><LocationBar to={picked.ll} t={t} dealer={dealer} /></div>}
       <div className="flex items-center gap-2 bg-white px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="min-w-0">
           {(picked || plot.code) && <p className="font-bold">{t("plot.title", { no: picked?.name ?? `${plot.block}-${plot.plot_no}` })}</p>}

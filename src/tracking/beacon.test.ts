@@ -35,6 +35,13 @@ describe("buyer page events (spec 0051)", () => {
     expect(b.visitFrom("?r=Ab12Cd.x9").r).toBe("");
   });
 
+  it("accepts r only as 6 base62 chars plus up to 3 `.xxxx` levels", async () => {
+    const b = await load();
+    for (const ok of ["Ab12Cd", "Ab12Cd.x9Yz", "Ab12Cd.x9Yz.0000.zzzz"]) expect(b.visitFrom(`?r=${ok}`).r).toBe(ok);
+    for (const bad of ["x9Yz", "Ab12C", "Ab12Cde", "Ab12Cd.x9Yz.0000.zzzz.AAAA", "Ab12Cd.", "Ab12Cd.x9Y!", "Ab12Cd..x9Yz"])
+      expect(b.visitFrom(`?r=${encodeURIComponent(bad)}`).r).toBe("");
+  });
+
   it("rounds a location to 2 decimals on the phone", async () => {
     const b = await load();
     expect(b.roundLL([33.71499, 72.995])).toBe("33.71,73.00");
@@ -70,12 +77,15 @@ describe("buyer page events (spec 0051)", () => {
     expect(urls.filter((u) => u.includes("k=then_now"))).toHaveLength(1);
   });
 
-  it("a reshare gets a child code under the page's code, or 4 characters without one", async () => {
+  it("a reshare gets a child code under the page's code; no code without one; the same code at 3 levels", async () => {
     const b = await load("?r=Ab12Cd&s=wa");
     expect(b.childCode()).toMatch(/^Ab12Cd\.[0-9A-Za-z]{4}$/);
-    expect(b.childCode("")).toMatch(/^[0-9A-Za-z]{4}$/);
+    expect(b.childCode("Ab12Cd.x9Yz.0000")).toMatch(/^Ab12Cd\.x9Yz\.0000\.[0-9A-Za-z]{4}$/);
+    expect(b.childCode("Ab12Cd.x9Yz.0000.zzzz")).toBe("Ab12Cd.x9Yz.0000.zzzz");
+    expect(b.childCode("")).toBe("");
+    expect((await load()).childCode()).toBe("");
     const url = b.shareUrl("https://righthand.pk/p/FH-C-14/test-estate/?r=Ab12Cd&s=wa&lang=ur-Latn#make", "Ab12Cd.x9Yz");
     expect(url).toBe("https://righthand.pk/p/FH-C-14/test-estate/?r=Ab12Cd.x9Yz&lang=ur-Latn");
-    expect((await load()).childCode()).toMatch(/^[0-9A-Za-z]{4}$/);
+    expect(b.shareUrl("https://righthand.pk/p/FH-C-14/test-estate/?s=wa", "")).toBe("https://righthand.pk/p/FH-C-14/test-estate/");
   });
 });
