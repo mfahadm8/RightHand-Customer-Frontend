@@ -35,7 +35,7 @@ const day = (iso: string, locale: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 
 /** The dealer's name and number, pinned on top: the first thing a buyer (or a rival) sees. */
-const DealerBar = ({ business, plot, t }: { business: NonNullable<PlotSnapshot["business"]>; plot: PlotSnapshot; t: Translate }) => {
+export const DealerBar = ({ business, society, t }: { business: NonNullable<PlotSnapshot["business"]>; society: string; t: Translate }) => {
   const { name, phone, phone_display: shown, logo_url: logo } = business;
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-neutral-900 px-4 py-2.5 text-white">
@@ -43,7 +43,7 @@ const DealerBar = ({ business, plot, t }: { business: NonNullable<PlotSnapshot["
         : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary-500 font-bold text-neutral-900">{name.slice(0, 2).toUpperCase()}</span>}
       <div className="min-w-0">
         <p className="truncate font-bold leading-tight">{name}</p>
-        <p className="text-xs text-neutral-200">{t("plot.dealerOf", { society: plot.society })}</p>
+        <p className="text-xs text-neutral-200">{t("plot.dealerOf", { society })}</p>
       </div>
       <a href={`tel:${phone}`} aria-label={t("plot.callLabel", { name, phone: shown })} className="ms-auto flex min-h-11 flex-col items-end justify-center">
         <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><Phone aria-hidden="true" className="h-4 w-4" />{shown}</span>
@@ -107,6 +107,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
       <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
+      <p className="text-xs font-bold text-neutral-900">{t("plot.notFileCheck")}</p>
       <p className="text-xs text-neutral-500">
         {versions[then] && `${t("plot.dragHint", { year: versions[then].date.slice(0, 4) })} `}
         <span className="text-neutral-500">Imagery © {plot.imagery.attribution}</span>
@@ -174,7 +175,7 @@ const PlotPage = () => {
       )}
       {plot && (
         <>
-          {plot.business ? <DealerBar business={plot.business} plot={plot} t={t} /> : plot.paused && (
+          {plot.business ? <DealerBar business={plot.business} society={plot.society} t={t} /> : plot.paused && (
             <p role="status" className="bg-neutral-200 px-4 py-3 text-sm font-bold text-neutral-900">{t("plot.paused")}</p>
           )}
           {making ? (
@@ -183,8 +184,13 @@ const PlotPage = () => {
             </Suspense>
           ) : <Plot plot={plot} t={t} locale={locale} />}
           <footer className="mx-4 mt-5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
-            <p>{t("plot.madeWith")}</p>
-            <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
+            {plot.business && plot.my_plots && (
+              <a href={`/d/${handle}/`} className="mb-3 flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-neutral-900 bg-white text-sm font-bold text-neutral-900">{t("plot.allMine")}</a>
+            )}
+            {plot.mark === "paid" ? <p>{t("plot.mapBy")}</p> : (<>
+              <p>{t("plot.madeWith")}</p>
+              <a href={DEALER_SIGNUP_URL} className="inline-flex min-h-11 items-center font-bold text-neutral-900 underline">{t("plot.getYours")}</a>
+            </>)}
             <LanguageSwitch lang={lang} label={t("lang.switchTo")} ariaLabel={t("lang.switchLabel")} onChange={setLang} />
           </footer>
           {(plot.business || plot.directions) && <div className="fixed inset-x-0 bottom-0 bg-neutral-50 px-4 shadow-[0_-1px_8px_rgb(0_0_0/0.08)] pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

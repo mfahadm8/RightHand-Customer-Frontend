@@ -19,6 +19,8 @@ const lazyLegal: LegalPages = {
 
 /** Dealer plot links (spec 0021): their own chunk, so a listing link does not ship them. */
 const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
+/** Spec 0048: a Gold dealer's live plots in one link. */
+const MyPlotsPage = lazy(() => import("@/pages/dealer/MyPlotsPage"));
 
 /** The 360 tour page stays off until VITE_TOURS_ENABLED is "true" (Fahad 2026-12-07). */
 const TourPage = TOURS_ENABLED ? lazy(() => import("@/pages/tour/TourPage")) : null;
@@ -31,6 +33,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/data-deletion" element={<legal.Privacy />} />
       <Route path="/l/:slug" element={<ListingPage />} />
       <Route path="/p/:code/:handle" element={<PlotPage />} />
+      <Route path="/d/:handle" element={<MyPlotsPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<Navigate to="/privacy" replace />} />
     </Routes>
