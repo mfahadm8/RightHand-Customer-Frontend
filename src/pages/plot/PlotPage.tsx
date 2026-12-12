@@ -94,7 +94,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
         <p className="text-sm text-neutral-500">
           {plot.street ? t("plot.place", { street: plot.street, block: plot.block, society: plot.society }) : t("plot.placeNoStreet", { block: plot.block, society: plot.society })}
         </p>
-        {plot.number_inferred && <p className="text-sm font-bold text-primary-700">{t("plot.numberInferred")}</p>}
+        {plot.number_inferred && <p className="text-xs text-neutral-500">{t("plot.numberInferred")}</p>}
         </div>
         {isMapUrl(plot.map_url) && (
           <button type="button" onClick={openMap} aria-label={t("plot.map.open", { society: plot.society })} data-testid="open-map"
