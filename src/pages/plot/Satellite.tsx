@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PlotSnapshot } from "./plotData";
-import { outlinePoints, tilesFor } from "./tiles";
+import { fitZoom, outlinePoints, tilesFor } from "./tiles";
 import { ESRI_KEY } from "../../config/site";
 
 /** Today's Esri imagery, licensed through our ArcGIS key when set; the snapshot's tile_url serves the dated Wayback releases. */
@@ -16,14 +16,23 @@ interface ViewProps {
   h: number;
 }
 
+/** Deepest zoom with tiles here: today's imagery stops at 18 ("Map data not yet available" at 19)
+ * and older Wayback releases at 17 (404 at 18), so deeper views upscale those tiles. */
+const MAX_LIVE = 18;
+const MAX_RELEASE = 17;
+
 /** One dated view: the tiles around the plot and its outline. Images load lazily. */
 export function SatView({ plot, release, zoom, w, h }: ViewProps) {
   const template = release === null ? LIVE : plot.imagery.tile_url.replace("{release}", String(release));
+  const z = Math.min(zoom, release === null ? MAX_LIVE : MAX_RELEASE);
+  const s = 2 ** (zoom - z), vw = w / s, vh = h / s;
   return (
     <div className="absolute inset-0 overflow-hidden bg-neutral-700">
-      {tilesFor(template, plot.centroid, zoom, w, h).map((tile) => (
-        <img key={tile.url} src={tile.url} alt="" loading="lazy" width={256} height={256} className="absolute max-w-none" style={{ left: tile.left, top: tile.top }} />
-      ))}
+      <div className="absolute left-0 top-0" style={{ width: vw, height: vh, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+        {tilesFor(template, plot.centroid, z, vw, vh).map((tile) => (
+          <img key={tile.url} src={tile.url} alt="" loading="lazy" width={256} height={256} className="absolute max-w-none" style={{ left: tile.left, top: tile.top }} />
+        ))}
+      </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
         <polygon points={outlinePoints(plot.outline, plot.centroid, zoom, w, h)} fill="rgb(220 66 95 / 0.15)" stroke="#dc425f" strokeWidth="3" />
       </svg>
@@ -45,14 +54,15 @@ interface CompareProps {
 export function Compare({ plot, then, labels }: CompareProps) {
   const [split, setSplit] = useState(50);
   const old = plot.imagery.versions[then];
+  const zoom = fitZoom(plot.outline, plot.centroid[0], H, 18); // a big commercial site fits too
   return (
     // Always left to right: "then" is on the left in every language, so the drag follows the finger.
     <div dir="ltr" className="relative mx-auto h-[250px] max-w-[358px] overflow-hidden rounded-xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-900">
-      <SatView plot={plot} release={null} zoom={19} w={W} h={H} />
+      <SatView plot={plot} release={null} zoom={zoom} w={W} h={H} />
       {old && (
         <div className="absolute inset-y-0 left-0 overflow-hidden border-r-[3px] border-white" style={{ width: `${split}%` }}>
           <div className="absolute inset-y-0 left-0" style={{ width: W }}>
-            <SatView plot={plot} release={old.release} zoom={19} w={W} h={H} />
+            <SatView plot={plot} release={old.release} zoom={zoom} w={W} h={H} />
           </div>
         </div>
       )}

@@ -34,6 +34,8 @@ export interface Focus {
   block?: boolean;
   bounds?: [number, number][];
   at?: { ll: [number, number]; name: string; size?: string; code?: string };
+  /** Drop the picked plot (the sheet's close button). */
+  clear?: boolean;
 }
 
 interface Props {
@@ -178,6 +180,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       for (const d of drawn.values()) d.group.eachLayer((l) => (l as L.Polygon).options.fillColor !== "#c42f4b" && (l as L.Polygon).setStyle({ fillOpacity: fade.current }));
     };
     goTo.current = (f: Focus) => {
+      if (f.clear) return pick(null);
       // A block opens at plot zoom (its plots drawn); "All blocks" shows the outlines.
       if (f.bounds?.length) map.fitBounds(L.latLngBounds(f.bounds), { padding: [16, 16], maxZoom: 17, animate: false });
       if (f.bounds?.length && f.block && map.getZoom() < PLOT_ZOOM) map.setZoom(PLOT_ZOOM);
