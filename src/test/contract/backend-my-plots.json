@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "business": {"name": "Test Estate", "phone": "+920000000000", "phone_display": "0300 0000000", "logo_url": null, "whatsapp_url": "https://wa.me/920000000000"},
+  "society": "Faisal Hills",
+  "updated": "2026-12-12",
+  "plots": [
+    {"code": "L12", "block": "C Block", "size": "10 marla", "deal": "sale", "features": ["corner"], "confirmed": "2026-12-11", "wa": "https://wa.me/920000000000?text=Hi%2C%20I%27m%20interested%20in%20L12"},
+    {"code": "L7", "block": "Executive Block", "size": "1 kanal", "deal": "sale", "features": [], "confirmed": "2026-10-01", "wa": "https://wa.me/920000000000?text=Hi%2C%20I%27m%20interested%20in%20L7"},
+    {"code": "L9", "block": "A Block", "size": "5 marla", "deal": "sale", "features": [], "confirmed": "2026-12-01", "wa": "https://evil.example/L9"}
+  ]
+}

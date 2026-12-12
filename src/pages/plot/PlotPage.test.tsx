@@ -145,3 +145,28 @@ describe("PlotPage (spec 0021)", () => {
     expect(await screen.findByText("This plot link isn't available")).toBeTruthy();
   });
 });
+
+describe("PlotPage, Gold extras (spec 0049)", () => {
+  it("says the picture is not a file or ownership check, under then and now", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    expect(await screen.findByText("Not a file or ownership check.")).toBeTruthy();
+  });
+
+  it("a Gold page links to all the dealer's plots and drops the RightHand pitch for a neutral line", async () => {
+    env.fetchMock.mockResolvedValue(ok({ ...snapshot, mark: "paid", my_plots: true }));
+    renderAt();
+    const all = await screen.findByRole("link", { name: /See all my plots/ });
+    expect(all.getAttribute("href")).toBe("/d/test-estate-abc123/");
+    expect(screen.getByText("Map by righthand.pk")).toBeTruthy();
+    expect(screen.queryByText("Plot page made with RightHand.")).toBeNull();
+  });
+
+  it("a page without my_plots has no such link and keeps the pitch", async () => {
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("link", { name: /See all my plots/ })).toBeNull();
+    expect(screen.getByText("Plot page made with RightHand.")).toBeTruthy();
+  });
+});
