@@ -140,7 +140,7 @@ const SocietyMapPage = () => {
       {making && snap && (
         <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">
           <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
-            <MakeImages plot={snap} t={t} locale={locale} />
+            <MakeImages plot={snap} t={t} locale={locale} back={t("map.back")} />
           </Suspense>
         </div>
       )}
