@@ -1,5 +1,9 @@
 /** Spec 0050: what the whole-society map needs from its index: block bounds and plot search. */
-import { getJsonOnce, type MapIndex } from "@/pages/plot/societyMap";
+import type { Translate } from "@/i18n/i18n";
+import type { StringKey } from "@/i18n/strings.en";
+import type { Picked } from "@/pages/plot/MapCanvas";
+import type { PlotSnapshot } from "@/pages/plot/plotData";
+import { getJsonOnce, metresBetween, type MapIndex } from "@/pages/plot/societyMap";
 import { search, shardOf, parseQuery, type PlotRow } from "./plotSearch";
 
 export interface Hit {
@@ -35,3 +39,26 @@ export async function searchPlots(index: Pick<MapIndex, "search">, query: string
   }));
   return search(rows, query, "", 12).map((r) => ({ c: r.c, n: r.n, b: r.b, s: (r as { size?: string }).size, ll: r.ll! }));
 }
+
+/** Spec 0050: the closest amenity of each kind to a plot, nearest first, in metres. */
+export function nearest(ll: [number, number], landmarks: MapIndex["landmarks"], max = 4) {
+  const rows = landmarks.map((m) => ({ ...m, m: metresBetween(ll, [m.lat, m.lng]) })).sort((a, b) => a.m - b.m);
+  return rows.filter((r, i) => rows.findIndex((x) => x.kind === r.kind) === i).slice(0, max);
+}
+
+/** The plot page's snapshot for a plot picked on the map, so its parts draw it unchanged. */
+export function snapshotOf(index: MapIndex, mapUrl: string, p: Picked): PlotSnapshot | null {
+  if (!p.code || !p.ll || !p.outline) return null;
+  return {
+    code: p.code, society: index.society.name, block: p.block ?? "", street: null, plot_no: p.no ?? "", size: p.size ?? null, dim: null,
+    features: [], distances_m: {}, centroid: p.ll, outline: p.outline, business: null, mark: "free", disclaimer: "", possession: null,
+    directions: null, map_url: mapUrl, imagery: (index as { imagery?: PlotSnapshot["imagery"] }).imagery ?? { tile_url: "", attribution: "Esri", versions: [] },
+  };
+}
+
+/** "MASJID" → "Masjid": the amenity names the share pictures print, for the map's key. */
+export const kindName = (t: Translate, kind: string) => {
+  const s = t(`plot.make.place.${kind}` as StringKey) ?? kind;
+  return s ? s.charAt(0) + s.slice(1).toLowerCase() : kind;
+};
+export const sheetRow = "flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-800";

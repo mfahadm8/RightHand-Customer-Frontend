@@ -20,6 +20,12 @@ export interface Picked {
   go: string;
   /** Spec 0050: the plot's size, when the plan gives one. */
   size?: string;
+  /** Spec 0050: the plot's middle, code, block, number and outline ([lng, lat]), once its tile is drawn. */
+  ll?: [number, number];
+  code?: string;
+  block?: string;
+  no?: string;
+  outline?: [number, number][];
 }
 
 /** Spec 0050: move the map to a block (bounds) or to one plot (searched); `key` changes each time. */
@@ -27,7 +33,7 @@ export interface Focus {
   key: number;
   block?: boolean;
   bounds?: [number, number][];
-  at?: { ll: [number, number]; name: string; size?: string };
+  at?: { ll: [number, number]; name: string; size?: string; code?: string };
 }
 
 interface Props {
@@ -70,8 +76,13 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false });
     if (!whole) marker.addTo(map);
     let pinned = plot.code;
+    let pending = "";
     /** Spec 0047: only the tiles on screen are drawn; a tile's rows stay in memory once fetched. */
     const drawn = new Map<string, { group: L.LayerGroup; rows: Row[] }>();
+    /** Spec 0050: the tapped or searched plot is outlined in red, like the buyer's own. */
+    const shapes = new Map<string, L.Polygon>();
+    const red = { color: "#c42f4b", weight: 3 };
+    const outline = () => shapes.forEach((s, c) => c !== plot.code && s.setStyle(c === pinned ? red : { color: "#ffffff", weight: 1 }));
     const labels = L.layerGroup().addTo(map);
     const relabel = () => {
       labels.clearLayers();
@@ -88,7 +99,8 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       marker.setLatLng(r ? r.mid : plot.centroid).setIcon(pin(r ? `${r.b}-${r.n}` : own));
       if (r) marker.addTo(map);
       else if (whole) marker.remove();
-      onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid), size: r.s } : null);
+      onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid), size: r.s, ll: r.mid, code: r.c, block: r.b, no: r.n, outline: r.o } : null);
+      outline();
       relabel();
     };
     goHome.current = () => {
@@ -100,12 +112,17 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       const group = L.layerGroup(rows.map((r) => {
         const mine = r.c === plot.code;
         // Spec 0050: the plan's colour for the plot's size, like the admin map; the buyer's own plot red.
-        return L.polygon(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
+        const shape = L.polygon(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), {
           color: mine ? "#c42f4b" : "#ffffff", weight: mine ? 3 : 1, fillColor: mine ? "#c42f4b" : r.fill ?? "#f0d9a6",
           fillOpacity: mine ? 0.3 : fade.current,
         }).on("click", () => r.n && pick(mine ? null : r));
+        shapes.set(r.c, shape);
+        return shape;
       })).addTo(map);
       drawn.set(url, { group, rows });
+      const found = pending && rows.find((r) => r.c === pending);
+      if (found) { pending = ""; pick(found); } // a searched plot gets its outline once its tile is drawn
+      outline();
       relabel();
       legend();
     };
@@ -129,6 +146,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       for (const [url, d] of drawn) {
         if (wanted.some((t) => t.url === url)) continue;
         d.group.remove();
+        d.rows.forEach((r) => shapes.delete(r.c));
         drawn.delete(url);
       }
       wanted.forEach(load);
@@ -165,9 +183,12 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       if (f.bounds?.length && f.block && map.getZoom() < PLOT_ZOOM) map.setZoom(PLOT_ZOOM);
       if (!f.at) return;
       map.setView(f.at.ll, LABEL_ZOOM);
-      pinned = "";
+      pinned = pending = f.at.code ?? "";
       marker.setLatLng(f.at.ll).setIcon(pin(f.at.name)).addTo(map);
-      onPick({ name: f.at.name, go: directionsTo(f.at.ll), size: f.at.size });
+      onPick({ name: f.at.name, go: directionsTo(f.at.ll), size: f.at.size, ll: f.at.ll });
+      const there = [...drawn.values()].flatMap((d) => d.rows).find((r) => r.c === pending);
+      if (there) { pending = ""; pick(there); }
+      outline();
     };
     map.on("zoomstart", () => labels.clearLayers()); // numbers would be moved on every zoom frame
     map.on("moveend", () => (loadInView(), relabel()));

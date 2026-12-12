@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import shard from "@/test/fx/search-99.json";
-import { blockBounds, blockName, searchPlots } from "./societyIndex";
+import { blockBounds, blockName, nearest, searchPlots } from "./societyIndex";
 
 const index = {
   zoom: 16,
@@ -31,5 +31,14 @@ describe("whole society map (spec 0050)", () => {
     expect(hits[0].n.toUpperCase().replace(/[^0-9A-Z]/g, "")).toBe("99A");
     expect(hits[0].ll).toHaveLength(2);
     expect(await searchPlots(index, "zz")).toEqual([]);
+  });
+});
+
+describe("nearest", () => {
+  it("keeps the closest amenity of each kind, nearest first", () => {
+    const at = (kind: string, name: string, lat: number) => ({ kind, name, lat, lng: 72.8 });
+    const rows = nearest([33.7, 72.8], [at("mosque", "Far mosque", 33.71), at("park", "Park", 33.702), at("mosque", "Near mosque", 33.701), at("gate", "Gate", 33.72)], 2);
+    expect(rows.map((r) => r.name)).toEqual(["Near mosque", "Park"]);
+    expect(rows[0].m).toBeGreaterThan(100);
   });
 });
