@@ -1,17 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Navigation, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useLang } from "@/i18n/useLang";
 import { track } from "@/tracking/track";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
-import { centreOf, fetchIndex, type MapIndex } from "@/pages/plot/societyMap";
-import { blockBounds, blockName, searchPlots, type Hit } from "./societyIndex";
+import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
+import { isMaking } from "@/pages/plot/make/scene";
+import PlotSheet, { Dot } from "./PlotSheet";
+import { blockBounds, blockName, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
 const MapCanvas = lazy(() => import("@/pages/plot/MapCanvas"));
+const MakeImages = lazy(() => import("@/pages/plot/make/MakeImages")); // only when a picture is asked for
 
 type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotSnapshot } | { kind: "error" };
 const SAFE = /^[a-z0-9-]{1,60}$/;
@@ -19,9 +22,20 @@ const chip = (on: boolean) => `h-11 shrink-0 rounded-full px-3.5 text-sm font-se
 
 /** Spec 0050: the whole society map for anyone, `/map/<society>`: plot-number search, block
  * chips, the plan's colours with a strength slider, and a tapped plot's number, size and directions. */
+/** The URL fragment, kept current: `#make` opens the share pictures, "#" goes back (as on the plot page). */
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash;
+}
+
 const SocietyMapPage = () => {
   const { society = "" } = useParams();
-  const { lang, t, dir } = useLang();
+  const { lang, t, dir, locale } = useLang();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [picked, setPicked] = useState<Picked | null>(null);
   const [failed, setFailed] = useState(false);
@@ -54,6 +68,9 @@ const SocietyMapPage = () => {
 
   const index = state.kind === "ready" ? state.index : null;
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
+  const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
+  const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
+  const making = isMaking(useHash());
   useEffect(() => {
     if (!index) return;
     let live = true;
@@ -64,7 +81,7 @@ const SocietyMapPage = () => {
   if (state.kind === "loading") return <div className="p-4"><PageStatus busy title={t("plot.map.loading")} /></div>;
   if (state.kind === "error" || !index) return <div className="p-4"><PageStatus title={t("map.notFound")} /></div>;
   const goBlock = (b: string) => (setBlock(b), setFocus({ key: Date.now(), block: !!b, bounds: blockBounds(index, b) }));
-  const goPlot = (h: Hit) => (setQuery(""), setHits([]), setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s } }));
+  const goPlot = (h: Hit) => (setQuery(""), setHits([]), setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }));
 
   return (
     <div lang={lang} dir={dir} className="fixed inset-0 flex flex-col bg-neutral-900">
@@ -77,15 +94,15 @@ const SocietyMapPage = () => {
             </Suspense>
           </ErrorBoundary>
         )}
-        <div className="absolute inset-x-2 top-2 z-[500] flex flex-col gap-1.5 sm:max-w-md">
-          <label className="flex h-12 items-center gap-2 rounded-xl bg-white px-3 shadow">
+        <div className="absolute inset-x-2 top-2 z-[500] flex flex-col gap-1.5">
+          <label className="flex h-12 items-center gap-2 rounded-xl bg-white px-3 shadow sm:max-w-md">
             <Search aria-hidden="true" className="h-5 w-5 text-neutral-500" />
             <span className="sr-only">{t("map.search")}</span>
             <input value={query} onChange={(e) => setQuery(e.target.value)} inputMode="search" placeholder={t("map.search")}
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" data-testid="map-search" />
           </label>
           {query.trim() && (
-            <ul className="max-h-64 overflow-y-auto rounded-xl bg-white shadow" data-testid="map-hits">
+            <ul className="max-h-64 overflow-y-auto rounded-xl bg-white shadow sm:max-w-md" data-testid="map-hits">
               {hits.length === 0 && <li className="px-3 py-3 text-sm text-neutral-500">{t("map.noHits")}</li>}
               {hits.map((h) => (
                 <li key={h.c}>
@@ -97,7 +114,7 @@ const SocietyMapPage = () => {
               ))}
             </ul>
           )}
-          <nav aria-label={t("map.blocks")} className="flex gap-1.5 overflow-x-auto pb-1">
+          <nav aria-label={t("map.blocks")} hidden={!!query.trim()} className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap">
             <button type="button" aria-pressed={!block} onClick={() => goBlock("")} className={chip(!block)}>{t("map.allBlocks")}</button>
             {blocks.map((b) => (
               <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b)}</button>
@@ -105,35 +122,28 @@ const SocietyMapPage = () => {
           </nav>
         </div>
       </div>
-      <div className="flex items-center gap-3 bg-white px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="min-w-0 flex-1">
-          {picked ? (
-            <>
-              <p className="font-bold">{t("plot.title", { no: picked.name })}</p>
-              {picked.size && <p className="text-xs text-neutral-500">{picked.size}</p>}
-            </>
-          ) : <p className="text-xs text-neutral-500">{t("map.tap")}</p>}
-          {legend.length > 0 && (
-            <ul aria-label={t("map.colours")} className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-neutral-700">
-              {legend.map((l) => (
-                <li key={l.fill} className="flex items-center gap-1">
-                  <span aria-hidden="true" className="inline-block h-3 w-3 rounded-sm border border-neutral-300" style={{ background: l.fill }} />{l.label}
-                </li>
-              ))}
-            </ul>
-          )}
-          <label className="mt-1 flex items-center gap-2 text-xs text-neutral-600">
+      <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        {picked ? <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => (window.location.hash = "make")} />
+          : <p className="py-1 text-xs text-neutral-500">{t("map.tap")}</p>}
+        <details data-testid="map-key">
+          <summary className={sheetRow}>{t("map.key")}</summary>
+          <ul aria-label={t("map.colours")} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-700">
+            {legend.map((l) => <li key={l.fill} className="flex items-center gap-1"><Dot fill={l.fill} />{l.label}</li>)}
+            {kinds.map((k) => <li key={k} className="flex items-center gap-1"><Dot fill={KIND_COLOURS[k]} round />{kindName(t, k)}</li>)}
+          </ul>
+          <label className="mt-1 flex min-h-11 items-center gap-2 text-xs text-neutral-600">
             {t("map.colours")}
-            <input type="range" min={0} max={0.9} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-28" />
+            <input type="range" min={0} max={0.9} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-32" />
           </label>
-        </div>
-        {picked && (
-          <a href={picked.go} target="_blank" rel="noopener noreferrer" data-testid="map-directions"
-            className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 px-3 text-sm font-bold">
-            <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
-          </a>
-        )}
+        </details>
       </div>
+      {making && snap && (
+        <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">
+          <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
+            <MakeImages plot={snap} t={t} locale={locale} />
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 };

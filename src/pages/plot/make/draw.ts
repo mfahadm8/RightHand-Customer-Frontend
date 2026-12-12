@@ -1,6 +1,7 @@
 /** Spec 0036: one clean picture of the plot on the society plan, the way dealers crop the plan by
  * hand. The map is the whole picture; a short caption sits at its foot, above WhatsApp's reply bar. */
 import type { MapPlot } from "../societyMap";
+import type { PhotoTile } from "./photo";
 
 export type Size = "status" | "feed" | "square";
 type Ring = [number, number][];
@@ -23,7 +24,15 @@ export interface Scene {
   places: { kind: string; label: string; lat: number; lng: number }[];
   lines: Line[];
   brand: { text: string; logo: CanvasImageSource | null } | null;
+  /** Today's satellite tiles under the plan; none (offline) draws the plain plan. */
+  photo?: (PhotoTile & { img: CanvasImageSource })[];
 }
+
+/** How far the picture reaches from the plot, in metres, so the photo covers every corner. */
+export const reachOf = (size: Size) => {
+  const [W, H] = SIZES[size];
+  return Math.hypot(W / 2, H * 0.62) / SCALE[size] + 20;
+};
 
 const font = (g: CanvasRenderingContext2D, weight: number, px: number) => (g.font = `${weight} ${Math.round(px)}px ${FONT}`);
 
@@ -57,24 +66,39 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     return [W / 2 + (x * co - y * si) * scale, cy - (x * si + y * co) * scale];
   };
   const inside = ([x, y]: number[], m: number) => x > -m && x < W + m && y > -m && y < H + m;
-  g.fillStyle = "#ffffff"; // streets are the white between plots, as on the plan
+  const photo = !!s.photo?.length;
+  g.fillStyle = photo ? "#3a3a3a" : "#ffffff"; // no photo: streets are the white between plots, as on the plan
   g.fillRect(0, 0, W, H);
-  g.lineWidth = Math.max(0.6, scale * 0.35);
-  g.strokeStyle = "#8c8577";
+  for (const t of s.photo ?? []) { // each tile placed by three corners, so it turns with the plot
+    const [a, b, c] = [at(t.nw), at(t.ne), at(t.sw)];
+    g.setTransform((b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]);
+    g.drawImage(t.img, -0.5, -0.5, 257, 257); // half a pixel over, so no seams show between tiles
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.lineWidth = Math.max(1, scale * (photo ? 0.4 : 0.35));
+  g.strokeStyle = photo ? "rgba(255,255,255,.85)" : "#8c8577";
+  g.globalAlpha = photo ? 0.35 : 1; // the plan's colours over the photo, the photo still seen through
   for (const p of s.plots) {
     path(g, p.o, at);
     g.fillStyle = p.fill || "#f3f1ec";
     g.fill();
+  }
+  g.globalAlpha = 1;
+  for (const p of s.plots) {
+    path(g, p.o, at);
     g.stroke();
   }
-  font(g, 500, scale * 3.1);
-  g.fillStyle = "#3d3a35";
+  font(g, 600, scale * 3.1);
+  g.fillStyle = photo ? "#ffffff" : "#3d3a35";
   g.textAlign = "center";
   g.textBaseline = "middle";
+  g.shadowColor = "rgba(0,0,0,.85)";
+  g.shadowBlur = photo ? 6 : 0;
   for (const p of s.plots) {
     const m = at(mid(p.o));
     if (p.n && inside(m, 20)) g.fillText(p.n, m[0], m[1]);
   }
+  g.shadowBlur = 0;
   for (const a of s.places) {
     const [ax, ay] = at([a.lng, a.lat]), fillColour = AMENITY_FILL[a.kind];
     if (!fillColour || !inside([ax, ay], 60)) continue;
@@ -90,10 +114,10 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     g.fillText(a.label, x, y + 1);
   }
   path(g, s.own, at); // the plot, then a plain arrow from the side like a finger on the plan
-  g.fillStyle = "#e11d48";
+  g.fillStyle = photo ? "rgba(225,29,72,.55)" : "#e11d48";
   g.fill();
   g.lineWidth = 5;
-  g.strokeStyle = "#111";
+  g.strokeStyle = photo ? "#e11d48" : "#111";
   g.stroke();
   const [px, py] = at(mid(s.own)), r = Math.max(46, scale * 14);
   g.lineWidth = 7;
@@ -103,7 +127,9 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
   g.stroke();
   g.save();
   g.translate(px + r + 12, py);
-  g.fillStyle = "#111";
+  g.fillStyle = photo ? "#fff" : "#111";
+  g.shadowColor = "rgba(0,0,0,.8)";
+  g.shadowBlur = photo ? 10 : 0;
   g.beginPath();
   [[0, 0], [46, -30], [46, -12], [170, -12], [170, 12], [46, 12], [46, 30]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
@@ -112,7 +138,9 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
   g.save(); // north arrow, below Status's top bar
   g.translate(W - 70, Math.max(300, H * 0.16));
   g.rotate(-rot);
-  g.fillStyle = "#111";
+  g.fillStyle = photo ? "#fff" : "#111";
+  g.shadowColor = "rgba(0,0,0,.8)";
+  g.shadowBlur = photo ? 8 : 0;
   g.beginPath();
   [[0, -34], [14, 12], [0, 4], [-14, 12]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
@@ -120,6 +148,13 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
   font(g, 700, 24);
   g.fillText("N", 0, 36);
   g.restore();
+  if (photo) { // the imagery's credit, as on the map
+    font(g, 500, 20);
+    g.textAlign = "end";
+    g.fillStyle = "rgba(255,255,255,.8)";
+    g.fillText("Imagery © Esri", W - 20, Math.max(260, H * 0.16) - 60);
+    g.textAlign = "center";
+  }
 }
 
 function mid(ring: Ring): [number, number] {
