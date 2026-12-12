@@ -109,6 +109,13 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       map.setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
       pick(null);
     };
+    /** A searched plot, now drawn: outlined, and the view widened when it is bigger than the screen. */
+    const landed = (r: Row) => {
+      pending = "";
+      pick(r);
+      const s = shapes.get(r.c);
+      if (s && !map.getBounds().contains(s.getBounds())) map.fitBounds(s.getBounds(), { padding: [24, 24], maxZoom: LABEL_ZOOM, animate: false });
+    };
     const add = (url: string, plots: MapPlot[]) => {
       const rows = plots.map((p): Row => ({ ...p, b: blockOf(p.c, plot), mid: middle(p.o) }));
       const group = L.layerGroup(rows.map((r) => {
@@ -123,7 +130,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       })).addTo(map);
       drawn.set(url, { group, rows });
       const found = pending && rows.find((r) => r.c === pending);
-      if (found) { pending = ""; pick(found); } // a searched plot gets its outline once its tile is drawn
+      if (found) landed(found); // a searched plot gets its outline once its tile is drawn
       outline();
       relabel();
       legend();
@@ -190,7 +197,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       marker.setLatLng(f.at.ll).setIcon(pin(f.at.name)).addTo(map);
       onPick({ name: f.at.name, go: directionsTo(f.at.ll), size: f.at.size, ll: f.at.ll });
       const there = [...drawn.values()].flatMap((d) => d.rows).find((r) => r.c === pending);
-      if (there) { pending = ""; pick(there); }
+      if (there) landed(there);
       outline();
     };
     map.on("zoomstart", () => labels.clearLayers()); // numbers would be moved on every zoom frame

@@ -85,6 +85,7 @@ export const en = {
   "map.back": "Back to the map",
   "map.fold": "Fold the plot details",
   "map.unfold": "Show the plot details",
+  "map.closePlot": "Close plot details",
   "map.tap": "Tap any plot to see its number and get directions. Zoom in to see every number.",
   "map.notFound": "This society map is not available.",
   "notFound.title": "This link is not available",
