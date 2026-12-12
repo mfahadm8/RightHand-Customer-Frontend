@@ -10,7 +10,7 @@ import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
 import { isMaking } from "@/pages/plot/make/scene";
 import PlotSheet, { Dot } from "./PlotSheet";
-import { blockBounds, blockName, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
+import { blockBounds, blockName, findPlot, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
 const MapCanvas = lazy(() => import("@/pages/plot/MapCanvas"));
@@ -71,6 +71,14 @@ const SocietyMapPage = () => {
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
   const making = isMaking(useHash());
+  // A shared link (`?plot=<code>`, from righthand.pk's Share and Open map) opens on that plot.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("plot");
+    if (!index || !code) return;
+    let live = true;
+    findPlot(index, code).then((h) => live && h && setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }), () => {});
+    return () => { live = false; };
+  }, [index]);
   useEffect(() => {
     if (!index) return;
     let live = true;
