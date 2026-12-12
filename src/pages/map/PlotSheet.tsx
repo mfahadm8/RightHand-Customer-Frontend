@@ -39,7 +39,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 px-3 text-sm font-bold">
           <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
         </a>
-        <button type="button" onClick={onClose} aria-label={t("plot.map.close")} data-testid="map-close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
+        <button type="button" onClick={onClose} aria-label={t("map.closePlot")} data-testid="map-close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
