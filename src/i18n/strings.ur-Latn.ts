@@ -84,6 +84,7 @@ export const urLatn: Strings = {
   "map.key": "Naqshay ki key",
   "map.history": "Pehle aur ab",
   "map.share": "Tasveer share karein",
+  "map.back": "Naqshay par wapas",
   "map.tap": "Kisi bhi plot par tap karein, us ka number aur raasta mil jaye ga. Zoom karein to sab numbers dikhein ge.",
   "map.notFound": "Is society ka naqsha maujood nahin.",
   "notFound.title": "Yeh link maujood nahin",

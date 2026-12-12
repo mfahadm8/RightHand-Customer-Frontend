@@ -75,7 +75,7 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
   return out;
 }
 
-export default function MakeImages({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) {
+export default function MakeImages({ plot, t, locale, back = t("plot.make.back") }: { plot: PlotSnapshot; t: Translate; locale: string; back?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function MakeImages({ plot, t, locale }: { plot: PlotSnapshot; t:
           </ul>
         </>
       )}
-      <a href="#" className="inline-flex min-h-11 items-center text-sm font-bold underline">{t("plot.make.back")}</a>
+      <a href="#" className="inline-flex min-h-11 items-center text-sm font-bold underline">{back}</a>
     </main>
   );
 }
