@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { decode, directionsTo, fetchIndex, fetchTile, indexUrl, isMapUrl, km, middle, tileOf, tilesInView, type MapIndex } from "./societyMap";
+import { centreOf, decode, directionsTo, fetchIndex, fetchTile, indexUrl, isMapUrl, km, middle, tileOf, tilesInView, type MapIndex } from "./societyMap";
 
 const square: [number, number][] = [[72.75, 33.71], [72.7502, 33.71], [72.7502, 33.7102], [72.75, 33.7102], [72.75, 33.71]];
 const TILE = "/m/faisal-hills/0123456789abcdef.json";
@@ -44,5 +44,21 @@ describe("society map (spec 0030)", () => {
     vi.stubGlobal("fetch", json({ v: 3, plots: [{ c: "FH-C-1", n: "1", o: [1, 2, 3, 4, 5, 6] }, { c: "x" }] }));
     expect((await fetchTile(TILE)).map((p) => p.c)).toEqual(["FH-C-1"]);
     await expect(fetchTile("https://evil.example/m.json")).rejects.toThrow();
+  });
+});
+
+describe("centreOf (spec 0050, the whole society map)", () => {
+  it("is the middle of the society's plot tiles", () => {
+    const tile = (x: number, y: number) => ({ x, y, url: "/m/s/0000000000000000.json" });
+    const index = { zoom: 16, tiles: [tile(46000, 26000), tile(46002, 26002)], landmarks: [] } as unknown as MapIndex;
+    const [lat, lng] = centreOf(index)!;
+    expect(lng).toBeCloseTo((46001.5 / 65536) * 360 - 180, 5);
+    expect(lat).toBeGreaterThan(30);
+    expect(lat).toBeLessThan(40);
+  });
+  it("falls back to the landmarks, then to null", () => {
+    const index = { zoom: 16, tiles: [], landmarks: [{ kind: "x", name: "a", lat: 33.5, lng: 72.9 }] } as unknown as MapIndex;
+    expect(centreOf(index)).toEqual([33.5, 72.9]);
+    expect(centreOf({ ...index, landmarks: [] })).toBeNull();
   });
 });

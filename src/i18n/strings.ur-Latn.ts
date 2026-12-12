@@ -76,6 +76,8 @@ export const urLatn: Strings = {
   "plot.ground.title": "Zameen: nala ya bharai?",
   "plot.ground.change": "Zameen ki satah mein tabdeeli, 2000 se taqreeban 2013 tak: {m} m",
   "plot.ground.source": "NASA aur Copernicus ke elevation survey se (taqreeban 30 m tafseel). Tameer se pehle mauqe par mitti check karein.",
+  "map.tap": "Kisi bhi plot par tap karein, us ka number aur raasta mil jaye ga. Zoom karein to sab numbers dikhein ge.",
+  "map.notFound": "Is society ka naqsha maujood nahin.",
   "plot.map.open": "{society} ka poora naqsha dekhein",
   "plot.map.title": "{society} ka naqsha",
   "plot.map.close": "Naqsha band karein",
