@@ -85,7 +85,13 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
   const closeMap = useCallback(() => (window.history.state?.map ? window.history.back() : setMapOpen(false)), []);
   const versions = plot.imagery.versions;
   const facts = [plot.size, plot.dim, ...plot.features.map((f) => t(`plot.feature.${f}` as "plot.feature.corner"))].filter(Boolean);
-  const places = (["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null);
+  // Spec 0051: anchors by name first, then the nearest park, mosque and gate (unless an anchor has that name), at most six.
+  const anchored = new Set((plot.anchors ?? []).map((a) => a.name.toLowerCase()));
+  const places = [
+    ...(plot.anchors ?? []).map((a) => ({ key: `a:${a.name}`, name: a.name, m: a.m })),
+    ...(["park", "mosque", "gate"] as const).filter((k) => plot.distances_m[k] != null).map((k) => ({ key: k, name: t(`plot.${k}`), m: plot.distances_m[k] ?? 0 }))
+      .filter((p) => !anchored.has(p.name.toLowerCase())),
+  ].slice(0, 6);
   return (
     <main className="mx-auto max-w-[720px] space-y-3 px-4 pt-4">
       <div className="flex items-start gap-2">
@@ -132,7 +138,7 @@ const Plot = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: s
         <section className="pt-3">
           <h2 className="mb-2 text-lg font-bold">{t("plot.nearby")}</h2>
           <dl className={`${card} divide-y divide-neutral-100 text-sm`}>
-            {places.map((k) => <div key={k} className="flex justify-between px-3 py-2.5"><dt>{t(`plot.${k}`)}</dt><dd className="font-bold">{km(plot.distances_m[k] ?? 0)}</dd></div>)}
+            {places.map((p) => <div key={p.key} className="flex justify-between px-3 py-2.5"><dt>{p.name}</dt><dd className="font-bold">{km(p.m)}</dd></div>)}
           </dl>
         </section>
       )}

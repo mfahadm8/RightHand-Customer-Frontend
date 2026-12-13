@@ -6,7 +6,7 @@ import { Navigation, Share2, X } from "lucide-react";
 import type { Translate } from "@/i18n/i18n";
 import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
-import { km, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
+import { km, type MapIndex } from "@/pages/plot/societyMap";
 import { nearest, sheetRow, snapshotOf } from "./societyIndex";
 
 
@@ -18,7 +18,7 @@ export const Dot = ({ fill = "#262626", round = false }: { fill?: string; round?
 interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onShare: () => void; onClose: () => void }
 
 export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }: Props) {
-  const near = useMemo(() => (picked.ll ? nearest(picked.ll, index.landmarks) : []), [picked, index]);
+  const near = useMemo(() => (picked.ll ? nearest(picked.ll, picked.block ?? "", index) : []), [picked, index]);
   const snap = useMemo(() => snapshotOf(index, mapUrl, picked), [index, mapUrl, picked]);
   const [then, setThen] = useState(0);
   const [open, setOpen] = useState(true);
@@ -49,8 +49,8 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           <summary className={sheetRow}>{t("plot.nearby")}</summary>
           <dl className="divide-y divide-neutral-100 text-sm">
             {near.map((m) => (
-              <div key={m.kind} className="flex justify-between gap-2 py-1.5">
-                <dt className="flex items-center gap-1.5"><Dot fill={KIND_COLOURS[m.kind]} round />{m.name}</dt><dd className="font-bold">{km(m.m)}</dd>
+              <div key={m.key} className="flex justify-between gap-2 py-1.5">
+                <dt className="flex items-center gap-1.5"><Dot fill={m.fill} round />{m.name}</dt><dd className="font-bold">{km(m.m)}</dd>
               </div>
             ))}
           </dl>

@@ -28,6 +28,17 @@ test("plot page works with no login and fits a 360 px phone", async ({ page }) =
   }
 });
 
+test("spec 0051: anchors come first in Nearby, by name", async ({ page }) => {
+  const anchored = { ...snapshot, anchors: [{ name: "Faisal Jewel", m: 640 }, { name: "Main gate", m: 1210 }] };
+  await page.route("**/p/FH-C-14/test-estate-abc123/plot.json", (r) => r.fulfill({ json: anchored }));
+  await page.goto("/p/FH-C-14/test-estate-abc123?src=wa");
+  const rows = page.getByRole("heading", { name: "Nearby" }).locator("xpath=following-sibling::dl[1]").locator("dt");
+  await expect(rows).toHaveText(["Faisal Jewel", "Main gate", /park/i, /mosque/i]); // the plan's "Main gate" shows once
+  await expect(page.getByText("1.2 km")).toBeVisible();
+  await page.getByRole("heading", { name: "Nearby" }).scrollIntoViewIfNeeded();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/plot-nearby-anchors.png` });
+});
+
 test("a missing plot link says so instead of a blank page", async ({ page }) => {
   await page.goto("/p/FH-C-99/nobody-000000");
   await expect(page.getByRole("alert")).toContainText("This plot link isn't available");
@@ -49,7 +60,8 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   const square = (lng: number, lat: number) => [Math.round(lng * 1e6), Math.round(lat * 1e6), 100, 0, 0, 80, -100, 0];
   const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, areas: [], pins: {},
     blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 5 : n)) }],
-    tiles: [{ x: 46015, y: 26245, url: TILE }], landmarks: [{ kind: "mosque", name: "Jamia Masjid", lat: 33.6975, lng: 72.769 }] };
+    tiles: [{ x: 46015, y: 26245, url: TILE }], landmarks: [{ kind: "mosque", name: "Jamia Masjid", lat: 33.6975, lng: 72.769 }],
+    anchors: [{ name: "Main gate", block: null, lat: 33.6968, lng: 72.7686 }] };
   const plots = [{ c: "FH-C-14", n: "14", o: square(72.76866, 33.69717) }, { c: "FH-C-15", n: "15", o: square(72.7688, 33.69717) }];
   const hits: string[] = [];
   await page.route("**/m/faisal-hills/**", (r) => (hits.push(new URL(r.request().url()).pathname),
@@ -59,5 +71,6 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   await page.goto("/p/FH-C-14/test-estate-abc123");
   await page.getByTestId("open-map").click();
   await expect(page.locator(".society-label")).toHaveText(["15"]); // its own plot carries the pin instead
+  await expect(page.locator(".leaflet-tooltip", { hasText: "Main gate" })).toBeVisible(); // spec 0051: anchors always named
   expect(new Set(hits)).toEqual(new Set(["/m/faisal-hills/map.json", TILE])); // the old snapshot's map_url still finds map.json
 });
