@@ -20,12 +20,16 @@ export function setupListingTestEnv() {
   const env = {
     fetchMock: vi.fn(),
     events: [] as Array<[TrackEvent, string, string | null]>,
+    /** Spec 0051: every `/e.gif?…` the page asked for. */
+    beacons: [] as string[],
   };
   let resetSink: () => void = () => undefined;
   beforeEach(() => {
     env.fetchMock = vi.fn();
     vi.stubGlobal("fetch", env.fetchMock);
     env.events = [];
+    env.beacons = [];
+    vi.stubGlobal("Image", class { set src(url: string) { env.beacons.push(url); } });
     resetSink = setTrackSink((event, props) => env.events.push([event, props.listing_code, props.source]));
   });
   afterEach(() => {

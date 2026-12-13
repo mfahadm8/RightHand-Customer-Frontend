@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ok, setupListingTestEnv } from "@/test/renderListing";
@@ -43,7 +43,9 @@ describe("PlotPage (spec 0021)", () => {
     expect(screen.getByTestId("whatsapp-button").getAttribute("href")).toMatch(/^https:\/\/wa\.me\/920000000000\?text=/);
     expect(screen.getByTestId("directions-button").getAttribute("href")).toMatch(/google\.com\/maps\/dir/);
     expect(screen.getByText("Only Faisal Hills is on the map today")).toBeTruthy();
-    expect(env.events).toEqual([["page_open", "FH-C-14", "group"]]);
+    await waitFor(() => expect(env.beacons.some((u) => u.startsWith("/e.gif?k=open&p=FH-C-14&d=test-estate-abc123&v="))).toBe(true));
+    fireEvent.click(screen.getByTestId("whatsapp-button"));
+    expect(env.beacons.at(-1)).toMatch(/^\/e\.gif\?k=wa&p=FH-C-14&d=test-estate-abc123&v=[0-9A-Za-z]{8}$/);
   });
 
   it("says possession is old when its date is over 30 days ago, even if the file says fresh", async () => {
@@ -168,5 +170,26 @@ describe("PlotPage, Gold extras (spec 0049)", () => {
     await screen.findByRole("heading", { level: 1 });
     expect(screen.queryByRole("link", { name: /See all my plots/ })).toBeNull();
     expect(screen.getByText("Plot page made with RightHand.")).toBeTruthy();
+  });
+});
+
+describe("PlotPage, buyer insights (spec 0051)", () => {
+  it("shows the location bar, and sends then and now and possession; a page with no code reshares the plain link", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { share, geolocation: { getCurrentPosition: vi.fn() } }));
+    env.fetchMock.mockResolvedValue(ok(snapshot));
+    renderAt();
+    expect(await screen.findByRole("button", { name: "See how far this plot is from you" })).toBeTruthy();
+    fireEvent.click(screen.getByText(/Possession: yes/));
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "30" } });
+    fireEvent.click(screen.getByTestId("share-page"));
+    const { url } = share.mock.calls[0][0] as { url: string };
+    expect(new URL(url).searchParams.has("r")).toBe(false); // the test page has no code of its own
+    expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("https://righthand.pk/privacy");
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    await Promise.resolve();
+    expect(env.beacons.some((u) => u.includes("k=share&"))).toBe(false);
+    expect(env.beacons.some((u) => u.startsWith("/e.gif?k=possession&p=FH-C-14&"))).toBe(true);
+    expect(env.beacons.some((u) => u.startsWith("/e.gif?k=then_now&p=FH-C-14&"))).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ok, setupListingTestEnv } from "@/test/renderListing";
 import stock from "@/test/contract/backend-my-plots.json";
@@ -52,8 +52,8 @@ describe("My plots (spec 0049)", () => {
     env.fetchMock.mockResolvedValue(ok(stock));
     renderAt();
     fireEvent.click((await screen.findAllByTestId("my-plot"))[0]);
-    expect(env.events).toContainEqual(["page_open", "my-plots", "wa"]);
-    expect(env.events).toContainEqual(["whatsapp_tap", "L12", "wa"]);
+    await waitFor(() => expect(env.beacons.some((u) => /^\/e\.gif\?k=open&d=/.test(u))).toBe(true));
+    expect(env.beacons.some((u) => /^\/e\.gif\?k=wa&p=L12&d=/.test(u))).toBe(true);
   });
 
   it("says not found when the file is gone (Gold ended) or the handle is bad", async () => {
