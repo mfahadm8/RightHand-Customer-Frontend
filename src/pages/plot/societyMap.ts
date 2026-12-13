@@ -28,6 +28,8 @@ export interface MapIndex {
   blocks: { b: string; count: number; hull: [number, number][] }[];
   tiles: MapTile[];
   landmarks: { kind: string; name: string; lat: number; lng: number }[];
+  /** Spec 0051: places admins anchored (main gate, a mall); `block` null is the whole society. */
+  anchors: { name: string; block: string | null; lat: number; lng: number }[];
   areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean }[];
   pins: Record<string, [number, number]>;
   /** Spec 0037: plot-number search shards, first two characters of the number -> file. */
@@ -88,7 +90,7 @@ async function readIndex(url: string): Promise<MapIndex> {
   const blocks = (data.blocks as { b: string; count: number; hull: number[] }[]).map((b) => ({ ...b, hull: decode(b.hull) }));
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
-  return { ...(data as unknown as MapIndex), blocks, tiles, landmarks: list(data.landmarks), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
+  return { ...(data as unknown as MapIndex), blocks, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>
@@ -145,6 +147,8 @@ export const KIND_COLOURS: Record<string, string> = {
   mosque: "#7c3aed", school: "#2563eb", hospital: "#dc2626", park: "#15803d", ground: "#0d9488",
   graveyard: "#525252", commercial: "#ea580c", gate: "#111827",
 };
+/** Spec 0051: anchor pins and rows, a red apart from every amenity kind, as on the admin map. */
+export const ANCHOR_COLOUR = "#e11d48";
 
 /** While the buyer reads the plot page: the map code, the index and the plot's own tile, so the
  * map opens at once (all immutable or 5-minute cached files, about 60 KB in all). */

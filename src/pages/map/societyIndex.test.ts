@@ -41,10 +41,17 @@ describe("whole society map (spec 0050)", () => {
 });
 
 describe("nearest", () => {
+  const at = (kind: string, name: string, lat: number) => ({ kind, name, lat, lng: 72.8 });
   it("keeps the closest amenity of each kind, nearest first", () => {
-    const at = (kind: string, name: string, lat: number) => ({ kind, name, lat, lng: 72.8 });
-    const rows = nearest([33.7, 72.8], [at("mosque", "Far mosque", 33.71), at("park", "Park", 33.702), at("mosque", "Near mosque", 33.701), at("gate", "Gate", 33.72)], 2);
+    const landmarks = [at("mosque", "Far mosque", 33.71), at("park", "Park", 33.702), at("mosque", "Near mosque", 33.701), at("gate", "Gate", 33.72)];
+    const rows = nearest([33.7, 72.8], "C", { anchors: [], landmarks }, 2);
     expect(rows.map((r) => r.name)).toEqual(["Near mosque", "Park"]);
     expect(rows[0].m).toBeGreaterThan(100);
+  });
+  it("spec 0051: lists the block's anchors, then the society's, then amenities, at most six", () => {
+    const anchor = (name: string, block: string | null, lat: number) => ({ name, block, lat, lng: 72.8 });
+    const anchors = [anchor("Main gate", null, 33.701), anchor("Arch", "A", 33.71), anchor("Faisal Jewel", "EXECUTIVE", 33.7)];
+    const landmarks = [1, 2, 3, 4, 5].map((n) => at(`k${n}`, `Place ${n}`, 33.7 + n / 1000));
+    expect(nearest([33.7, 72.8], "A", { anchors, landmarks }).map((r) => r.name)).toEqual(["Arch", "Main gate", "Place 1", "Place 2", "Place 3", "Place 4"]);
   });
 });

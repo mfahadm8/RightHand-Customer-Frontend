@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
-import { track } from "@/tracking/track";
+import { send, sendOpen } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
 import { DealerBar } from "@/pages/plot/PlotPage";
@@ -13,7 +13,6 @@ type State = { kind: "loading" } | { kind: "ready"; data: MyPlots } | { kind: "n
 /** My plots (spec 0049): one link with all of a Gold dealer's live plots. Static file, no login. */
 const MyPlotsPage = () => {
   const { handle = "" } = useParams();
-  const source = useSearchParams()[0].get("src");
   const { lang, t, setLang, dir, locale } = useLang();
   const [state, setState] = useState<State>({ kind: "loading" });
   useEffect(() => {
@@ -25,11 +24,10 @@ const MyPlotsPage = () => {
     return () => ctrl.abort();
   }, [handle]);
   const data = state.kind === "ready" ? state.data : null;
+  useEffect(() => (data ? sendOpen({ d: handle }) : undefined), [data, handle]);
   useEffect(() => {
-    if (!data) return;
-    track("page_open", { listing_code: "my-plots", source });
-    document.title = t("mine.title", { name: data.business.name });
-  }, [data, source, t]);
+    if (data) document.title = t("mine.title", { name: data.business.name });
+  }, [data, t]);
   const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" });
   // Freshest first, so the dealer's best foot is forward.
   const plots = data ? [...data.plots].sort((a, b) => b.confirmed.localeCompare(a.confirmed)) : [];
@@ -51,7 +49,7 @@ const MyPlotsPage = () => {
               const facts = [p.size, ...p.features.map((f) => t(`plot.feature.${f}` as "plot.feature.corner"))];
               return (
                 <a key={p.code} href={p.wa} target="_blank" rel="noopener noreferrer" data-testid="my-plot"
-                  onClick={() => track("whatsapp_tap", { listing_code: p.code, source })}
+                  onClick={() => send("wa", { p: p.code })}
                   className={`flex min-h-16 items-center gap-3 rounded-xl border border-neutral-100 bg-white p-3${stale ? " opacity-60" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <p className="font-bold">{p.block}</p>

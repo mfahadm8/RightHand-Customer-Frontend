@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { PlotSnapshot } from "./plotData";
 import { fitZoom, outlinePoints, tilesFor } from "./tiles";
 import { ESRI_KEY } from "../../config/site";
+import { sendOnce } from "@/tracking/beacon";
 
 /** Today's Esri imagery, licensed through our ArcGIS key when set; the snapshot's tile_url serves the dated Wayback releases. */
 const LIVE = ESRI_KEY
@@ -74,7 +75,7 @@ export function Compare({ plot, then, labels }: CompareProps) {
         </span>
       )}
       {old && (
-        <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} aria-label={labels.drag}
+        <input type="range" min={0} max={100} value={split} onChange={(e) => (setSplit(Number(e.target.value)), sendOnce("then_now"))} aria-label={labels.drag}
           aria-valuetext={`${year(old.date)} ${split}%, ${labels.now} ${100 - split}%`}
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
       )}
@@ -94,7 +95,7 @@ export function YearStrip({ plot, then, onPick }: { plot: PlotSnapshot; then: nu
   return (
     <div className="flex gap-2 overflow-x-auto pb-1">
       {picks.map((i) => (
-        <button key={i} type="button" onClick={() => onPick(i)} aria-pressed={i === then} className="shrink-0 text-center">
+        <button key={i} type="button" onClick={() => (onPick(i), sendOnce("then_now"))} aria-pressed={i === then} className="shrink-0 text-center">
           <span className={`relative block h-20 w-24 overflow-hidden rounded-lg ${i === then ? "ring-[3px] ring-primary-500" : ""}`}>
             <SatView plot={plot} release={all[i].release} zoom={18} w={96} h={80} />
           </span>

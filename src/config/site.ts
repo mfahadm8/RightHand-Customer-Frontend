@@ -11,3 +11,5 @@ export const TOURS_ENABLED: boolean = import.meta.env.VITE_TOURS_ENABLED === "tr
 export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://righthand.pk/?ref=plot-link";
 /** ArcGIS Location Platform API key (basemap privilege, locked to our domains) that licenses the Esri imagery. Public by design. */
 export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
+/** The buyer privacy notice on righthand.pk (route `/privacy` in the public website). */
+export const PRIVACY_URL = "https://righthand.pk/privacy";

@@ -3,7 +3,7 @@ import type { Translate } from "@/i18n/i18n";
 import type { StringKey } from "@/i18n/strings.en";
 import type { Picked } from "@/pages/plot/MapCanvas";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
-import { getJsonOnce, metresBetween, type MapIndex } from "@/pages/plot/societyMap";
+import { ANCHOR_COLOUR, getJsonOnce, KIND_COLOURS, metresBetween, type MapIndex } from "@/pages/plot/societyMap";
 import { search, shardOf, parseQuery, type PlotRow } from "./plotSearch";
 
 export interface Hit {
@@ -40,10 +40,17 @@ export async function searchPlots(index: Pick<MapIndex, "search">, query: string
   return search(rows, query, "", 12).map((r) => ({ c: r.c, n: r.n, b: r.b, s: (r as { size?: string }).size, ll: r.ll! }));
 }
 
-/** Spec 0050: the closest amenity of each kind to a plot, nearest first, in metres. */
-export function nearest(ll: [number, number], landmarks: MapIndex["landmarks"], max = 4) {
-  const rows = landmarks.map((m) => ({ ...m, m: metresBetween(ll, [m.lat, m.lng]) })).sort((a, b) => a.m - b.m);
-  return rows.filter((r, i) => rows.findIndex((x) => x.kind === r.kind) === i).slice(0, max);
+/** Spec 0051 (the backend's `anchors_near`, then spec 0050): the plot's block anchors, the society's, then the closest
+ * amenity of each kind, each group nearest first, in metres, at most `max` rows. */
+export function nearest(ll: [number, number], block: string, index: Pick<MapIndex, "anchors" | "landmarks">, max = 6) {
+  const own = index.anchors.filter((a) => !a.block || a.block === block)
+    .map((a) => ({ key: `a:${a.name}`, name: a.name, fill: ANCHOR_COLOUR, m: metresBetween(ll, [a.lat, a.lng]), all: a.block ? 0 : 1 }))
+    .sort((a, b) => a.all - b.all || a.m - b.m);
+  const rows = index.landmarks.map((m) => ({ ...m, m: metresBetween(ll, [m.lat, m.lng]) })).sort((a, b) => a.m - b.m);
+  const kinds = rows.filter((r, i) => rows.findIndex((x) => x.kind === r.kind) === i)
+    .map((r) => ({ key: `k:${r.kind}`, name: r.name, fill: KIND_COLOURS[r.kind] ?? "#262626", m: r.m, all: 1 }));
+  const named = new Set(own.map((a) => a.name.toLowerCase())); // an anchor and a plan landmark of one name show once
+  return [...own, ...kinds.filter((k) => !named.has(k.name.toLowerCase()))].slice(0, max);
 }
 
 /** The plot page's snapshot for a plot picked on the map, so its parts draw it unchanged. */
