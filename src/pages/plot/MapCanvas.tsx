@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./societyMap.css";
 import type { PlotSnapshot } from "./plotData";
-import { directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
+import { ANCHOR_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 
 const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const START_ZOOM = 19;
@@ -168,6 +168,11 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       for (const m of i.landmarks) {
         L.circleMarker([m.lat, m.lng], { radius: 6, weight: 2, color: "#fff", fillColor: KIND_COLOURS[m.kind] ?? "#262626", fillOpacity: 1 })
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);
+      }
+      // Spec 0051: anchors, bigger and red, always named.
+      for (const a of i.anchors) {
+        L.circleMarker([a.lat, a.lng], { radius: 8, weight: 3, color: "#fff", fillColor: ANCHOR_COLOUR, fillOpacity: 1 })
+          .bindTooltip(a.name.replace(/[<>&"]/g, ""), { permanent: true, direction: "top", offset: [0, -8] }).addTo(map);
       }
     };
     const legend = () => {

@@ -11,6 +11,8 @@ export interface PlotSnapshot {
   dim: string | null;
   features: string[];
   distances_m: Partial<Record<"gate" | "park" | "mosque", number>>;
+  /** Spec 0051: the plot's block anchors, then the society's, nearest first; missing on links written before it. */
+  anchors?: { name: string; m: number }[];
   centroid: [number, number];
   outline: number[][];
   imagery: { tile_url: string; attribution: string; versions: { release: number; date: string }[] };
