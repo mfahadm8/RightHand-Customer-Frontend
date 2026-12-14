@@ -64,6 +64,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
   const fade = useRef(opacity);
   const restyle = useRef<() => void>(() => {});
   const goTo = useRef<(f: Focus) => void>(() => {});
+  const remark = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!box.current) return;
@@ -105,6 +106,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       onPick(r ? { name: `${r.b}-${r.n}`, go: directionsTo(r.mid), size: r.s, ll: r.mid, code: r.c, block: r.b, no: r.n, outline: r.o } : null);
       outline();
       relabel();
+      remark.current();
     };
     goHome.current = () => {
       map.setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
@@ -166,7 +168,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
         if (b.hull.length < 3) continue;
         L.polygon(b.hull.map(([lng, lat]) => [lat, lng] as [number, number]), { color: BLOCK_COLOUR, weight: 3, fill: false, interactive: false }).addTo(map);
       }
-      addBlockMarks(map, i.blocks);
+      remark.current = addBlockMarks(map, i.blocks, () => (map.hasLayer(marker) ? marker.getLatLng() : null));
       for (const m of i.landmarks) {
         L.circleMarker([m.lat, m.lng], { radius: 6, weight: 2, color: "#fff", fillColor: KIND_COLOURS[m.kind] ?? "#262626", fillOpacity: 1 })
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);
