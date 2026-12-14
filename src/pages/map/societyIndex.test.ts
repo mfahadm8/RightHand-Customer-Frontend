@@ -38,6 +38,10 @@ describe("whole society map (spec 0050)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => shard })));
     expect((await findPlot(index, "FH-A-99-A"))?.c).toBe("FH-A-99-A");
     expect(await findPlot(index, "FH-A-99-ZZ")).toBeNull();
+    expect(await findPlot(index, "FH-A-77")).toBeNull(); // no shard for 77: nothing fetched
+    // The same hit the search gives, without loading the search code.
+    const viaSearch = (await searchPlots(index, "A 99-A")).find((h) => h.c === "FH-A-99-A");
+    expect(await findPlot(index, "FH-A-99-A")).toEqual(viaSearch);
   });
 });
 

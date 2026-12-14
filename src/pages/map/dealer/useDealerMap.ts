@@ -1,5 +1,6 @@
-/** Spec 0053: the dealer's stock for `/map/<society>/<handle>`. No stock file, or one without
- * `map: true`, leaves the plain public map (no events, as spec 0051 says for `/map/<society>`).
+/** Spec 0053: the dealer's stock for `/map/<society>/<handle>`. No stock file, one without
+ * `map: true`, or one with no listing in this society leaves the plain public map (no dealer
+ * layer and no events, as spec 0051 says for `/map/<society>`).
  * The dealer's components (`kit.ts`) load only after the stock file says `map: true`. */
 import { useEffect, useMemo, useState } from "react";
 import { fetchMyPlots, type MyPlots } from "@/pages/dealer/myPlots";
@@ -19,11 +20,11 @@ export function useDealerMap(handle: string, society: string, index: MapIndex | 
     if (!handle) return;
     const ctrl = new AbortController();
     fetchMyPlots(handle, ctrl.signal)
-      .then((d) => (d.map ? import("./kit").then((kit) => !ctrl.signal.aborted && setGot({ stock: d, kit })) : undefined))
+      .then((d) => (d.map && d.plots.some((c) => c.society === society) ? import("./kit").then((kit) => !ctrl.signal.aborted && setGot({ stock: d, kit })) : undefined))
       .catch(() => {});
     return () => ctrl.abort();
-  }, [handle]);
-  useEffect(() => void (got && got.kit.withBeacon((b) => b.sendOpen({ d: handle }))), [got, handle]);
+  }, [handle, society]);
+  useEffect(() => void (got && got.kit.sendDealerOpen(handle)), [got, handle]);
   // Each plotted card is found through the same search files as `?plot=`; a miss counts on its block's stamp.
   useEffect(() => {
     if (!stock || !index) return;

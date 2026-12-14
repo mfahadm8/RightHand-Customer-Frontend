@@ -28,7 +28,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), listingPrefetch(env.VITE_API_BASE_URL ?? "")],
     resolve: {
-      alias: [{ find: "@", replacement: path.resolve(__dirname, "./src") }],
+      alias: [
+        { find: "@", replacement: path.resolve(__dirname, "./src") },
+        // Leaflet's ES module build, so the parts the map never uses are dropped (about 1.7 KB gzip).
+        { find: /^leaflet$/, replacement: path.resolve(__dirname, "node_modules/leaflet/dist/leaflet-src.esm.js") },
+      ],
     },
     test: {
       environment: "jsdom",

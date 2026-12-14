@@ -1,12 +1,15 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LANGS, langFromParam, translator, type Lang } from "./i18n";
+import { hasStrings, LANGS, langFromParam, loadStrings, translator, type Lang } from "./i18n";
 
 /** Current language from ?lang=, its translator and a setter that keeps other query params. */
 export function useLang() {
   const [params, setParams] = useSearchParams();
   const lang: Lang = langFromParam(params.get("lang"));
-  const t = useMemo(() => translator(lang), [lang]);
+  const [, loaded] = useState(0);
+  const ready = hasStrings(lang);
+  useEffect(() => void (ready || loadStrings(lang).then(() => loaded((n) => n + 1), () => {})), [lang, ready]);
+  const t = useMemo(() => translator(ready ? lang : "en"), [lang, ready]);
   const setLang = useCallback(
     (next: Lang) =>
       setParams(

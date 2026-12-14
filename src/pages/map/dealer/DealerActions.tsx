@@ -1,8 +1,9 @@
 /** Spec 0053: the dealer bar's buttons on the society map: WhatsApp the dealer about the society,
  * Save picture, and "+N more" for listings no block of the map matches. */
-import { Download, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import type { Translate } from "@/i18n/i18n";
 import { waLink } from "./dealerMap";
+import { DownloadIcon } from "./icons";
 import { withBeacon } from "./lazyBeacon";
 import type { Dealer } from "./useDealerMap";
 
@@ -21,7 +22,7 @@ export default function DealerActions({ dealer, society, t, onMore }: Props) {
         </a>
       )}
       <button type="button" onClick={() => (window.location.hash = "picture")} data-testid="dealer-save" className={`${button} flex-1 border-[1.5px] border-white`}>
-        <Download aria-hidden="true" className="h-4 w-4" />{t("dmap.save")}
+        <DownloadIcon />{t("dmap.save")}
       </button>
       {more > 0 && (
         <button type="button" onClick={onMore} data-testid="dealer-more" className={`${button} shrink-0 bg-white text-neutral-900`}>{t("dmap.more", { n: more })}</button>

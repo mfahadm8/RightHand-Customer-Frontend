@@ -22,8 +22,11 @@ export interface DealerMarks {
   onStamp: (key: string) => void;
   onPin: (key: string) => void;
   /** Adds the marks to the map (`dealerMarks.ts`, in the dealer's chunk); `remove()` takes them off. */
-  draw: (L: typeof Leaflet, map: Leaflet.Map) => { remove: () => unknown };
+  draw: (L: MarkKit, map: Leaflet.Map) => { remove: () => unknown };
 }
+/** The three Leaflet factories the marks use, handed in by the map canvas: passing all of Leaflet
+ * would keep every part of it in the build (it is tree-shaken from its ES module build). */
+export type MarkKit = Pick<typeof Leaflet, "marker" | "divIcon" | "layerGroup">;
 
 /** "C Block", "Block C" and "C" are one block; so are "Executive Block" and "EXECUTIVE". */
 export const blockKey = (name: string) => name.toLowerCase().replace(/\bblock\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -46,8 +49,10 @@ export function layout(outlines: MapIndex["outlines"], cards: MyPlot[], hits: Re
   return { stamps, pins, more: loose.filter((c) => !known.has(blockOf(c))) };
 }
 
-/** The demand a buyer may see: only while the backend sent one and the listing is not stale. */
-export const shownDemand = (card: MyPlot, now = Date.now()) => (card.demand && !isStale(card.confirmed, now) ? card.demand : null);
+/** The demand a buyer may see: only while the backend sent one, its price window (`demand_until`)
+ * has not ended and the listing is not stale (30 days), so an old page never shows an old price. */
+export const shownDemand = (card: MyPlot, now = Date.now()) =>
+  card.demand && !isStale(card.confirmed, now) && !(card.demand_until && now >= Date.parse(card.demand_until)) ? card.demand : null;
 
 /** "1.25 crore", "45 lakh": the way dealers write demand on a plan. */
 export function lakhCrore(amount: number, t: Translate, locale: string) {

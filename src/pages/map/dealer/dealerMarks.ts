@@ -3,7 +3,7 @@
  * chunk does not split Leaflet out of the canvas chunk. */
 import type Leaflet from "leaflet";
 import { overlaps } from "@/pages/plot/societyMap";
-import type { DealerMarks } from "./dealerMap";
+import type { DealerMarks, MarkKit } from "./dealerMap";
 
 const clean = (s: string) => s.replace(/[<>&"]/g, "");
 /** Lucide's message-circle (ISC), as a string for Leaflet's HTML icons. */
@@ -11,7 +11,7 @@ const WA = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><
 /** Screen room a full stamp and a full pin take, centred on the block and above the plot. */
 const STAMP = [-95, -30, 95, 30], PIN = [-80, -48, 80, -6];
 
-type L = typeof Leaflet;
+type L = MarkKit;
 
 const stampIcon = (L: L, name: string, phone: string, more: number) => L.divIcon({
   className: "", iconSize: [0, 0],

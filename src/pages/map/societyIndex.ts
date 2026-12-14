@@ -59,9 +59,14 @@ export const kindName = (t: Translate, kind: string) => {
 };
 export const sheetRow = "flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-800";
 
-/** Spec 0050: the plot a shared link names (`?plot=FH-A-99-A`), found through the same search files. */
+/** Spec 0050: the plot a shared link names (`?plot=FH-A-99-A`), read from the same search shard
+ * the search uses. Its number is known, so the search code (`plotSearch.ts`) need not load: a dealer
+ * map's pins and a shared plot link cost no extra JavaScript (spec 0053 size budget). */
 export async function findPlot(index: Pick<MapIndex, "search">, code: string): Promise<Hit | null> {
-  const [, block = "", ...rest] = code.split("-");
-  const hits = await searchPlots(index, `${block} ${rest.join("-")}`);
-  return hits.find((h) => h.c === code) ?? null;
+  const number = code.split("-").slice(2).join("").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const url = number && index.search?.[number.slice(0, 2)]; // the shard key, as `shardOf`
+  if (!url) return null;
+  const { plots } = (await getJsonOnce(url)) as { plots: ShardRow[] };
+  const r = plots.find((p) => p.c === code && p.ll);
+  return r?.ll ? { c: r.c, n: String(r.n), b: r.b ?? "", s: r.s, ll: r.ll } : null;
 }

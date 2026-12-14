@@ -76,7 +76,8 @@ describe("dealer society map (spec 0053)", () => {
     expect(env.beacons.some((u) => /k=wa&d=abc123def456/.test(u))).toBe(true);
     vi.stubGlobal("navigator", { ...navigator, geolocation: { getCurrentPosition: vi.fn() } });
     fireEvent.click(await screen.findByTestId("pin"));
-    expect(env.beacons.some((u) => /k=plot&d=abc123def456.*&p2=FH-A-99-A/.test(u))).toBe(true);
+    // The events module's sharing part loads on the first tap, so `plot` may go a moment later.
+    await waitFor(() => expect(env.beacons.some((u) => /k=plot&d=abc123def456.*&p2=FH-A-99-A/.test(u))).toBe(true));
     expect((await screen.findByTestId("dealer-sheet")).textContent).toContain("Plot A-99-A");
     expect(screen.getByTestId("location-notice").textContent).toMatch(/shared with the dealer/);
     vi.useRealTimers();
@@ -100,6 +101,19 @@ describe("dealer society map (spec 0053)", () => {
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByTestId("stamp")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).className).not.toContain("sr-only");
+    expect(env.beacons).toEqual([]);
+  });
+
+  it("a stock file with no listing in this society is the plain map too (no dealer layer, no events)", async () => {
+    const elsewhere = { ...gold, plots: gold.plots.map((p) => ({ ...p, society: "other-town" })) };
+    serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": elsewhere });
+    renderAt("/map/faisal-hills/abc123def456");
+    await screen.findByTestId("society-map");
+    await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByTestId("stamp")).toBeNull();
+    expect(screen.queryByTestId("dealer-wa")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).className).not.toContain("sr-only");
     expect(env.beacons).toEqual([]);
   });

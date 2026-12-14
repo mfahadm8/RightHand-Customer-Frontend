@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { translator } from "@/i18n/i18n";
-import type { MyPlot } from "@/pages/dealer/myPlots";
+import { fetchMyPlots, type MyPlot } from "@/pages/dealer/myPlots";
 import shard from "@/test/fx/search-99.json";
 import { findPlot, type Hit } from "../societyIndex";
 import { blockKey, layout, priceText, shownDemand, waLink } from "./dealerMap";
@@ -75,6 +75,24 @@ describe("dealer society map (spec 0053)", () => {
     expect(priceText(stale, t, "en-PK", NOW)).toBe("10 marla · call for price");
   });
 
+  it("hides the demand once its price window ends (`demand_until`), even on a page written before", () => {
+    const until = new Date(NOW + 3_600_000).toISOString();
+    expect(shownDemand(card({ demand: 12_500_000, demand_until: until }), NOW)).toBe(12_500_000);
+    expect(shownDemand(card({ demand: 12_500_000, demand_until: until }), NOW + 3_600_000)).toBeNull();
+    expect(priceText(card({ demand: 12_500_000, demand_until: "2026-12-12T09:00:00Z" }), t, "en-PK", NOW)).toBe("10 marla · call for price");
+    // An open-ended window (no `demand_until`) still goes after 30 days unconfirmed.
+    expect(shownDemand(card({ demand: 12_500_000 }), NOW)).toBe(12_500_000);
+    expect(shownDemand(card({ demand: 12_500_000, confirmed: "2026-10-01" }), NOW)).toBeNull();
+  });
+
+  it("keeps `demand_until` only when it is a date", async () => {
+    const plots = [card({ code: "L1", demand: 1, demand_until: "2026-12-12T09:00:00Z" }), card({ code: "L2", demand: 1, demand_until: "soon" })];
+    plots[1].wa = "https://wa.me/920000000000?text=L2";
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ business: {}, society: "", updated: "", plots }) })));
+    const got = await fetchMyPlots("abc123", new AbortController().signal);
+    expect(got.plots.map((p) => p.demand_until)).toEqual(["2026-12-12T09:00:00Z", undefined]);
+  });
+
   it("sends the stamp's WhatsApp to the business number with the place named", () => {
     const business = { name: "Test Estate", phone: "+920000000000", phone_display: "0300 0000000", logo_url: null, whatsapp_url: "https://wa.me/920000000000" };
     expect(waLink(business, t("dmap.waText", { place: "Block C" }))).toBe("https://wa.me/920000000000?text=Hi%2C%20I'm%20interested%20in%20plots%20in%20Block%20C");
@@ -114,7 +132,7 @@ describe("QR library stays out of the first chunk (spec 0053 AC 4)", () => {
     const importers = src.filter((f) => /from "\.\/qr"|\/dealer\/qr"/.test(readFileSync(f, "utf8")));
     expect(importers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/DealerPicture.tsx"]);
     const pictureUsers = src.filter((f) => readFileSync(f, "utf8").includes("DealerPicture\""));
-    expect(pictureUsers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/SocietyMapPage.tsx"]);
-    expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(\(\) => import\("\.\/dealer\/DealerPicture"\)\)/);
+    expect(pictureUsers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/kit.ts"]);
+    expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(\(\) => import\("\.\/DealerPicture"\)\)/);
   });
 });

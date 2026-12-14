@@ -17,7 +17,6 @@ import { blockBounds, blockName, findPlot, kindName, sheetRow, snapshotOf, type 
 /** Leaflet and the map files load after the page shows (spec 0025). */
 const MapCanvas = lazy(() => import("@/pages/plot/MapCanvas"));
 const MakeImages = lazy(() => import("@/pages/plot/make/MakeImages")); // only when a picture is asked for
-const DealerPicture = lazy(() => import("./dealer/DealerPicture")); // spec 0053: only on Save picture
 const PlotSheet = lazy(() => import("./PlotSheet")); // only once a plot is tapped
 const SearchHits = lazy(() => import("./SearchHits")); // only once the buyer types
 
@@ -183,7 +182,7 @@ const SocietyMapPage = () => {
       {hash === "#picture" && dealer && (
         <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">
           <Suspense fallback={<p role="status" className="p-4 text-sm">{t("dmap.pic.loading")}</p>}>
-            <DealerPicture index={index} dealer={dealer} t={t} locale={locale} />
+            <dealer.kit.DealerPicture index={index} dealer={dealer} t={t} locale={locale} />
           </Suspense>
         </div>
       )}

@@ -8,6 +8,8 @@ export { default as DealerActions } from "./DealerActions";
 export { layout, placeName, priceText } from "./dealerMap";
 export { addDealerMarks } from "./dealerMarks";
 export { default as DealerShare } from "./DealerShare";
-export { withBeacon } from "./lazyBeacon";
+export { sendDealerOpen, withBeacon } from "./lazyBeacon";
 /** The stamp, pin and "+N more" listings: only once one is tapped. */
 export const DealerSheet = lazy(() => import("./DealerSheet"));
+/** Save picture: only on its tap. Loaded from here, so it shares this chunk's layout code. */
+export const DealerPicture = lazy(() => import("./DealerPicture"));

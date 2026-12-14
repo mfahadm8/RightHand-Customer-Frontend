@@ -10,10 +10,12 @@ export interface MyPlot {
   confirmed: string;
   wa: string;
   /** Spec 0053 (Gold `my_plots.map` on): the plan plot code, the society id, the demand in PKR
-   * (only while the price is inside its window). Each is absent otherwise. */
+   * (only while the price is inside its window) and when that window ends (ISO UTC; absent when
+   * it is open-ended). Each is absent otherwise. */
   plot?: string;
   society?: string;
   demand?: number;
+  demand_until?: string;
 }
 export interface MyPlots {
   business: NonNullable<PlotSnapshot["business"]>;
@@ -44,12 +46,13 @@ export async function fetchMyPlots(handle: string, signal: AbortSignal): Promise
   if (!data.business || !Array.isArray(data.plots)) throw new Error("not_found");
   const plots = data.plots
     .filter((p) => typeof p.wa === "string" && p.wa.startsWith("https://wa.me/") && decodeURIComponent(p.wa).includes(p.code))
-    .map(({ code, block, size, deal, features, confirmed, wa, plot, society, demand }) => ({
+    .map(({ code, block, size, deal, features, confirmed, wa, plot, society, demand, demand_until: until }) => ({
       code, block, size, deal, features: features ?? [], confirmed, wa,
       // Spec 0053: kept only when well formed, so a bad value never reaches the map or a picture.
       ...(typeof plot === "string" && SAFE.test(plot) ? { plot } : {}),
       ...(typeof society === "string" && SOCIETY.test(society) ? { society } : {}),
       ...(typeof demand === "number" && Number.isFinite(demand) && demand > 0 ? { demand } : {}),
+      ...(typeof until === "string" && !Number.isNaN(Date.parse(until)) ? { demand_until: until } : {}),
     }));
   return { business: data.business, society: data.society, updated: data.updated, plots, ...(data.map === true ? { map: true } : {}) };
 }

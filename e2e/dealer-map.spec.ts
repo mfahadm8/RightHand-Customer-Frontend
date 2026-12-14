@@ -1,5 +1,6 @@
 // Spec 0053: a Gold dealer's society map, `/map/<society>/<handle>`, opened from WhatsApp on a phone.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import jsQR from "jsqr";
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const TILE = "/m/faisal-hills/0123456789abcdef.json", SHARD = "/m/faisal-hills/1111111111111111.json";
@@ -15,7 +16,23 @@ const stock = { v: 1, map: true, society: "Faisal Hills", updated: today,
   business: { name: "Test Estate", phone: "+920000000000", phone_display: "0300 0000000", logo_url: null, whatsapp_url: "https://wa.me/920000000000" },
   plots: [card("L12", "C Block", { plot: "FH-C-14", demand: 12_500_000 }), card("L13", "C Block"), card("L7", "A Block"), card("L8", "Overseas Block")] };
 
-async function serve(page: Page, withStock = true) {
+/** The QR a saved picture carries, decoded from its pixels (dev-only jsQR). */
+async function readQr(img: Locator) {
+  const { w, h, b64 } = await img.evaluate(async (el: HTMLImageElement) => {
+    await el.decode();
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [el.naturalWidth, el.naturalHeight];
+    const x = c.getContext("2d")!;
+    x.drawImage(el, 0, 0);
+    const px = x.getImageData(0, 0, c.width, c.height).data;
+    let bin = "";
+    for (let i = 0; i < px.length; i += 0x8000) bin += String.fromCharCode(...px.subarray(i, i + 0x8000));
+    return { w: c.width, h: c.height, b64: btoa(bin) };
+  });
+  return jsQR(new Uint8ClampedArray(Buffer.from(b64, "base64")), w, h)?.data ?? null;
+}
+
+async function serve(page: Page, withStock = true, body: object = stock) {
   const asked: string[] = [];
   page.on("request", (r) => asked.push(r.url()));
   await page.context().route("https://server.arcgisonline.com/**", (r) => r.fulfill({ contentType: "image/png", body: PIXEL }));
@@ -23,7 +40,7 @@ async function serve(page: Page, withStock = true) {
     const path = new URL(r.request().url()).pathname;
     return r.fulfill({ json: path.endsWith("map.json") ? index : path === SHARD ? { v: 1, plots: [{ c: "FH-C-14", n: "14", b: "C", s: "40x80", ll: [33.69721, 72.76871] }] } : { v: 3, plots } });
   });
-  await page.route("**/d/test-estate-abc123/stock.json", (r) => (withStock ? r.fulfill({ json: stock }) : r.fulfill({ status: 404, body: "" })));
+  await page.route("**/d/test-estate-abc123/stock.json", (r) => (withStock ? r.fulfill({ json: body }) : r.fulfill({ status: 404, body: "" })));
   await page.route("**/e.gif?*", (r) => r.fulfill({ contentType: "image/gif", body: PIXEL }));
   return asked;
 }
@@ -53,21 +70,20 @@ test("a stamp per block, a gold pin per plotted card, events with d, fits 360 px
   expect(asked.some((u) => /qrcode/i.test(u))).toBe(false); // the QR library is not loaded with the page
 });
 
-test("Save picture makes both sizes with a QR to the dealer map; the QR library loads only then (AC 4)", async ({ page }) => {
+test("Save picture makes both sizes whose QR opens this dealer map; the QR library loads only then (AC 4)", async ({ page }) => {
   const asked = await serve(page);
   await page.goto("/map/faisal-hills/test-estate-abc123?r=Ab12Cd&s=wa");
   await expect(page.locator(".dealer-stamp")).toHaveCount(2);
   expect(asked.some((u) => /qrcode/i.test(u))).toBe(false);
   await page.getByTestId("dealer-save").click();
-  const sizes = await Promise.all(["feed", "status"].map(async (s) => {
+  const target = "http://localhost:5180/map/faisal-hills/test-estate-abc123?s=qr&r=Ab12Cd";
+  for (const [s, size] of [["feed", [1080, 1350]], ["status", [1080, 1920]]] as const) {
     const img = page.getByTestId(`picture-${s}`);
     await expect(img).toBeVisible({ timeout: 20_000 });
-    return img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight]);
-  }));
-  expect(sizes).toEqual([[1080, 1350], [1080, 1920]]);
+    expect(await img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])).toEqual(size);
+    expect(await readQr(img)).toBe(target); // read back from the saved picture itself
+  }
   expect(asked.some((u) => /qrcode/i.test(u))).toBe(true);
-  const target = await page.evaluate(async () => (await import("/src/pages/map/dealer/qr.ts" as string)).qrUrl(location.href));
-  expect(target).toBe("http://localhost:5180/map/faisal-hills/test-estate-abc123?s=qr&r=Ab12Cd");
 });
 
 test("without a stock file the page is the plain public map, with no events (AC 3)", async ({ page }) => {
@@ -77,5 +93,18 @@ test("without a stock file the page is the plain public map, with no events (AC 
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await expect(page.locator(".dealer-stamp")).toHaveCount(0);
   await page.waitForTimeout(500);
+  expect(events(asked, "open")).toEqual([]);
+});
+
+test("a stock file with no listing in this society is the plain public map, with no events", async ({ page }) => {
+  const elsewhere = { ...stock, plots: stock.plots.map((p) => ({ ...p, society: "other-town" })) };
+  const asked = await serve(page, true, elsewhere);
+  await page.goto("/map/faisal-hills/test-estate-abc123");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faisal Hills map");
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await expect.poll(() => asked.some((u) => u.includes("/d/test-estate-abc123/stock.json"))).toBe(true);
+  await page.waitForTimeout(500);
+  await expect(page.locator(".dealer-stamp")).toHaveCount(0);
+  await expect(page.getByTestId("dealer-save")).toHaveCount(0);
   expect(events(asked, "open")).toEqual([]);
 });

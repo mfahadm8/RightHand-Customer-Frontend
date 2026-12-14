@@ -1,6 +1,6 @@
 /** Fahad, 2026-12-14: each block's name faint inside its boundary, like a watermark, placed in
  * the middle of the part of the block on screen and sized to it, so it reads at every zoom. */
-import L from "leaflet";
+import * as L from "leaflet";
 import { centroid, overlaps } from "./societyMap";
 
 type Pt = [number, number];
