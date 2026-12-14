@@ -149,6 +149,8 @@ export const KIND_COLOURS: Record<string, string> = {
 };
 /** Spec 0051: anchor pins and rows, a red apart from every amenity kind, as on the admin map. */
 export const ANCHOR_COLOUR = "#e11d48";
+/** Block boundaries, a colour of their own so they stand apart from the white plot lines (Fahad, 2026-12-14). */
+export const BLOCK_COLOUR = "#fbbf24";
 
 /** While the buyer reads the plot page: the map code, the index and the plot's own tile, so the
  * map opens at once (all immutable or 5-minute cached files, about 60 KB in all). */

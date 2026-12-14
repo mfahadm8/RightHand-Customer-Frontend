@@ -39,7 +39,7 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.32);
+  color: rgb(251 191 36 / 0.38); /* BLOCK_COLOUR, faint */
   text-shadow: 0 0 6px rgb(0 0 0 / 0.25);
   pointer-events: none;
 }
