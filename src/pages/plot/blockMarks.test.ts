@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockMark, centroid, clip } from "./blockMarks";
+import { blockMark, boxOf, centroid, clip, overlaps } from "./blockMarks";
 
 describe("block marks", () => {
   it("names blocks the way dealers say them", () => {
@@ -13,5 +13,11 @@ describe("block marks", () => {
     expect(Math.round(area)).toBe(2500);
     expect(at.map(Math.round)).toEqual([25, 25]);
     expect(clip(square, [200, 200, 300, 300])).toEqual([]);
+  });
+
+  it("two names never touch: the second is dropped", () => {
+    const a = boxOf([100, 100], 24, "BLOCK A"), b = boxOf([160, 104], 24, "EXECUTIVE BLOCK");
+    expect(overlaps(a, b)).toBe(true);
+    expect(overlaps(a, boxOf([100, 200], 24, "BLOCK B"))).toBe(false);
   });
 });
