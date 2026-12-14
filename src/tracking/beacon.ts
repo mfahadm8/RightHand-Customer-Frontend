@@ -9,6 +9,8 @@ const CHANNELS = ["wa", "st", "fb", "ig", "qr", "copy", "grp"];
 const CODE = /^[0-9A-Za-z]{6}(\.[0-9A-Za-z]{4}){0,3}$/;
 const MAX_LEVELS = 3;
 const MARKS = [15, 60, 180, 600];
+/** A well-formed `r` (spec 0051), for links that pass the page's code on (spec 0053 QR). */
+export const isCode = (r: string) => CODE.test(r);
 
 export const randomCode = (n: number) => Array.from({ length: n }, () => B62[Math.floor(Math.random() * 62)]).join("");
 
@@ -54,6 +56,15 @@ export function shareUrl(href: string, c: string) {
   u.searchParams.delete("s");
   u.hash = "";
   return u.toString();
+}
+
+/** The buyer reshares this page with a child code under theirs (sent once shared).
+ * A page that came without a code shares the plain link and sends no `share`. */
+export function sharePage(title: string) {
+  const c = childCode(), url = shareUrl(window.location.href, c);
+  const shared = () => c && send("share", { c });
+  if (!navigator.share) return (shared(), void window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener"));
+  navigator.share({ title, url }).then(shared, () => {});
 }
 
 async function phoneModel() {

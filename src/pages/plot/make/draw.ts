@@ -34,7 +34,7 @@ export const reachOf = (size: Size) => {
   return Math.hypot(W / 2, H * 0.62) / SCALE[size] + 20;
 };
 
-const font = (g: CanvasRenderingContext2D, weight: number, px: number) => (g.font = `${weight} ${Math.round(px)}px ${FONT}`);
+export const font = (g: CanvasRenderingContext2D, weight: number, px: number) => (g.font = `${weight} ${Math.round(px)}px ${FONT}`);
 
 /** The angle of the plot's longest side, so the map can turn it upright like the plan. */
 function upright(ring: Ring, lat: number): number {

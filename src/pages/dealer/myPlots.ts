@@ -9,15 +9,23 @@ export interface MyPlot {
   features: string[];
   confirmed: string;
   wa: string;
+  /** Spec 0053 (Gold `my_plots.map` on): the plan plot code, the society id, the demand in PKR
+   * (only while the price is inside its window). Each is absent otherwise. */
+  plot?: string;
+  society?: string;
+  demand?: number;
 }
 export interface MyPlots {
   business: NonNullable<PlotSnapshot["business"]>;
   society: string;
   updated: string;
   plots: MyPlot[];
+  /** Spec 0053: the dealer's society map is on (`/map/<society>/<handle>`). */
+  map?: boolean;
 }
 
 const SAFE = /^[A-Za-z0-9-]{1,60}$/;
+const SOCIETY = /^[a-z0-9-]{1,60}$/;
 const STALE_DAYS = 30;
 
 /** Worked out on the phone, so an old page still greys what went stale since. */
@@ -36,6 +44,12 @@ export async function fetchMyPlots(handle: string, signal: AbortSignal): Promise
   if (!data.business || !Array.isArray(data.plots)) throw new Error("not_found");
   const plots = data.plots
     .filter((p) => typeof p.wa === "string" && p.wa.startsWith("https://wa.me/") && decodeURIComponent(p.wa).includes(p.code))
-    .map(({ code, block, size, deal, features, confirmed, wa }) => ({ code, block, size, deal, features: features ?? [], confirmed, wa }));
-  return { business: data.business, society: data.society, updated: data.updated, plots };
+    .map(({ code, block, size, deal, features, confirmed, wa, plot, society, demand }) => ({
+      code, block, size, deal, features: features ?? [], confirmed, wa,
+      // Spec 0053: kept only when well formed, so a bad value never reaches the map or a picture.
+      ...(typeof plot === "string" && SAFE.test(plot) ? { plot } : {}),
+      ...(typeof society === "string" && SOCIETY.test(society) ? { society } : {}),
+      ...(typeof demand === "number" && Number.isFinite(demand) && demand > 0 ? { demand } : {}),
+    }));
+  return { business: data.business, society: data.society, updated: data.updated, plots, ...(data.map === true ? { map: true } : {}) };
 }

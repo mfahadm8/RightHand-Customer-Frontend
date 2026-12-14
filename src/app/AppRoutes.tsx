@@ -39,6 +39,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/p/:code/:handle" element={<PlotPage />} />
       <Route path="/d/:handle" element={<MyPlotsPage />} />
       <Route path="/map/:society" element={<SocietyMapPage />} />
+      <Route path="/map/:society/:handle" element={<SocietyMapPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

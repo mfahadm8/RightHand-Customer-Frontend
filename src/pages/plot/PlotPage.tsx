@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Map as MapIcon, MessageCircle, Navigation, Phone, Share2 } from "lucide-react";
+import { Map as MapIcon, MessageCircle, Navigation, Share2 } from "lucide-react";
 import { useLang } from "@/i18n/useLang";
 import type { Translate } from "@/i18n/i18n";
 import { DEALER_SIGNUP_URL } from "@/config/site";
-import { childCode, send, sendOnce, sendOpen, shareUrl } from "@/tracking/beacon";
+import { send, sendOnce, sendOpen, sharePage } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
+import DealerBar from "./DealerBar";
 import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
 import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
@@ -34,25 +35,6 @@ const STALE_DAYS = 30;
 const isStale = (asOf: string) => Date.now() - new Date(`${asOf}T00:00:00`).getTime() > STALE_DAYS * 86_400_000;
 const day = (iso: string, locale: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-
-/** The dealer's name and number, pinned on top: the first thing a buyer (or a rival) sees. */
-export const DealerBar = ({ business, society, t }: { business: NonNullable<PlotSnapshot["business"]>; society: string; t: Translate }) => {
-  const { name, phone, phone_display: shown, logo_url: logo } = business;
-  return (
-    <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-neutral-900 px-4 py-2.5 text-white">
-      {logo ? <img src={logo} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
-        : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary-500 font-bold text-neutral-900">{name.slice(0, 2).toUpperCase()}</span>}
-      <div className="min-w-0">
-        <p className="truncate font-bold leading-tight">{name}</p>
-        <p className="text-xs text-neutral-200">{t("plot.dealerOf", { society })}</p>
-      </div>
-      <a href={`tel:${phone}`} aria-label={t("plot.callLabel", { name, phone: shown })} className="ms-auto flex min-h-11 flex-col items-end justify-center">
-        <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><Phone aria-hidden="true" className="h-4 w-4" />{shown}</span>
-        <span className="text-xs text-neutral-200">{t("plot.tapToCall")}</span>
-      </a>
-    </header>
-  );
-};
 
 const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; locale: string }) => {
   const p = plot.possession;
@@ -155,15 +137,6 @@ const Plot = ({ plot, t, locale, dealer }: { plot: PlotSnapshot; t: Translate; l
     </main>
   );
 };
-
-/** Spec 0051: the buyer reshares this page with a child code under theirs (sent once shared).
- * A page that came without a code shares the plain link and sends no `share`. */
-function sharePage(title: string) {
-  const c = childCode(), url = shareUrl(window.location.href, c);
-  const shared = () => c && send("share", { c });
-  if (!navigator.share) return (shared(), void window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener"));
-  navigator.share({ title, url }).then(shared, () => {});
-}
 
 /** Dealer plot link, /p/:code/:handle (spec 0021). Static snapshot, no login, no API. */
 const PlotPage = () => {

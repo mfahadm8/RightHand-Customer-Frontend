@@ -5,7 +5,7 @@ import { useLang } from "@/i18n/useLang";
 import { send, sendOpen } from "@/tracking/beacon";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
-import { DealerBar } from "@/pages/plot/PlotPage";
+import DealerBar from "@/pages/plot/DealerBar";
 import { fetchMyPlots, isStale, type MyPlots } from "./myPlots";
 
 type State = { kind: "loading" } | { kind: "ready"; data: MyPlots } | { kind: "not_found" | "error" };
