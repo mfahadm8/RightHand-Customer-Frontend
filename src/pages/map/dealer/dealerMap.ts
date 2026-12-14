@@ -1,10 +1,10 @@
 /** Spec 0053: a Gold dealer's layer on the society map, worked out from `map.json` and the
  * dealer's `stock.json`. Pure functions, no fetching and no Leaflet, so every rule is tested. */
+import type Leaflet from "leaflet";
 import type { Translate } from "@/i18n/i18n";
 import { formatPkr } from "@/pages/listing/format";
 import { isStale, type MyPlot, type MyPlots } from "@/pages/dealer/myPlots";
 import { centroid, type MapIndex } from "@/pages/plot/societyMap";
-import { isCode } from "@/tracking/beacon";
 import type { Hit } from "../societyIndex";
 
 export type Business = MyPlots["business"];
@@ -21,6 +21,8 @@ export interface DealerMarks {
   pins: { key: string; ll: [number, number]; text: string }[];
   onStamp: (key: string) => void;
   onPin: (key: string) => void;
+  /** Adds the marks to the map (`dealerMarks.ts`, in the dealer's chunk); `remove()` takes them off. */
+  draw: (L: typeof Leaflet, map: Leaflet.Map) => { remove: () => unknown };
 }
 
 /** "C Block", "Block C" and "C" are one block; so are "Executive Block" and "EXECUTIVE". */
@@ -69,12 +71,4 @@ export function waLink(business: Business, text: string) {
   const url = business.whatsapp_url;
   if (!/^https:\/\/wa\.me\/\d+$/.test(url)) return null;
   return `${url}?text=${encodeURIComponent(text)}`;
-}
-
-/** The picture's QR target: this dealer map with `s=qr`, and the page's own `r` when it has a valid one. */
-export function qrUrl(href: string) {
-  const at = new URL(href), r = at.searchParams.get("r") ?? "";
-  const q = new URLSearchParams({ s: "qr" });
-  if (isCode(r)) q.set("r", r);
-  return `${at.origin}${at.pathname.replace(/\/$/, "")}?${q}`;
 }

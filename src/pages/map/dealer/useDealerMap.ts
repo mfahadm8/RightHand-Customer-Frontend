@@ -1,24 +1,29 @@
 /** Spec 0053: the dealer's stock for `/map/<society>/<handle>`. No stock file, or one without
- * `map: true`, leaves the plain public map (no events, as spec 0051 says for `/map/<society>`). */
+ * `map: true`, leaves the plain public map (no events, as spec 0051 says for `/map/<society>`).
+ * The dealer's components (`kit.ts`) load only after the stock file says `map: true`. */
 import { useEffect, useMemo, useState } from "react";
 import { fetchMyPlots, type MyPlots } from "@/pages/dealer/myPlots";
 import type { MapIndex } from "@/pages/plot/societyMap";
-import { sendOpen } from "@/tracking/beacon";
 import { findPlot, type Hit } from "../societyIndex";
-import { layout, type Layer } from "./dealerMap";
+import type { Layer } from "./dealerMap";
+import type * as KitModule from "./kit";
 
-export interface Dealer { stock: MyPlots; layer: Layer }
+export type Kit = typeof KitModule;
+export interface Dealer { stock: MyPlots; layer: Layer; kit: Kit }
 
 export function useDealerMap(handle: string, society: string, index: MapIndex | null): Dealer | null {
-  const [stock, setStock] = useState<MyPlots | null>(null);
+  const [got, setGot] = useState<{ stock: MyPlots; kit: Kit } | null>(null);
   const [hits, setHits] = useState<ReadonlyMap<string, Hit>>(new Map());
+  const stock = got?.stock;
   useEffect(() => {
     if (!handle) return;
     const ctrl = new AbortController();
-    fetchMyPlots(handle, ctrl.signal).then((d) => !ctrl.signal.aborted && d.map && setStock(d), () => {});
+    fetchMyPlots(handle, ctrl.signal)
+      .then((d) => (d.map ? import("./kit").then((kit) => !ctrl.signal.aborted && setGot({ stock: d, kit })) : undefined))
+      .catch(() => {});
     return () => ctrl.abort();
   }, [handle]);
-  useEffect(() => (stock ? sendOpen({ d: handle }) : undefined), [stock, handle]);
+  useEffect(() => void (got && got.kit.withBeacon((b) => b.sendOpen({ d: handle }))), [got, handle]);
   // Each plotted card is found through the same search files as `?plot=`; a miss counts on its block's stamp.
   useEffect(() => {
     if (!stock || !index) return;
@@ -29,5 +34,5 @@ export function useDealerMap(handle: string, society: string, index: MapIndex | 
     });
     return () => { live = false; };
   }, [stock, index, society]);
-  return useMemo(() => (stock && index ? { stock, layer: layout(index.outlines, stock.plots, hits, society) } : null), [stock, index, hits, society]);
+  return useMemo(() => (got && index ? { ...got, layer: got.kit.layout(index.outlines, got.stock.plots, hits, society) } : null), [got, index, hits, society]);
 }

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import shard from "@/test/fx/search-99.json";
-import { blockBounds, blockName, findPlot, nearest, searchPlots } from "./societyIndex";
+import { nearest } from "./nearest";
+import { blockBounds, blockName, findPlot, searchPlots } from "./societyIndex";
 
 const index = {
   zoom: 16,

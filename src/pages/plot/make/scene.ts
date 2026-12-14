@@ -16,7 +16,7 @@ export function demandOf(hash: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-export const isMaking = (hash: string) => /^#make(&|$)/.test(hash);
+export { isMaking } from "./isMaking";
 
 /** Older snapshots have no mark: a dealer on them is treated as founding (the RightHand line shows). */
 export const markOf = (plot: PlotSnapshot): Mark => (!plot.business ? "free" : plot.mark === "paid" ? "paid" : "founding");

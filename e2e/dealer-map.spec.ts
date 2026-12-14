@@ -66,7 +66,7 @@ test("Save picture makes both sizes with a QR to the dealer map; the QR library 
   }));
   expect(sizes).toEqual([[1080, 1350], [1080, 1920]]);
   expect(asked.some((u) => /qrcode/i.test(u))).toBe(true);
-  const target = await page.evaluate(async () => (await import("/src/pages/map/dealer/dealerMap.ts" as string)).qrUrl(location.href));
+  const target = await page.evaluate(async () => (await import("/src/pages/map/dealer/qr.ts" as string)).qrUrl(location.href));
   expect(target).toBe("http://localhost:5180/map/faisal-hills/test-estate-abc123?s=qr&r=Ab12Cd");
 });
 

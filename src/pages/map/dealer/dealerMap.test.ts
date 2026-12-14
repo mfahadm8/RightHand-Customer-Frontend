@@ -5,8 +5,8 @@ import { translator } from "@/i18n/i18n";
 import type { MyPlot } from "@/pages/dealer/myPlots";
 import shard from "@/test/fx/search-99.json";
 import { findPlot, type Hit } from "../societyIndex";
-import { blockKey, layout, priceText, qrUrl, shownDemand, waLink } from "./dealerMap";
-import { qrMatrix } from "./qr";
+import { blockKey, layout, priceText, shownDemand, waLink } from "./dealerMap";
+import { qrMatrix, qrUrl } from "./qr";
 
 const t = translator("en");
 const NOW = new Date("2026-12-14T10:00:00").getTime();

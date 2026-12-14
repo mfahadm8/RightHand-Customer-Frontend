@@ -51,12 +51,12 @@ describe("dealer society map (spec 0053)", () => {
     serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": gold, "/m/faisal-hills/936b82b2047d0659.json": shard });
     renderAt("/map/faisal-hills/abc123def456");
     expect(await screen.findByRole("link", { name: /Call Test Estate/ })).toBeTruthy();
-    const stamps = await screen.findAllByTestId("stamp");
-    expect(stamps.map((s) => s.textContent)).toEqual([
+    // Block A's card counts as +1 until its plot is found in the search files, then it is a pin.
+    await waitFor(() => expect(screen.getAllByTestId("stamp").map((s) => s.textContent)).toEqual([
       "Test Estate, 0300 0000000: plots in Block A",
       "Test Estate, 0300 0000000: plots in Block C +1",
       "Test Estate, 0300 0000000: plots in Executive Block +1", // no plot number: counted on its block's stamp
-    ]);
+    ]));
     expect((await screen.findByTestId("pin")).textContent).toBe("10 marla · 1.25 crore");
     await waitFor(() => expect(env.beacons.some((u) => /k=open&d=abc123def456/.test(u))).toBe(true));
     expect(screen.getByTestId("dealer-wa").getAttribute("href")).toBe("https://wa.me/920000000000?text=Hi%2C%20I'm%20interested%20in%20plots%20in%20Faisal%20Hills");

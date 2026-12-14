@@ -1,26 +1,25 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Search, Share2 } from "lucide-react";
+import { Search } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useLang } from "@/i18n/useLang";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
-import { isMaking } from "@/pages/plot/make/scene";
-import DealerBar from "@/pages/plot/DealerBar";
-import { send, sharePage } from "@/tracking/beacon";
-import DealerActions from "./dealer/DealerActions";
-import DealerSheet, { type Open } from "./dealer/DealerSheet";
-import { placeName, priceText, type DealerMarks } from "./dealer/dealerMap";
+import { isMaking } from "@/pages/plot/make/isMaking";
+import type { Open } from "./dealer/DealerSheet";
+import type { DealerMarks } from "./dealer/dealerMap";
 import { useDealerMap } from "./dealer/useDealerMap";
-import PlotSheet, { Dot } from "./PlotSheet";
-import { blockBounds, blockName, findPlot, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
+import Dot from "./Dot";
+import { blockBounds, blockName, findPlot, kindName, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
 const MapCanvas = lazy(() => import("@/pages/plot/MapCanvas"));
 const MakeImages = lazy(() => import("@/pages/plot/make/MakeImages")); // only when a picture is asked for
 const DealerPicture = lazy(() => import("./dealer/DealerPicture")); // spec 0053: only on Save picture
+const PlotSheet = lazy(() => import("./PlotSheet")); // only once a plot is tapped
+const SearchHits = lazy(() => import("./SearchHits")); // only once the buyer types
 
 type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotSnapshot } | { kind: "error" };
 const SAFE = /^[a-z0-9-]{1,60}$/;
@@ -49,7 +48,6 @@ const SocietyMapPage = () => {
   const [block, setBlock] = useState("");
   const [opacity, setOpacity] = useState(0.45);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<Hit[]>([]);
   const [legend, setLegend] = useState<{ fill: string; label: string }[]>([]);
   const fail = useCallback(() => setFailed(true), []); // stable, or the map would be rebuilt on every render
   const [sheet, setSheet] = useState<Open | null>(null);
@@ -80,18 +78,20 @@ const SocietyMapPage = () => {
   const marks = useMemo((): DealerMarks | null => {
     if (!dealer) return null;
     const { name, phone_display: phone } = dealer.stock.business;
-    return {
+    const { placeName, priceText, addDealerMarks } = dealer.kit;
+    const m: Omit<DealerMarks, "draw"> = {
       name, phone,
       stamps: dealer.layer.stamps.map((s) => ({ key: s.b, ll: s.ll, more: s.extra, label: t("dmap.stampLabel", { name, phone, place: placeName(s.b) }) })),
       pins: dealer.layer.pins.map((p) => ({ key: p.card.code, ll: p.ll, text: priceText(p.card, t, locale) })),
       onStamp: (b) => (setFocus({ key: Date.now(), clear: true }), setSheet({ kind: "block", b })),
       onPin: (code) => {
         const plot = dealer.layer.pins.find((p) => p.card.code === code)?.card.plot;
-        if (plot) send("plot", { p2: plot });
+        if (plot) dealer.kit.withBeacon((b) => b.send("plot", { p2: plot }));
         setFocus({ key: Date.now(), clear: true });
         setSheet({ kind: "pin", code });
       },
     };
+    return { ...m, draw: (L, map) => addDealerMarks(L, map, m) };
   }, [dealer, t, locale]);
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
@@ -113,25 +113,19 @@ const SocietyMapPage = () => {
     findPlot(index, code).then((h) => live && h && setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }), () => {});
     return () => { live = false; };
   }, [index]);
-  useEffect(() => {
-    if (!index) return;
-    let live = true;
-    searchPlots(index, query).then((rows) => live && setHits(rows), () => live && setHits([]));
-    return () => { live = false; };
-  }, [index, query]);
 
   if (state.kind === "loading") return <div className="p-4"><PageStatus busy title={t("plot.map.loading")} /></div>;
   if (state.kind === "error" || !index) return <div className="p-4"><PageStatus title={t("map.notFound")} /></div>;
   const goBlock = (b: string) => (setBlock(b), setFocus({ key: Date.now(), block: !!b, bounds: blockBounds(index, b) }));
-  const goPlot = (h: Hit) => (setQuery(""), setHits([]), setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }));
+  const goPlot = (h: Hit) => (setQuery(""), setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }));
 
   return (
     <div lang={lang} dir={dir} className="fixed inset-0 flex flex-col bg-neutral-900">
       <h1 className={dealer ? "sr-only" : "px-4 py-2 font-bold text-white"}>{t("plot.map.title", { society: state.plot.society })}</h1>
       {dealer && (
-        <DealerBar business={dealer.stock.business} society={state.plot.society} t={t}>
-          <DealerActions dealer={dealer} society={state.plot.society} t={t} onMore={() => setSheet({ kind: "more" })} />
-        </DealerBar>
+        <dealer.kit.DealerBar business={dealer.stock.business} society={state.plot.society} t={t}>
+          <dealer.kit.DealerActions dealer={dealer} society={state.plot.society} t={t} onMore={() => setSheet({ kind: "more" })} />
+        </dealer.kit.DealerBar>
       )}
       <div className="relative flex-1 bg-neutral-700">
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
@@ -149,17 +143,7 @@ const SocietyMapPage = () => {
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" data-testid="map-search" />
           </label>
           {query.trim() && (
-            <ul className="max-h-64 overflow-y-auto rounded-xl bg-white shadow sm:max-w-md" data-testid="map-hits">
-              {hits.length === 0 && <li className="px-3 py-3 text-sm text-neutral-500">{t("map.noHits")}</li>}
-              {hits.map((h) => (
-                <li key={h.c}>
-                  <button type="button" onClick={() => goPlot(h)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-start text-sm">
-                    <span className="font-bold">{t("plot.title", { no: `${h.b}-${h.n}` })}</span>
-                    <span className="text-neutral-500">{[blockName(h.b), h.s].filter(Boolean).join(" · ")}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <Suspense fallback={null}><SearchHits index={index} query={query} t={t} onPick={goPlot} /></Suspense>
           )}
           <nav aria-label={t("map.blocks")} className={`${query.trim() ? "hidden" : "flex"} gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap`}>
             <button type="button" aria-pressed={!block} onClick={() => goBlock("")} className={chip(!block)}>{t("map.allBlocks")}</button>
@@ -170,13 +154,19 @@ const SocietyMapPage = () => {
         </div>
       </div>
       <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {sheet && dealer ? <DealerSheet open={sheet} dealer={dealer} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
-          : picked ? <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => (window.location.hash = "make")} onClose={() => setFocus({ key: Date.now(), clear: true })} />
+        {sheet && dealer ? (
+          <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("mine.loading")}</p>}>
+            <dealer.kit.DealerSheet open={sheet} dealer={dealer} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
+          </Suspense>
+        )
+          : picked ? (
+            <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("plot.loading")}</p>}>
+              <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => (window.location.hash = "make")} onClose={() => setFocus({ key: Date.now(), clear: true })} />
+            </Suspense>
+          )
           : <p className="py-1 text-xs text-neutral-500">{t("map.tap")}</p>}
         {dealer && !sheet && !picked && (
-          <button type="button" onClick={() => sharePage(document.title)} data-testid="dealer-share" className={`${sheetRow} w-full gap-1.5`}>
-            <Share2 aria-hidden="true" className="h-4 w-4" />{t("dmap.shareMap")}
-          </button>
+          <dealer.kit.DealerShare t={t} />
         )}
         <details data-testid="map-key">
           <summary className={sheetRow}>{t("map.key")}</summary>

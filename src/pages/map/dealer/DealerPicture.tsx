@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import type { Translate } from "@/i18n/i18n";
 import { fetchTile, type MapIndex } from "@/pages/plot/societyMap";
-import { placeName, priceText, qrUrl } from "./dealerMap";
+import { placeName, priceText } from "./dealerMap";
 import { drawSociety, type PicSize, type SocietyScene } from "./drawSociety";
-import { qrMatrix } from "./qr";
+import { qrMatrix, qrUrl } from "./qr";
 import type { Dealer } from "./useDealerMap";
 
 const SIZES: PicSize[] = ["feed", "status"];

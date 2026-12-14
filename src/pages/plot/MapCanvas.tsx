@@ -4,7 +4,6 @@ import "leaflet/dist/leaflet.css";
 import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
 import type { DealerMarks } from "@/pages/map/dealer/dealerMap";
-import { useDealerMarks } from "@/pages/map/dealer/dealerMarks";
 import type { PlotSnapshot } from "./plotData";
 import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 
@@ -229,7 +228,13 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       map.remove();
     };
   }, [plot, onPick, onFail, onLegend]);
-  useDealerMarks(live, dealer, plot);
+  // Spec 0053: the dealer's stamps and pins load only on a dealer map, never on the plain one.
+  // Spec 0053: the dealer's stamps and pins; their drawing code comes with the dealer's own chunk.
+  useEffect(() => {
+    if (!live.current || !dealer) return;
+    const group = dealer.draw(L, live.current);
+    return () => void group.remove();
+  }, [dealer, plot]);
 
   useEffect(() => {
     if (home) goHome.current();

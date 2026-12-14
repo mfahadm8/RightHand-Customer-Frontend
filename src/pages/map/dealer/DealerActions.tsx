@@ -2,8 +2,8 @@
  * Save picture, and "+N more" for listings no block of the map matches. */
 import { Download, MessageCircle } from "lucide-react";
 import type { Translate } from "@/i18n/i18n";
-import { send } from "@/tracking/beacon";
 import { waLink } from "./dealerMap";
+import { withBeacon } from "./lazyBeacon";
 import type { Dealer } from "./useDealerMap";
 
 interface Props { dealer: Dealer; society: string; t: Translate; onMore: () => void }
@@ -16,7 +16,7 @@ export default function DealerActions({ dealer, society, t, onMore }: Props) {
   return (
     <div className="mt-2 flex flex-wrap gap-1.5">
       {wa && (
-        <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => send("wa")} data-testid="dealer-wa" className={`${button} flex-1 bg-secondary-500 text-neutral-900`}>
+        <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => withBeacon((b) => b.send("wa"))} data-testid="dealer-wa" className={`${button} flex-1 bg-secondary-500 text-neutral-900`}>
           <MessageCircle aria-hidden="true" className="h-4 w-4" />{t("dmap.whatsapp")}
         </a>
       )}

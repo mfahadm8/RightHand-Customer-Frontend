@@ -8,13 +8,9 @@ import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, type MapIndex } from "@/pages/plot/societyMap";
 import LocationBar from "@/pages/plot/LocationBar";
-import { nearest, sheetRow, snapshotOf } from "./societyIndex";
-
-
-
-export const Dot = ({ fill = "#262626", round = false }: { fill?: string; round?: boolean }) => (
-  <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 border border-neutral-300 ${round ? "rounded-full" : "rounded-sm"}`} style={{ background: fill }} />
-);
+import Dot from "./Dot";
+import { nearest } from "./nearest";
+import { sheetRow, snapshotOf } from "./societyIndex";
 
 interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onShare: () => void; onClose: () => void }
 
