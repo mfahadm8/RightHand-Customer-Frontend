@@ -73,6 +73,8 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   await page.getByTestId("open-map").click();
   await expect(page.locator(".society-label")).toHaveText(["15"]); // its own plot carries the pin instead
   await expect(page.locator(".leaflet-tooltip", { hasText: "Main gate" })).toBeVisible(); // spec 0051: anchors always named
+  await expect(page.locator(".block-mark")).toHaveText("BLOCK C"); // the block's name, faint inside it
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-block-mark.png` });
   expect(new Set(hits)).toEqual(new Set(["/m/faisal-hills/map.json", TILE])); // the old snapshot's map_url still finds map.json
 });
 

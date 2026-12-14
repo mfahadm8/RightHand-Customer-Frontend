@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./societyMap.css";
+import { addBlockMarks } from "./blockMarks";
 import type { PlotSnapshot } from "./plotData";
-import { ANCHOR_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
+import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 
 const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const START_ZOOM = 19;
@@ -163,8 +164,9 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     const overview = (i: MapIndex) => {
       for (const b of i.blocks) {
         if (b.hull.length < 3) continue;
-        L.polygon(b.hull.map(([lng, lat]) => [lat, lng] as [number, number]), { color: "#ffffff", weight: 2, fill: false, interactive: false }).addTo(map);
+        L.polygon(b.hull.map(([lng, lat]) => [lat, lng] as [number, number]), { color: BLOCK_COLOUR, weight: 3, fill: false, interactive: false }).addTo(map);
       }
+      addBlockMarks(map, i.blocks);
       for (const m of i.landmarks) {
         L.circleMarker([m.lat, m.lng], { radius: 6, weight: 2, color: "#fff", fillColor: KIND_COLOURS[m.kind] ?? "#262626", fillOpacity: 1 })
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);
