@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Block names on the society map: each block's name sits faint inside its boundary, like a watermark, in the middle of the part on screen and sized to it (Fahad, 2026-12-14).
 - Anchors (backend spec 0051): Nearby on the plot page and the map sheet lists the plot's block anchors, then the society's, by name, then the nearest amenities, at most six; anchors are named red pins on the society map.
 - Society map draws only the tiles on screen, clears plot numbers while zooming and loads lighter photos (zoom 17), so it stays smooth on weak signal (spec 0047, in the admin frontend repo).
 - Public listing page `/l/<slug>`: key facts with "last confirmed" date, sold state, photo gallery, dealer card, WhatsApp button with the listing code, English and Roman Urdu (spec 0015).
