@@ -5,6 +5,7 @@ describe("block marks", () => {
   it("names blocks the way dealers say them", () => {
     expect(blockMark("A")).toBe("BLOCK A");
     expect(blockMark("Executive")).toBe("EXECUTIVE BLOCK");
+    expect(blockMark("B Extension")).toBe("B EXTENSION");
   });
 
   it("puts the mark in the middle of the part of the block on screen", () => {

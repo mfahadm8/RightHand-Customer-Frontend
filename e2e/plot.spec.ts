@@ -58,7 +58,8 @@ test("a paused plot link (backend shape, directions null) shows the plot and a p
 const TILE = "/m/faisal-hills/0123456789abcdef.json";
 const square = (lng: number, lat: number) => [Math.round(lng * 1e6), Math.round(lat * 1e6), 100, 0, 0, 80, -100, 0];
 const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, areas: [], pins: {},
-  blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 5 : n)) }],
+  blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970) }],
+  outlines: [{ b: "C", o: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 5 : n)) }],
   tiles: [{ x: 46015, y: 26245, url: TILE }], landmarks: [{ kind: "mosque", name: "Jamia Masjid", lat: 33.6975, lng: 72.769 }],
   anchors: [{ name: "Main gate", block: null, lat: 33.6968, lng: 72.7686 }] };
 const plots = [{ c: "FH-C-14", n: "14", o: square(72.76866, 33.69717) }, { c: "FH-C-15", n: "15", o: square(72.7688, 33.69717) }];
