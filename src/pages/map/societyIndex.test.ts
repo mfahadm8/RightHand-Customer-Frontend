@@ -16,6 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("whole society map (spec 0050)", () => {
   it("names blocks the way the plan prints them", () => {
     expect([blockName("A"), blockName("EXECUTIVE")]).toEqual(["Block A", "Executive Block"]);
+    expect(blockName("NORTH", [{ b: "NORTH", count: 1, hull: [], name: "Prime" }])).toBe("Prime Block"); // the plan's name
   });
   it("bounds a block by its tiles, all blocks by every tile", () => {
     expect(blockBounds(index, "C")).toHaveLength(2);
@@ -53,5 +54,18 @@ describe("nearest", () => {
     const anchors = [anchor("Main gate", null, 33.701), anchor("Arch", "A", 33.71), anchor("Faisal Jewel", "EXECUTIVE", 33.7)];
     const landmarks = [1, 2, 3, 4, 5].map((n) => at(`k${n}`, `Place ${n}`, 33.7 + n / 1000));
     expect(nearest([33.7, 72.8], "A", { anchors, landmarks }).map((r) => r.name)).toEqual(["Arch", "Main gate", "Place 1", "Place 2", "Place 3", "Place 4"]);
+  });
+});
+
+describe("plotShareLink", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("asks the API for the plot's own link and falls back to the map link", async () => {
+    const { plotShareLink } = await import("./societyIndex");
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ url: "https://link.righthand.pk/plot/FH-A-1/" }) });
+    vi.stubGlobal("fetch", fetch);
+    expect(await plotShareLink("faisal-hills", "FH-A-1", "https://api.example/")).toBe("https://link.righthand.pk/plot/FH-A-1/");
+    expect(fetch).toHaveBeenCalledWith("https://api.example/public/plots/faisal-hills/FH-A-1/share", { method: "POST" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    expect(await plotShareLink("faisal-hills", "FH-A-1", "")).toBe(`${window.location.origin}/map/faisal-hills?plot=FH-A-1`);
   });
 });

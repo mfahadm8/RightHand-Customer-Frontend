@@ -8,6 +8,7 @@ import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
 import { isMaking } from "@/pages/plot/make/scene";
+import MapHeader from "./MapHeader";
 import PlotSheet, { Dot } from "./PlotSheet";
 import { blockBounds, blockName, findPlot, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
@@ -71,6 +72,13 @@ const SocietyMapPage = () => {
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
   const making = isMaking(useHash());
+  // The address names the plot on screen, so a copied link opens on it (not the first one opened).
+  const pick = (p: Picked | null) => {
+    setPicked(p);
+    const q = new URLSearchParams(window.location.search);
+    if (p?.code) q.set("plot", p.code); else q.delete("plot");
+    window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q}` : ""}${window.location.hash}`);
+  };
   // A shared link (`?plot=<code>`, from righthand.pk's Share and Open map) opens on that plot.
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("plot");
@@ -93,12 +101,12 @@ const SocietyMapPage = () => {
 
   return (
     <div lang={lang} dir={dir} className="fixed inset-0 flex flex-col bg-neutral-900">
-      <h1 className="px-4 py-2 font-bold text-white">{t("plot.map.title", { society: state.plot.society })}</h1>
+      <MapHeader title={t("plot.map.title", { society: state.plot.society })} t={t} back />
       <div className="relative flex-1 bg-neutral-700">
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
             <Suspense fallback={<p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white">{t("plot.map.loading")}</p>}>
-              <MapCanvas plot={state.plot} onPick={setPicked} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
+              <MapCanvas plot={state.plot} onPick={pick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
             </Suspense>
           </ErrorBoundary>
         )}
@@ -116,7 +124,7 @@ const SocietyMapPage = () => {
                 <li key={h.c}>
                   <button type="button" onClick={() => goPlot(h)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-start text-sm">
                     <span className="font-bold">{t("plot.title", { no: `${h.b}-${h.n}` })}</span>
-                    <span className="text-neutral-500">{[blockName(h.b), h.s].filter(Boolean).join(" · ")}</span>
+                    <span className="text-neutral-500">{[blockName(h.b, index.blocks), h.s].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
               ))}
@@ -125,7 +133,7 @@ const SocietyMapPage = () => {
           <nav aria-label={t("map.blocks")} className={`${query.trim() ? "hidden" : "flex"} gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap`}>
             <button type="button" aria-pressed={!block} onClick={() => goBlock("")} className={chip(!block)}>{t("map.allBlocks")}</button>
             {blocks.map((b) => (
-              <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b)}</button>
+              <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b, index.blocks)}</button>
             ))}
           </nav>
         </div>

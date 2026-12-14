@@ -25,7 +25,8 @@ export interface MapTile {
 export interface MapIndex {
   society: { id: string; name: string; prefix: string | null };
   zoom: number;
-  blocks: { b: string; count: number; hull: [number, number][] }[];
+  /** `name`: the plan's own name when our plot codes use another ("NORTH" is Prime). */
+  blocks: { b: string; count: number; hull: [number, number][]; name?: string }[];
   /** Official block boundaries traced from the master plan, the only block lines drawn (2026-12-14). */
   outlines: { b: string; hull: [number, number][] }[];
   tiles: MapTile[];

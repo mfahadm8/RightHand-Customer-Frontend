@@ -15,7 +15,10 @@ export interface Hit {
 }
 
 /** "Block A", "Executive Block": the names the plan prints. */
-export const blockName = (b: string) => (b.length <= 2 ? `Block ${b}` : `${b.charAt(0)}${b.slice(1).toLowerCase()} Block`);
+export const blockName = (code: string, blocks: MapIndex["blocks"] = []) => {
+  const b = blocks.find((x) => x.b === code)?.name ?? code; // the plan's own name: NORTH is Prime
+  return b.length <= 2 ? `Block ${b}` : `${b.charAt(0)}${b.slice(1).toLowerCase()} Block`;
+};
 
 const lng = (x: number, z: number) => (x / 2 ** z) * 360 - 180;
 const lat = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI;
@@ -57,7 +60,7 @@ export function nearest(ll: [number, number], block: string, index: Pick<MapInde
 export function snapshotOf(index: MapIndex, mapUrl: string, p: Picked): PlotSnapshot | null {
   if (!p.code || !p.ll || !p.outline) return null;
   return {
-    code: p.code, society: index.society.name, block: p.block ?? "", street: null, plot_no: p.no ?? "", size: p.size ?? null, dim: null,
+    code: p.code, society: index.society.name, block: index.blocks.find((b) => b.b === p.block)?.name ?? p.block ?? "", street: null, plot_no: p.no ?? "", size: p.size ?? null, dim: null,
     features: [], distances_m: {}, centroid: p.ll, outline: p.outline, business: null, mark: "free", disclaimer: "", possession: null,
     directions: null, map_url: mapUrl, imagery: (index as { imagery?: PlotSnapshot["imagery"] }).imagery ?? { tile_url: "", attribution: "Esri", versions: [] },
   };
@@ -75,4 +78,23 @@ export async function findPlot(index: Pick<MapIndex, "search">, code: string): P
   const [, block = "", ...rest] = code.split("-");
   const hits = await searchPlots(index, `${block} ${rest.join("-")}`);
   return hits.find((h) => h.c === code) ?? null;
+}
+
+/** Spec 0052: the plot's own share link (`/plot/<code>/`, with its satellite preview for WhatsApp),
+ * made on the first share; the map link when the API is unreachable. */
+export async function plotShareLink(society: string, code: string, base: string): Promise<string> {
+  const fallback = `${window.location.origin}/map/${society}?plot=${encodeURIComponent(code)}`;
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, "")}/public/plots/${society}/${encodeURIComponent(code)}/share`, { method: "POST" });
+    const url = res.ok ? ((await res.json()) as { url?: unknown }).url : null;
+    return typeof url === "string" && url.startsWith("https://") ? url : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** The phone's share sheet (WhatsApp and the rest), else WhatsApp on the web. */
+export function shareTo(url: string, title: string) {
+  if (navigator.share) return void navigator.share({ title, url }).catch(() => undefined);
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`, "_blank", "noopener");
 }

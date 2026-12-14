@@ -8,7 +8,8 @@ import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, type MapIndex } from "@/pages/plot/societyMap";
 import LocationBar from "@/pages/plot/LocationBar";
-import { nearest, sheetRow, snapshotOf } from "./societyIndex";
+import { API_BASE_URL } from "@/config/site";
+import { nearest, plotShareLink, shareTo, sheetRow, snapshotOf } from "./societyIndex";
 
 
 
@@ -23,6 +24,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
   const snap = useMemo(() => snapshotOf(index, mapUrl, picked), [index, mapUrl, picked]);
   const [then, setThen] = useState(0);
   const [open, setOpen] = useState(true);
+  const [sharing, setSharing] = useState(false);
   const history = snap && snap.imagery.versions.length > 0;
   return (
     <div className="max-h-[45vh] overflow-y-auto">
@@ -40,6 +42,13 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-neutral-900 px-3 text-sm font-bold">
           <Navigation aria-hidden="true" className="h-4 w-4" />{t("plot.directions")}
         </a>
+        {picked.code && (
+          <button type="button" data-testid="map-share-link" disabled={sharing} aria-label={t("map.shareLink")}
+            onClick={() => { setSharing(true); plotShareLink(index.society.id, picked.code!, API_BASE_URL).then((u) => shareTo(u, t("plot.title", { no: picked.name }))).finally(() => setSharing(false)); }}
+            className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl bg-neutral-900 px-3 text-sm font-bold text-white disabled:opacity-60">
+            <Share2 aria-hidden="true" className="h-4 w-4" />{t("map.shareLink")}
+          </button>
+        )}
         <button type="button" onClick={onClose} aria-label={t("map.closePlot")} data-testid="map-close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <X aria-hidden="true" className="h-5 w-5" />
         </button>

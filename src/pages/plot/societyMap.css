@@ -43,3 +43,7 @@
   text-shadow: 0 0 4px rgb(0 0 0 / 0.15);
   pointer-events: none;
 }
+/* Spec 0053: a society that is not live yet, greyed on the all-societies map. */
+.society-pin.is-soon { background: #737373; }
+.society-pin.is-soon::after { border-top-color: #737373; }
+.society-pin.is-soon small { display: block; font-weight: 600; font-size: 11px; text-align: center; }
