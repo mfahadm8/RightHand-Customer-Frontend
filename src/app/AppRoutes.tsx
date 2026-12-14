@@ -23,6 +23,8 @@ const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
 const MyPlotsPage = lazy(() => import("@/pages/dealer/MyPlotsPage"));
 /** Spec 0050: the whole society map for anyone. */
 const SocietyMapPage = lazy(() => import("@/pages/map/SocietyMapPage"));
+/** Spec 0053: every society on one map. */
+const AllSocietiesPage = lazy(() => import("@/pages/map/AllSocietiesPage"));
 /** A mistyped or removed link: a small page that points to righthand.pk, never the privacy page. */
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
@@ -38,6 +40,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/l/:slug" element={<ListingPage />} />
       <Route path="/p/:code/:handle" element={<PlotPage />} />
       <Route path="/d/:handle" element={<MyPlotsPage />} />
+      <Route path="/map" element={<AllSocietiesPage />} />
       <Route path="/map/:society" element={<SocietyMapPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<NotFoundPage />} />

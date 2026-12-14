@@ -13,3 +13,5 @@ export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL 
 export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
 /** The buyer privacy notice on righthand.pk (route `/privacy` in the public website). */
 export const PRIVACY_URL = "https://righthand.pk/privacy";
+/** Spec 0053: Dealer sign in on the map pages: the dealer portal. */
+export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL || "https://admin.righthand.pk";

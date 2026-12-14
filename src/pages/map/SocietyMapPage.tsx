@@ -8,6 +8,7 @@ import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
 import { isMaking } from "@/pages/plot/make/scene";
+import MapHeader from "./MapHeader";
 import PlotSheet, { Dot } from "./PlotSheet";
 import { blockBounds, blockName, findPlot, kindName, searchPlots, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
@@ -100,7 +101,7 @@ const SocietyMapPage = () => {
 
   return (
     <div lang={lang} dir={dir} className="fixed inset-0 flex flex-col bg-neutral-900">
-      <h1 className="px-4 py-2 font-bold text-white">{t("plot.map.title", { society: state.plot.society })}</h1>
+      <MapHeader title={t("plot.map.title", { society: state.plot.society })} t={t} back />
       <div className="relative flex-1 bg-neutral-700">
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
