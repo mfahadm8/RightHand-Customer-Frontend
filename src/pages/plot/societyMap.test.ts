@@ -35,12 +35,14 @@ describe("society map (spec 0030)", () => {
   });
 
   it("reads the index and a tile, dropping malformed entries", async () => {
-    vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [{ b: "C", count: 1, hull: [1, 2, 3, 4, 5, 6] }], tiles: [{ x: 1, y: 2, url: TILE }, { x: 1, y: 3, url: "https://evil.example/" }], landmarks: [], areas: [], pins: {} }));
+    vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [{ b: "C", count: 1, hull: [1, 2, 3, 4, 5, 6] }], outlines: [{ b: "C", o: [1, 2, 3, 4, 5, 6] }], tiles: [{ x: 1, y: 2, url: TILE }, { x: 1, y: 3, url: "https://evil.example/" }], landmarks: [], areas: [], pins: {} }));
     const index = await fetchIndex("/m/faisal-hills/map.json");
     expect(index.tiles.map((t) => t.url)).toEqual([TILE]);
     vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [], tiles: [] }));
+    expect((await fetchIndex("/m/b17/map.json")).outlines).toEqual([]);
     expect((await fetchIndex("/m/b17/map.json")).landmarks).toEqual([]); // an older index without amenities still draws
     expect(index.blocks[0].hull).toEqual([[0.000001, 0.000002], [0.000004, 0.000006], [0.000009, 0.000012]]);
+    expect(index.outlines[0]).toEqual({ b: "C", hull: index.blocks[0].hull }); // official lines, decoded the same way
     vi.stubGlobal("fetch", json({ v: 3, plots: [{ c: "FH-C-1", n: "1", o: [1, 2, 3, 4, 5, 6] }, { c: "x" }] }));
     expect((await fetchTile(TILE)).map((p) => p.c)).toEqual(["FH-C-1"]);
     await expect(fetchTile("https://evil.example/m.json")).rejects.toThrow();

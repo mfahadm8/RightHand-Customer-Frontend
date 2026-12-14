@@ -4,8 +4,8 @@ import L from "leaflet";
 
 type Pt = [number, number];
 
-/** "BLOCK A" for "A", "EXECUTIVE BLOCK" for "EXECUTIVE": how dealers say it. */
-export const blockMark = (b: string) => (b.length <= 2 ? `BLOCK ${b}` : `${b} BLOCK`).toUpperCase();
+/** "BLOCK A" for "A", "EXECUTIVE BLOCK" for "EXECUTIVE", a full name ("Hill View Estate") as is: how dealers say it. */
+export const blockMark = (b: string) => (b.length <= 2 ? `BLOCK ${b}` : b.includes(" ") ? b : `${b} BLOCK`).toUpperCase();
 
 /** The part of a convex polygon inside a box (Sutherland-Hodgman). */
 export function clip(poly: Pt[], [x0, y0, x1, y1]: [number, number, number, number]): Pt[] {

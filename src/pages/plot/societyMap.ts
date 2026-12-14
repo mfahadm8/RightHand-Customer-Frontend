@@ -26,6 +26,8 @@ export interface MapIndex {
   society: { id: string; name: string; prefix: string | null };
   zoom: number;
   blocks: { b: string; count: number; hull: [number, number][] }[];
+  /** Official block boundaries traced from the master plan, the only block lines drawn (2026-12-14). */
+  outlines: { b: string; hull: [number, number][] }[];
   tiles: MapTile[];
   landmarks: { kind: string; name: string; lat: number; lng: number }[];
   /** Spec 0051: places admins anchored (main gate, a mall); `block` null is the whole society. */
@@ -90,7 +92,8 @@ async function readIndex(url: string): Promise<MapIndex> {
   const blocks = (data.blocks as { b: string; count: number; hull: number[] }[]).map((b) => ({ ...b, hull: decode(b.hull) }));
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
-  return { ...(data as unknown as MapIndex), blocks, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
+  const outlines = list<{ b: string; o: number[] }>(data.outlines).filter((o) => Array.isArray(o.o)).map((o) => ({ b: o.b, hull: decode(o.o) }));
+  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>
