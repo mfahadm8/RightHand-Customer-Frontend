@@ -95,7 +95,7 @@ test("spec 0051: the society map has no dealer, so it sends no events", async ({
   const sent: string[] = [];
   await context.route("**/e.gif?**", (r) => (sent.push(new URL(r.request().url()).search), r.abort()));
   await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } }));
-  await page.goto("/map/faisal-hills/?plot=FH-C-14");
+  await page.goto("/faisal-hills/?plot=FH-C-14");
   await expect(page.getByRole("heading", { name: "Faisal Hills map" })).toBeVisible(); // the map index loaded: open used to go here
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
   await page.waitForTimeout(1000);

@@ -8,7 +8,7 @@ export default function MapHeader({ title, t, back = false }: { title: string; t
   return (
     <header className="flex min-h-12 items-center gap-1 px-2 text-white">
       {back && (
-        <Link to="/map" aria-label={t("map.allSocieties")} data-testid="map-all" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
+        <Link to="/" aria-label={t("map.allSocieties")} data-testid="map-all" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <ChevronLeft aria-hidden="true" className="h-5 w-5" />
         </Link>
       )}

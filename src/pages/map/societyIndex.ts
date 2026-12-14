@@ -83,7 +83,7 @@ export async function findPlot(index: Pick<MapIndex, "search">, code: string): P
 /** Spec 0052: the plot's own share link (`/plot/<code>/`, with its satellite preview for WhatsApp),
  * made on the first share; the map link when the API is unreachable. */
 export async function plotShareLink(society: string, code: string, base: string): Promise<string> {
-  const fallback = `${window.location.origin}/map/${society}?plot=${encodeURIComponent(code)}`;
+  const fallback = `${window.location.origin}/${society}?plot=${encodeURIComponent(code)}`;
   try {
     const res = await fetch(`${base.replace(/\/+$/, "")}/public/plots/${society}/${encodeURIComponent(code)}/share`, { method: "POST" });
     const url = res.ok ? ((await res.json()) as { url?: unknown }).url : null;
