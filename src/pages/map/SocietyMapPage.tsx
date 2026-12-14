@@ -116,7 +116,7 @@ const SocietyMapPage = () => {
                 <li key={h.c}>
                   <button type="button" onClick={() => goPlot(h)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-start text-sm">
                     <span className="font-bold">{t("plot.title", { no: `${h.b}-${h.n}` })}</span>
-                    <span className="text-neutral-500">{[blockName(h.b), h.s].filter(Boolean).join(" · ")}</span>
+                    <span className="text-neutral-500">{[blockName(h.b, index.blocks), h.s].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>
               ))}
@@ -125,7 +125,7 @@ const SocietyMapPage = () => {
           <nav aria-label={t("map.blocks")} className={`${query.trim() ? "hidden" : "flex"} gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap`}>
             <button type="button" aria-pressed={!block} onClick={() => goBlock("")} className={chip(!block)}>{t("map.allBlocks")}</button>
             {blocks.map((b) => (
-              <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b)}</button>
+              <button key={b} type="button" aria-pressed={block === b} onClick={() => goBlock(b)} className={chip(block === b)}>{blockName(b, index.blocks)}</button>
             ))}
           </nav>
         </div>

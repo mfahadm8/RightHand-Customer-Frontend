@@ -83,6 +83,7 @@ export const urLatn: Strings = {
   "map.colours": "Plan ke rang",
   "map.key": "Naqshay ki key",
   "map.history": "Pehle aur ab",
+  "map.shareLink": "Share karein",
   "map.share": "Tasveer share karein",
   "map.back": "Naqshay par wapas",
   "map.fold": "Plot ki tafseel chhupayein",

@@ -81,6 +81,7 @@ export const en = {
   "map.colours": "Plan colours",
   "map.key": "Map key",
   "map.history": "Then and now",
+  "map.shareLink": "Share",
   "map.share": "Share picture",
   "map.back": "Back to the map",
   "map.fold": "Fold the plot details",
