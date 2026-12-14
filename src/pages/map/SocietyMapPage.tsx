@@ -71,6 +71,13 @@ const SocietyMapPage = () => {
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
   const making = isMaking(useHash());
+  // The address names the plot on screen, so a copied link opens on it (not the first one opened).
+  const pick = (p: Picked | null) => {
+    setPicked(p);
+    const q = new URLSearchParams(window.location.search);
+    if (p?.code) q.set("plot", p.code); else q.delete("plot");
+    window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q}` : ""}${window.location.hash}`);
+  };
   // A shared link (`?plot=<code>`, from righthand.pk's Share and Open map) opens on that plot.
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("plot");
@@ -98,7 +105,7 @@ const SocietyMapPage = () => {
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
             <Suspense fallback={<p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white">{t("plot.map.loading")}</p>}>
-              <MapCanvas plot={state.plot} onPick={setPicked} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
+              <MapCanvas plot={state.plot} onPick={pick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} />
             </Suspense>
           </ErrorBoundary>
         )}
