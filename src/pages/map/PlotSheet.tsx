@@ -12,6 +12,9 @@ import Dot from "./Dot";
 import { nearest } from "./nearest";
 import { sheetRow, snapshotOf } from "./societyIndex";
 
+/** Spec 0054: the dealer portal; unset hides "Dealer? Add to my listings". Read here, not in the first chunk. */
+const PORTAL_URL: string = import.meta.env.VITE_PORTAL_URL ?? "";
+
 interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onShare: () => void; onClose: () => void }
 
 export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }: Props) {
@@ -42,6 +45,11 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
       </div>
       {open && (<>
       {picked.ll && <div className="pt-1"><LocationBar to={picked.ll} t={t} dealer={false} /></div>}
+      {/* Spec 0054: a dealer lists this plot in the portal, prefilled; nothing is saved until they save. */}
+      {PORTAL_URL && picked.code && (
+        <a href={`${PORTAL_URL}/listings/new?${new URLSearchParams({ plot: picked.code, society: index.society.id })}`} data-testid="map-add-listing"
+          className="flex min-h-11 items-center text-xs font-semibold text-neutral-600 underline">{t("pmap.addListing")}</a>
+      )}
       {near.length > 0 && (
         <details data-testid="map-nearby">
           <summary className={sheetRow}>{t("plot.nearby")}</summary>

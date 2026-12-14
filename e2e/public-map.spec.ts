@@ -1,0 +1,66 @@
+// Spec 0054: Gold dealers' public listings on `/map/<society>`, from a mocked `m/<society>/listings.json`.
+import { expect, test, type Page } from "@playwright/test";
+
+const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+const TILE = "/m/faisal-hills/0123456789abcdef.json", SHARD = "/m/faisal-hills/1111111111111111.json";
+const square = (lng: number, lat: number, d = 100) => [Math.round(lng * 1e6), Math.round(lat * 1e6), d, 0, 0, d * 0.8, -d, 0];
+const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, areas: [], pins: {}, blocks: [],
+  outlines: [{ b: "C", o: square(72.7676, 33.6964, 1500) }], tiles: [{ x: 46015, y: 26245, b: ["C"], url: TILE }], landmarks: [], anchors: [], search: { "14": SHARD } };
+const plots = [{ c: "FH-C-14", n: "14", s: "40x80", o: square(72.76866, 33.69717) }];
+const today = new Date().toISOString().slice(0, 10);
+const card = { plot: "FH-C-14", block: "Block C", size: "10 marla", deal: "sale", confirmed: today };
+const dealer = (handle: string, name: string, more: object) => ({ handle, name, phone_display: "0300 0000000", wa: "https://wa.me/920000000000", cards: [{ ...card, ...more }] });
+const listings = { society: "faisal-hills", updated: today, dealers: [dealer("ali-estate", "Ali Estate", { demand: 15_000_000 }), dealer("noor-homes", "Noor Homes", {})] };
+
+async function serve(page: Page, file: object | null) {
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  await page.context().route("https://server.arcgisonline.com/**", (r) => r.fulfill({ contentType: "image/png", body: PIXEL }));
+  await page.route("**/m/faisal-hills/**", (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (path.endsWith("listings.json")) return file ? r.fulfill({ json: file }) : r.fulfill({ status: 404, body: "" });
+    return r.fulfill({ json: path.endsWith("map.json") ? index : path === SHARD ? { v: 1, plots: [{ c: "FH-C-14", n: "14", b: "C", s: "40x80", ll: [33.69721, 72.76871] }] } : { v: 3, plots } });
+  });
+  await page.route("**/e.gif?*", (r) => r.fulfill({ contentType: "image/gif", body: PIXEL }));
+  return asked;
+}
+const events = (asked: string[], k: string) => asked.filter((u) => u.includes(`/e.gif?k=${k}&`));
+
+test("a gold pin per plot; its sheet lists each dealer with WhatsApp; events carry d (AC 5)", async ({ page }) => {
+  const asked = await serve(page, listings);
+  await page.goto("/map/faisal-hills");
+  await expect(page.locator(".dealer-pin")).toHaveText("10 marla · 1.5 crore");
+  await page.locator(".dealer-pin").click();
+  const sheet = page.getByTestId("public-sheet");
+  await expect(sheet).toContainText("Plot C-14");
+  await expect(page.getByTestId("public-offer")).toHaveCount(2);
+  await expect(page.getByTestId("public-offer").nth(1)).toContainText("Noor Homes10 marla · call for price");
+  await expect.poll(() => events(asked, "plot").map((u) => new URL(u).searchParams.get("d"))).toEqual(["ali-estate", "noor-homes"]);
+  const wa = page.getByTestId("public-offer").first().getByRole("link");
+  await expect(wa).toHaveAttribute("href", "https://wa.me/920000000000?text=Hi%2C%20I'm%20interested%20in%20plot%20FH-C-14");
+  expect((await wa.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/public-pins.png` });
+  await page.context().route("https://wa.me/**", (r) => r.abort());
+  await wa.click();
+  await expect.poll(() => events(asked, "wa").some((u) => /d=ali-estate.*&p2=FH-C-14/.test(u))).toBe(true);
+});
+
+test("without listings.json the page is the plain map: no pins, no error, no events (AC 5)", async ({ page }) => {
+  const asked = await serve(page, null);
+  await page.goto("/map/faisal-hills");
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await expect.poll(() => asked.some((u) => u.endsWith("/m/faisal-hills/listings.json"))).toBe(true);
+  await page.waitForTimeout(500);
+  await expect(page.locator(".dealer-pin")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(asked.filter((u) => u.includes("/e.gif"))).toEqual([]);
+});
+
+test("the plot sheet's \"Dealer? Add to my listings\" opens the portal's prefilled form (AC 6)", async ({ page }) => {
+  await serve(page, null);
+  await page.goto("/map/faisal-hills?plot=FH-C-14");
+  const add = page.getByTestId("map-add-listing");
+  await expect(add).toHaveAttribute("href", "https://portal.example.test/listings/new?plot=FH-C-14&society=faisal-hills");
+  expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});

@@ -118,3 +118,52 @@ describe("dealer society map (spec 0053)", () => {
     expect(env.beacons).toEqual([]);
   });
 });
+
+describe("public listings on the society map (spec 0054)", () => {
+  const dealer = (handle: string, name: string, cards: object[]) => ({ handle, name, phone_display: "0300 0000000", wa: "https://wa.me/920000000000", cards });
+  const listings = { society: "faisal-hills", updated: "2026-12-14T10:00:00Z", dealers: [
+    dealer("ali-estate", "Ali Estate", [{ plot: "FH-A-99", block: "Block A", size: "10 marla", deal: "sale", demand: 15_000_000, confirmed: "2026-12-10" }]),
+    dealer("noor-homes", "Noor Homes", [{ plot: "FH-A-99", block: "Block A", size: "10 marla", deal: "sale", confirmed: "2026-12-01" }]),
+  ] };
+
+  it("draws a pin per plot; a tap lists every dealer there and sends `plot` with d; WhatsApp sends `wa` with d", async () => {
+    vi.setSystemTime(new Date("2026-12-14T10:00:00"));
+    serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/listings.json": listings, "/m/faisal-hills/936b82b2047d0659.json": shard });
+    renderAt("/map/faisal-hills");
+    const pin = await screen.findByTestId("pin");
+    expect(pin.textContent).toBe("10 marla · 1.5 crore");
+    expect(screen.queryByTestId("stamp")).toBeNull();
+    fireEvent.click(pin);
+    await waitFor(() => expect(env.beacons.filter((u) => u.includes("k=plot")).map((u) => new URL(u, "http://x").searchParams.get("d"))).toEqual(["ali-estate", "noor-homes"]));
+    const offers = await screen.findAllByTestId("public-offer");
+    expect(screen.getByTestId("public-sheet").textContent).toContain("Plot A-99");
+    expect(offers.map((o) => o.textContent)).toEqual([
+      "Ali Estate10 marla · 1.5 croreConfirmed 10 DecWhatsApp",
+      "Noor Homes10 marla · call for priceConfirmed 1 DecWhatsApp",
+    ]);
+    const wa = offers[0].querySelector("a")!;
+    expect(wa.getAttribute("href")).toBe("https://wa.me/920000000000?text=Hi%2C%20I'm%20interested%20in%20plot%20FH-A-99");
+    fireEvent.click(wa);
+    expect(env.beacons.some((u) => /k=wa&d=ali-estate.*&p2=FH-A-99/.test(u))).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("without listings.json it is the plain map, with no error and no events", async () => {
+    serve({ "/m/faisal-hills/map.json": index });
+    renderAt("/map/faisal-hills");
+    await screen.findByTestId("society-map");
+    await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/m/faisal-hills/listings.json", expect.anything()));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByTestId("pin")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(env.beacons).toEqual([]);
+  });
+
+  it("a dealer link does not read the public file", async () => {
+    serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/listings.json": listings });
+    renderAt("/map/faisal-hills/abc123def456");
+    await screen.findByTestId("society-map");
+    await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
+    expect(env.fetchMock).not.toHaveBeenCalledWith("/m/faisal-hills/listings.json", expect.anything());
+  });
+});

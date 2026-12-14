@@ -8,8 +8,9 @@ import type { MapIndex } from "@/pages/plot/societyMap";
 import { findPlot, type Hit } from "../societyIndex";
 import type { Layer } from "./dealerMap";
 import type * as KitModule from "./kit";
+import type * as DealerBarModule from "@/pages/plot/DealerBar";
 
-export type Kit = typeof KitModule;
+export type Kit = typeof KitModule & { DealerBar: typeof DealerBarModule.default };
 export interface Dealer { stock: MyPlots; layer: Layer; kit: Kit }
 
 export function useDealerMap(handle: string, society: string, index: MapIndex | null): Dealer | null {
@@ -20,7 +21,8 @@ export function useDealerMap(handle: string, society: string, index: MapIndex | 
     if (!handle) return;
     const ctrl = new AbortController();
     fetchMyPlots(handle, ctrl.signal)
-      .then((d) => (d.map && d.plots.some((c) => c.society === society) ? import("./kit").then((kit) => !ctrl.signal.aborted && setGot({ stock: d, kit })) : undefined))
+      .then((d) => (d.map && d.plots.some((c) => c.society === society) ? Promise.all([import("./kit"), import("@/pages/plot/DealerBar")])
+        .then(([kit, bar]) => !ctrl.signal.aborted && setGot({ stock: d, kit: { ...kit, DealerBar: bar.default } })) : undefined))
       .catch(() => {});
     return () => ctrl.abort();
   }, [handle, society]);

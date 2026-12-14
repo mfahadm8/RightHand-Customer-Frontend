@@ -173,6 +173,8 @@ export const urLatn: Strings = {
   "dmap.save": "Tasveer save karein",
   "dmap.more": "+{n} aur",
   "dmap.moreTitle": "{society} mein aur plots",
+  "pmap.waText": "Salam, mujhe plot {plot} mein dilchaspi hai",
+  "pmap.addListing": "Dealer hain? Apni listings mein shamil karein",
   "dmap.callForPrice": "qeemat ke liye call karein",
   "dmap.waText": "Assalam o Alaikum, mujhe {place} mein plots chahiye",
   "dmap.stampLabel": "{name}, {phone}: {place} mein plots",

@@ -171,6 +171,8 @@ export const en = {
   "dmap.save": "Save picture",
   "dmap.more": "+{n} more",
   "dmap.moreTitle": "More plots in {society}",
+  "pmap.waText": "Hi, I'm interested in plot {plot}",
+  "pmap.addListing": "Dealer? Add to my listings",
   "dmap.callForPrice": "call for price",
   "dmap.waText": "Hi, I'm interested in plots in {place}",
   "dmap.stampLabel": "{name}, {phone}: plots in {place}",

@@ -12,6 +12,7 @@ import type { Open } from "./dealer/DealerSheet";
 import type { DealerMarks } from "./dealer/dealerMap";
 import { useDealerMap } from "./dealer/useDealerMap";
 import Dot from "./Dot";
+import { usePublicMap } from "./public/usePublicMap";
 import { blockBounds, blockName, findPlot, kindName, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
@@ -92,6 +93,9 @@ const SocietyMapPage = () => {
     };
     return { ...m, draw: (L, map) => addDealerMarks(L, map, m) };
   }, [dealer, t, locale]);
+  // Spec 0054: other Gold dealers' public listings, on the plain map only (a dealer link shows its own).
+  const pub = usePublicMap(society, index, !handle);
+  const pubMarks = useMemo(() => pub && pub.kit.publicMarks(pub.pins, t, locale, (code) => (setFocus({ key: Date.now(), clear: true }), setSheet({ kind: "pin", code }))), [pub, t, locale]);
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
@@ -130,7 +134,7 @@ const SocietyMapPage = () => {
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
           <ErrorBoundary fallback={<p role="alert" className="p-4 text-white">{t("plot.map.failed")}</p>}>
             <Suspense fallback={<p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white">{t("plot.map.loading")}</p>}>
-              <MapCanvas plot={state.plot} onPick={pick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} dealer={marks} />
+              <MapCanvas plot={state.plot} onPick={pick} onFail={fail} home={0} opacity={opacity} focus={focus} onLegend={setLegend} dealer={marks ?? pubMarks} />
             </Suspense>
           </ErrorBoundary>
         )}
@@ -153,9 +157,10 @@ const SocietyMapPage = () => {
         </div>
       </div>
       <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {sheet && dealer ? (
+        {sheet && (dealer || pub) ? (
           <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("mine.loading")}</p>}>
-            <dealer.kit.DealerSheet open={sheet} dealer={dealer} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
+            {dealer ? <dealer.kit.DealerSheet open={sheet} dealer={dealer} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
+              : pub && <pub.kit.PublicSheet open={sheet} pins={pub.pins} t={t} locale={locale} onClose={() => setSheet(null)} />}
           </Suspense>
         )
           : picked ? (

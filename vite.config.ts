@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     plugins: [react(), listingPrefetch(env.VITE_API_BASE_URL ?? "")],
+    // No modulepreload polyfill in the first chunk: every browser a buyer uses supports it (Chrome 66+,
+    // Safari 17+, Firefox 115+); an older one only loads the chunks without preloading (spec 0054 budget).
+    build: { modulePreload: { polyfill: false } },
     resolve: {
       alias: [
         { find: "@", replacement: path.resolve(__dirname, "./src") },
