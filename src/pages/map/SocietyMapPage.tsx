@@ -20,7 +20,7 @@ type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotS
 const SAFE = /^[a-z0-9-]{1,60}$/;
 const chip = (on: boolean) => `h-11 shrink-0 rounded-full px-3.5 text-sm font-semibold shadow ${on ? "bg-neutral-900 text-white" : "bg-white text-neutral-900"}`;
 
-/** Spec 0050: the whole society map for anyone, `/map/<society>`: plot-number search, block
+/** Spec 0050: the whole society map for anyone, `/<society>`: plot-number search, block
  * chips, the plan's colours with a strength slider, and a tapped plot's number, size and directions. */
 /** The URL fragment, kept current: `#make` opens the share pictures, "#" goes back (as on the plot page). */
 function useHash() {

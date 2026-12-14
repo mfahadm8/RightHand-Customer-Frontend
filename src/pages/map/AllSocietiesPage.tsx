@@ -1,5 +1,5 @@
-/** Spec 0053: `/map` with no society: every society on one map, a search by society name, and
- * Dealer sign in. A society link (`/map/<society>`) or a plot link opens that society directly. */
+/** Spec 0053: the map root with no society: every society on one map, a search by society name, and
+ * Dealer sign in. A society link (`/<society>`) or a plot link opens that society directly. */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
@@ -21,7 +21,7 @@ const AllSocietiesPage = () => {
     document.title = t("map.allTitle");
     fetchSocieties().then(setList, () => setFailed(true));
   }, [t]);
-  const open = useCallback((id: string) => go(`/map/${id}`), [go]);
+  const open = useCallback((id: string) => go(`/${id}`), [go]);
   const hits = useMemo(() => (list && query.trim() ? findSocieties(list, query) : []), [list, query]);
 
   if (failed) return <div className="p-4"><PageStatus title={t("plot.map.failed")} /></div>;

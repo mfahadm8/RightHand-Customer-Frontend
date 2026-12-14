@@ -66,6 +66,6 @@ describe("plotShareLink", () => {
     expect(await plotShareLink("faisal-hills", "FH-A-1", "https://api.example/")).toBe("https://link.righthand.pk/plot/FH-A-1/");
     expect(fetch).toHaveBeenCalledWith("https://api.example/public/plots/faisal-hills/FH-A-1/share", { method: "POST" });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    expect(await plotShareLink("faisal-hills", "FH-A-1", "")).toBe(`${window.location.origin}/map/faisal-hills?plot=FH-A-1`);
+    expect(await plotShareLink("faisal-hills", "FH-A-1", "")).toBe(`${window.location.origin}/faisal-hills?plot=FH-A-1`);
   });
 });
