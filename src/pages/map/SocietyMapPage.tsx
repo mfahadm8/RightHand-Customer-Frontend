@@ -165,4 +165,7 @@ const SocietyMapPage = () => {
   );
 };
 
-export default SocietyMapPage;
+/** A fresh page per society, so a switch starts clean (no picked plot or block from the last one). */
+const SocietyMapRoute = () => <SocietyMapPage key={useParams().society} />;
+
+export default SocietyMapRoute;

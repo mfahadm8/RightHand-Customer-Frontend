@@ -94,7 +94,7 @@ export const en = {
   "map.fold": "Fold the plot details",
   "map.unfold": "Show the plot details",
   "map.closePlot": "Close plot details",
-  "map.tap": "Tap any plot to see its number and get directions. Zoom in to see every number.",
+  "map.tap": "Zoom in to see the plots, then tap one for its number and directions.",
   "map.notFound": "This society map is not available.",
   "notFound.title": "This link is not available",
   "notFound.body": "It may have been mistyped or taken down. Search any plot on righthand.pk.",
