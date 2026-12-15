@@ -15,3 +15,6 @@ export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
 export const PRIVACY_URL = "https://righthand.pk/privacy";
 /** Spec 0053: Dealer sign in on the map pages: the dealer portal. */
 export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL || "https://admin.righthand.pk";
+/** Spec 0055: a dealer's sign-up from a plot, landing back on that plot in the portal. */
+export const dealerSignupUrl = (code: string) =>
+  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;

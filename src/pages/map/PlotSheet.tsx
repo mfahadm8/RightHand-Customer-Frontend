@@ -8,7 +8,7 @@ import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, type MapIndex } from "@/pages/plot/societyMap";
 import LocationBar from "@/pages/plot/LocationBar";
-import { API_BASE_URL } from "@/config/site";
+import { API_BASE_URL, dealerSignupUrl } from "@/config/site";
 import { nearest, plotShareLink, shareTo, sheetRow, snapshotOf } from "./societyIndex";
 
 
@@ -81,6 +81,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           <Share2 aria-hidden="true" className="h-4 w-4" />{t("map.share")}
         </button>
       )}
+      {picked.code && <a href={dealerSignupUrl(picked.code)} data-testid="map-dealer" className={sheetRow}>{t("map.dealerName")}</a>}
       </>)}
     </div>
   );
