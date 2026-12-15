@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       include: ["src/**/*.test.{ts,tsx}", "listing-prefetch.test.ts"],
       css: false,
+      setupFiles: ["src/test/setup.ts"],
     },
   };
 });

@@ -2,7 +2,7 @@
  * dealer's `stock.json`. Pure functions, no fetching and no Leaflet, so every rule is tested. */
 import type Leaflet from "leaflet";
 import type { Translate } from "@/i18n/i18n";
-import { formatPkr } from "@/pages/listing/format";
+import { formatPkr } from "@/pages/listing/pkr";
 import { isStale, type MyPlot, type MyPlots } from "@/pages/dealer/myPlots";
 import { centroid, type MapIndex } from "@/pages/plot/societyMap";
 import type { Hit } from "../societyIndex";

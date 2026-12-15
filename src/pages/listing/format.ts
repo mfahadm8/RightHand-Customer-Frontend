@@ -1,19 +1,10 @@
 import type { Availability, PublicListing, PublicPrice, PublicSize } from "@/api/publicListing";
 import type { Translate } from "@/i18n/i18n";
 import type { StringKey } from "@/i18n/strings.en";
+import { formatPkr, trim } from "./pkr";
 
-const CRORE = 10_000_000;
-const LAKH = 100_000;
-
-const trim = (n: number): string => String(Number(n.toFixed(2)));
-
-/** One amount the way Pakistani buyers read it: "PKR 1.25 crore", "PKR 45 lakh", "PKR 50,000". */
-export function formatPkr(amount: number, t: Translate, locale: string): string {
-  const currency = t("price.currency");
-  if (amount >= CRORE) return `${currency} ${trim(amount / CRORE)} ${t("price.crore")}`;
-  if (amount >= LAKH) return `${currency} ${trim(amount / LAKH)} ${t("price.lakh")}`;
-  return `${currency} ${new Intl.NumberFormat(locale).format(amount)}`;
-}
+/** In its own file so the society map takes it without the rest of the listing page (spec 0054 budget). */
+export { formatPkr };
 
 /** "28 Nov 2026", or null when the date is missing or unreadable. */
 export function formatConfirmedDate(iso: string | null, locale: string): string | null {
