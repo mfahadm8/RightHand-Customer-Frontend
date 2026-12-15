@@ -5,6 +5,7 @@ import type { Translate } from "@/i18n/i18n";
 import { send } from "@/tracking/beaconCore";
 import { priceText } from "../dealer/dealerMap";
 import type { Open } from "../dealer/DealerSheet";
+import { whatsappText } from "../../listing/format";
 import { askLink } from "./publicPins";
 import type { PublicPin } from "./usePublicMap";
 
@@ -32,7 +33,7 @@ export default function PublicSheet({ open, pins, t, locale, onClose }: Props) {
                 {t("mine.confirmed", { date: new Date(`${card.confirmed}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" }) })}
               </p>
             </div>
-            <a href={askLink(wa, ask)} target="_blank" rel="noopener noreferrer" onClick={() => send("wa", { d: handle, p2: pin.plot })}
+            <a href={askLink(wa, card.code === pin.plot ? ask : whatsappText(ask, card.code))} target="_blank" rel="noopener noreferrer" onClick={() => send("wa", { d: handle, p2: pin.plot })}
               className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-secondary-500 px-3 text-sm font-bold text-neutral-900">
               <MessageCircle aria-hidden="true" className="h-4 w-4" />{t("dmap.whatsapp")}
             </a>

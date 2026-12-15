@@ -4,7 +4,7 @@ import { isStale, type MyPlot } from "@/pages/dealer/myPlots";
 
 /** One dealer's card on a plot; `card` keeps the 0053 shape so `priceText` labels it the same way. */
 export interface Offer { handle: string; name: string; wa: string; card: MyPlot }
-interface FileCard { plot?: unknown; block?: unknown; size?: unknown; deal?: unknown; demand?: unknown; demand_until?: unknown; confirmed?: unknown }
+interface FileCard { code?: unknown; plot?: unknown; block?: unknown; size?: unknown; deal?: unknown; demand?: unknown; demand_until?: unknown; confirmed?: unknown }
 interface FileDealer { handle?: unknown; name?: unknown; wa?: unknown; cards?: unknown }
 
 const SAFE = /^[A-Za-z0-9-]{1,60}$/, DAY = /^\d{4}-\d{2}-\d{2}$/, WA = /^https:\/\/wa\.me\/\d+$/;
@@ -19,11 +19,11 @@ export function offersByPlot(file: unknown, now = Date.now()): Map<string, Offer
     const handle = str(d.handle), name = str(d.name), wa = str(d.wa);
     if (!SAFE.test(handle) || !name || !WA.test(wa) || !Array.isArray(d.cards)) continue;
     for (const c of d.cards as FileCard[]) {
-      const plot = str(c.plot), confirmed = str(c.confirmed);
+      const plot = str(c.plot), confirmed = str(c.confirmed), code = str(c.code);
       if (!SAFE.test(plot) || !DAY.test(confirmed) || isStale(confirmed, now)) continue;
       const until = str(c.demand_until);
       const card: MyPlot = {
-        code: plot, plot, block: str(c.block), size: str(c.size), deal: str(c.deal), features: [], confirmed, wa: "",
+        code: SAFE.test(code) ? code : plot, plot, block: str(c.block), size: str(c.size), deal: str(c.deal), features: [], confirmed, wa: "",
         ...(typeof c.demand === "number" && c.demand > 0 ? { demand: c.demand } : {}),
         ...(until && !Number.isNaN(Date.parse(until)) ? { demand_until: until } : {}),
       };

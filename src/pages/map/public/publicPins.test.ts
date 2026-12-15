@@ -25,4 +25,9 @@ describe("offersByPlot (spec 0054)", () => {
     expect(offersByPlot(file([card()], { handle: "../x" }), NOW).size).toBe(0);
     expect(offersByPlot(file([card({ plot: "<b>" }), card({ confirmed: "soon" })]), NOW).size).toBe(0);
   });
+
+  it("keeps the listing code for the WhatsApp text, else the plot", () => {
+    expect(offersByPlot(file([card({ code: "12" })]), NOW).get("FH-C-14")![0].card.code).toBe("12");
+    expect(offersByPlot(file([card({ code: "#x y" })]), NOW).get("FH-C-14")![0].card.code).toBe("FH-C-14");
+  });
 });
