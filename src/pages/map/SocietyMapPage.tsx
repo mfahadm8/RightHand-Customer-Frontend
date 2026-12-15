@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useLang } from "@/i18n/useLang";
 import PageStatus from "@/pages/listing/components/PageStatus";
+import { dealerSignupUrl } from "@/config/site";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
@@ -157,7 +158,7 @@ const SocietyMapPage = () => {
       {making && snap && (
         <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">
           <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
-            <MakeImages plot={snap} t={t} locale={locale} back={t("map.back")} />
+            <MakeImages plot={snap} t={t} locale={locale} back={t("map.back")} signup={dealerSignupUrl(snap.code)} />
           </Suspense>
         </div>
       )}
