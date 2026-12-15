@@ -22,10 +22,11 @@ export async function fetchSite(name: string, signal?: AbortSignal, go = (url: s
   return { title: typeof s.title === "string" && s.title ? s.title : name, dealers };
 }
 
-/** Every dealer's stock file in parallel; a missing one is left out, none at all is "not active". */
+/** Every dealer's stock file in parallel; a missing or slow (over 8 s) one is left out, none at all is "not active". */
 export async function fetchOffice(name: string, signal: AbortSignal): Promise<Office> {
   const site = await fetchSite(name, signal);
-  const got = await Promise.allSettled(site.dealers.map((handle) => fetchMyPlots(handle, signal).then((stock) => ({ handle, stock }))));
+  const got = await Promise.allSettled(site.dealers.map((handle) => Promise.race([fetchMyPlots(handle, signal),
+    new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 8000))]).then((stock) => ({ handle, stock }))));
   const dealers = got.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
   if (!dealers.length) throw new Error("not_found");
   return { title: site.title, dealers };

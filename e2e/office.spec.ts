@@ -14,8 +14,8 @@ const stock = (name: string, num: string, code: string, block: string, more: obj
   business: { name, phone: `+92${num}`, phone_display: `0${num}`, logo_url: null, whatsapp_url: `https://wa.me/92${num}` },
   plots: [{ code, block, size: "10 marla", deal: "sale", features: [], confirmed: today, wa: `https://wa.me/92${num}?text=${code}`, society: "faisal-hills", ...more }] });
 const stocks: Record<string, object> = {
-  "ali-estate": stock("Ali Estate", "3001111111", "L12", "C Block", { plot: "FH-C-14", demand: 12_500_000 }),
-  "noor-homes": stock("Noor Homes", "3002222222", "N7", "A Block"),
+  "ali-estate": stock("Ali Estate", "0000000001", "L12", "C Block", { plot: "FH-C-14", demand: 12_500_000 }),
+  "noor-homes": stock("Noor Homes", "0000000002", "N7", "A Block"),
 };
 const site = { name: "test-office", title: "Test Office", dealers: ["ali-estate", "noor-homes", "gone-dealer"] };
 const OFFICE = "http://test-office.localhost:5180";
@@ -46,7 +46,7 @@ test("`/` is the office page: every dealer's cards under the office title, each 
   const cards = page.getByTestId("my-plot");
   await expect(cards).toHaveCount(2); // the missing third stock file is left out
   await expect(page.getByTestId("plot-dealer")).toHaveText(["Ali Estate", "Noor Homes"]);
-  await expect(cards.nth(1)).toHaveAttribute("href", "https://wa.me/923002222222?text=N7");
+  await expect(cards.nth(1)).toHaveAttribute("href", "https://wa.me/920000000002?text=N7");
   await expect.poll(() => ds(asked, "open")).toEqual(["ali-estate", "noor-homes"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   for (const el of [cards.first(), cards.nth(1), page.getByRole("button", { name: /English|Urdu/ })]) expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -60,17 +60,17 @@ test("`/<society>` merges the office dealers' stamps and pins, each with its own
   const asked = await serve(page);
   await page.goto(`${OFFICE}/faisal-hills`);
   await expect(page.locator(".dealer-stamp")).toHaveCount(2);
-  await expect(page.locator(".dealer-stamp")).toContainText([/Ali Estate03001111111/, /Noor Homes03002222222/]);
+  await expect(page.locator(".dealer-stamp")).toContainText([/Ali Estate00000000001/, /Noor Homes00000000002/]);
   await expect(page.locator(".dealer-pin")).toHaveText("10 marla · 1.25 crore");
   await expect.poll(() => ds(asked, "open")).toEqual(["ali-estate", "noor-homes"]);
   expect(asked.some((u) => u.endsWith("/m/faisal-hills/listings.json"))).toBe(false); // the office's own listings, not the public pins
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/office-map-360.png` });
   await page.locator(".dealer-stamp", { hasText: "Noor Homes" }).click();
-  await expect(page.getByTestId("dealer-ask-place")).toHaveAttribute("href", /^https:\/\/wa\.me\/923002222222\?text=/);
+  await expect(page.getByTestId("dealer-ask-place")).toHaveAttribute("href", /^https:\/\/wa\.me\/920000000002\?text=/);
   await page.locator(".dealer-pin").click();
   await expect(page.getByTestId("dealer-sheet")).toContainText("Plot C-14");
-  await expect(page.getByTestId("dealer-card").getByRole("link")).toHaveAttribute("href", "https://wa.me/923001111111?text=L12");
+  await expect(page.getByTestId("dealer-card").getByRole("link")).toHaveAttribute("href", "https://wa.me/920000000001?text=L12");
   await expect.poll(() => ds(asked, "plot")).toEqual(["ali-estate"]);
 });
 
