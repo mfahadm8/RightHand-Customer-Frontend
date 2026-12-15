@@ -1,6 +1,7 @@
 /** Fahad, 2026-12-14: each block's name faint inside its boundary, like a watermark, placed in
  * the middle of the part of the block on screen and sized to it, so it reads at every zoom. */
-import L from "leaflet";
+import * as L from "leaflet";
+import { centroid, overlaps } from "./societyMap";
 
 type Pt = [number, number];
 
@@ -25,15 +26,7 @@ export function clip(poly: Pt[], [x0, y0, x1, y1]: [number, number, number, numb
   return poly;
 }
 
-/** Area centroid and area of a simple polygon. */
-export function centroid(poly: Pt[]): { at: Pt; area: number } {
-  let a = 0, cx = 0, cy = 0;
-  poly.forEach(([x0, y0], i) => {
-    const [x1, y1] = poly[(i + 1) % poly.length], c = x0 * y1 - x1 * y0;
-    a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c;
-  });
-  return Math.abs(a) < 1e-9 ? { at: poly[0] ?? [0, 0], area: 0 } : { at: [cx / (3 * a), cy / (3 * a)], area: Math.abs(a) / 2 };
-}
+export { centroid }; // in societyMap.ts, so pages use it without Leaflet (spec 0053)
 
 const MIN_PX = 13, MAX_PX = 30; // a watermark, never a headline
 type Box = [number, number, number, number];
@@ -42,7 +35,7 @@ export const boxOf = ([cx, cy]: Pt, size: number, text: string): Box => {
   const w = size * 0.68 * text.length + 24, h = size + 16;
   return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
 };
-export const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+export { overlaps };
 
 /** Adds the marks to the map and keeps them in place as it moves. */
 /** `pin` is the picked plot's label, which a name never covers. Returns a redraw for when it moves. */

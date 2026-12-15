@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import L from "leaflet";
+import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
+import type { DealerMarks } from "@/pages/map/dealer/dealerMap";
 import type { PlotSnapshot } from "./plotData";
 import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 import { blockBounds } from "@/pages/map/societyIndex";
@@ -52,6 +53,8 @@ interface Props {
   focus?: Focus | null;
   /** Spec 0050: the plan's colours on screen with their sizes, most common first. */
   onLegend?: (entries: { fill: string; label: string }[]) => void;
+  /** Spec 0053: a Gold dealer's stamps and pins (`/<society>/<handle>`). */
+  dealer?: DealerMarks | null;
 }
 
 type Row = MapPlot & { b: string; mid: [number, number] };
@@ -59,8 +62,9 @@ const blockOf = (code: string, own: PlotSnapshot) => code.slice(code.indexOf("-"
 
 /** Spec 0025, loaded only when the map opens: today's imagery, the plot's own block first and
  * the others as they come into view, a pin with the tapped plot's number, numbers when zoomed in. */
-export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, focus, onLegend }: Props) {
+export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, focus, onLegend, dealer }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const live = useRef<L.Map | null>(null);
   const goHome = useRef<() => void>(() => {});
   const fade = useRef(opacity);
   const restyle = useRef<() => void>(() => {});
@@ -74,6 +78,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     const whole = !plot.code; // spec 0050: the whole society, no plot of the buyer's own
     const map = L.map(box.current, { zoomControl: false, maxZoom: 21, renderer: L.canvas({ tolerance: 8 }) }).setView(plot.centroid, whole ? PLOT_ZOOM : START_ZOOM);
     map.attributionControl.setPrefix(false);
+    live.current = map;
     if (whole) L.control.zoom({ position: "bottomright" }).addTo(map);
     // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills, and weak signal needs
     // fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
@@ -224,9 +229,17 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     }, () => !ctrl.signal.aborted && onFail());
     return () => {
       ctrl.abort();
+      live.current = null;
       map.remove();
     };
   }, [plot, onPick, onFail, onLegend]);
+  // Spec 0053: the dealer's stamps and pins load only on a dealer map, never on the plain one;
+  // their drawing code comes with the dealer's own chunk.
+  useEffect(() => {
+    if (!live.current || !dealer) return;
+    const group = dealer.draw({ marker: L.marker, divIcon: L.divIcon, layerGroup: L.layerGroup }, live.current);
+    return () => void group.remove();
+  }, [dealer, plot]);
 
   useEffect(() => {
     if (home) goHome.current();

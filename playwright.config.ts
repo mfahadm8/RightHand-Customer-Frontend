@@ -7,5 +7,6 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: "http://localhost:5180", trace: "off", screenshot: "only-on-failure" },
   projects: [{ name: "phone", use: { ...devices["Pixel 5"], viewport: { width: 360, height: 780 } } }],
-  webServer: { command: "npm run dev -- --port 5180 --strictPort", url: "http://localhost:5180", reuseExistingServer: !process.env.CI },
+  webServer: { command: "npm run dev -- --port 5180 --strictPort", url: "http://localhost:5180", reuseExistingServer: !process.env.CI,
+    env: { VITE_PORTAL_URL: "https://portal.example.test" } }, // spec 0054 "Dealer? Add to my listings"
 });

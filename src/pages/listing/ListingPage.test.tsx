@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { fakeListing } from "@/test/listingFixture";
 import { ok, renderAt, setupListingTestEnv } from "@/test/renderListing";
 import fresh from "@/test/contract/backend-listing-200.json";
@@ -69,7 +69,8 @@ describe("ListingPage", () => {
   it("renders Roman Urdu from ?lang=ur-Latn and switches back to English", async () => {
     env.fetchMock.mockResolvedValue(ok(fakeListing({ price: null, price_note: "on_request" })));
     renderAt("/l/test-plot-1?lang=ur-Latn");
-    expect((await screen.findByTestId("listing-price")).textContent).toContain("Qeemat poochne par");
+    // Roman Urdu is its own small file, loaded on demand (English stands in for a moment).
+    await waitFor(() => expect(screen.getByTestId("listing-price").textContent).toContain("Qeemat poochne par"));
     expect(screen.getByTestId("whatsapp-button").textContent).toContain("WhatsApp par poochein");
     fireEvent.click(screen.getByTestId("lang-switch"));
     expect(screen.getByTestId("listing-price").textContent).toContain("Price on request");

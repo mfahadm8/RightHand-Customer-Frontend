@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import shard from "@/test/fx/search-99.json";
-import { blockBounds, blockName, findPlot, nearest, searchPlots } from "./societyIndex";
+import { nearest } from "./nearest";
+import { blockBounds, blockName, findPlot, searchPlots } from "./societyIndex";
 
 const index = {
   zoom: 16,
@@ -38,6 +39,10 @@ describe("whole society map (spec 0050)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => shard })));
     expect((await findPlot(index, "FH-A-99-A"))?.c).toBe("FH-A-99-A");
     expect(await findPlot(index, "FH-A-99-ZZ")).toBeNull();
+    expect(await findPlot(index, "FH-A-77")).toBeNull(); // no shard for 77: nothing fetched
+    // The same hit the search gives, without loading the search code.
+    const viaSearch = (await searchPlots(index, "A 99-A")).find((h) => h.c === "FH-A-99-A");
+    expect(await findPlot(index, "FH-A-99-A")).toEqual(viaSearch);
   });
 });
 
@@ -60,7 +65,7 @@ describe("nearest", () => {
 describe("plotShareLink", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("asks the API for the plot's own link and falls back to the map link", async () => {
-    const { plotShareLink } = await import("./societyIndex");
+    const { plotShareLink } = await import("./plotShare");
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ url: "https://link.righthand.pk/plot/FH-A-1/" }) });
     vi.stubGlobal("fetch", fetch);
     expect(await plotShareLink("faisal-hills", "FH-A-1", "https://api.example/")).toBe("https://link.righthand.pk/plot/FH-A-1/");

@@ -1,6 +1,6 @@
 /** Trust rules and acceptance criteria 1, 3 to 7 and 10 of spec 0015. */
 import { describe, expect, it } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { fakeListing } from "@/test/listingFixture";
 import { ok, renderAt, setupListingTestEnv } from "@/test/renderListing";
 import unconfirmed from "@/test/contract/backend-listing-unconfirmed.json";
@@ -34,7 +34,8 @@ describe("availability is never overstated", () => {
   it("says so in Roman Urdu too", async () => {
     env.fetchMock.mockResolvedValue(ok(unconfirmed));
     renderAt(`/l/${unconfirmed.slug}?lang=ur-Latn`);
-    expect((await chip()).textContent).toContain("Dastiyabi ki tasdeeq ke liye poochein");
+    await chip();
+    await waitFor(() => expect(document.body.textContent).toContain("Dastiyabi ki tasdeeq ke liye poochein"));
   });
 
   it("shows the sold state for the backend's gone body, hides the price, never says available", async () => {

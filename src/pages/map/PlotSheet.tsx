@@ -9,13 +9,13 @@ import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, type MapIndex } from "@/pages/plot/societyMap";
 import LocationBar from "@/pages/plot/LocationBar";
 import { API_BASE_URL, dealerSignupUrl } from "@/config/site";
-import { nearest, plotShareLink, shareTo, sheetRow, snapshotOf } from "./societyIndex";
+import Dot from "./Dot";
+import { nearest } from "./nearest";
+import { plotShareLink, shareTo } from "./plotShare";
+import { sheetRow, snapshotOf } from "./societyIndex";
 
-
-
-export const Dot = ({ fill = "#262626", round = false }: { fill?: string; round?: boolean }) => (
-  <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 border border-neutral-300 ${round ? "rounded-full" : "rounded-sm"}`} style={{ background: fill }} />
-);
+/** Spec 0054: the dealer portal; unset hides "Dealer? Add to my listings". Read here, not in the first chunk. */
+const PORTAL_URL: string = import.meta.env.VITE_PORTAL_URL ?? "";
 
 interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onShare: () => void; onClose: () => void }
 
@@ -81,7 +81,13 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           <Share2 aria-hidden="true" className="h-4 w-4" />{t("map.share")}
         </button>
       )}
+      {/* Spec 0055: a new dealer signs up from this plot; spec 0054: a signed-up one lists it, prefilled
+          (nothing is saved until they save). One dealer row each, the last rows of the sheet. */}
       {picked.code && <a href={dealerSignupUrl(picked.code)} data-testid="map-dealer" className={sheetRow}>{t("map.dealerName")}</a>}
+      {PORTAL_URL && picked.code && (
+        <a href={`${PORTAL_URL}/listings/new?${new URLSearchParams({ plot: picked.code, society: index.society.id })}`} data-testid="map-add-listing"
+          className="flex min-h-11 items-center text-xs font-semibold text-neutral-600 underline">{t("pmap.addListing")}</a>
+      )}
       </>)}
     </div>
   );

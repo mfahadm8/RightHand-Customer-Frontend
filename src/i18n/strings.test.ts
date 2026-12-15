@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "./strings.en";
 import { urLatn } from "./strings.ur-Latn";
-import { langFromParam, translator } from "./i18n";
+import { hasStrings, langFromParam, loadStrings, translator } from "./i18n";
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
 
@@ -13,7 +13,14 @@ describe("translations", () => {
       expect(placeholders(urLatn[key])).toBe(placeholders(en[key]));
     }
   });
-  it("Roman Urdu strings are present for the key buyer messages", () => {
+  it("Roman Urdu loads on demand; English stands in until then", async () => {
+    expect(hasStrings("ur-Latn")).toBe(false);
+    expect(translator("ur-Latn")("listing.whatsapp")).toBe(en["listing.whatsapp"]);
+    await loadStrings("ur-Latn");
+    expect(hasStrings("ur-Latn")).toBe(true);
+  });
+  it("Roman Urdu strings are present for the key buyer messages", async () => {
+    await loadStrings("ur-Latn");
     const t = translator("ur-Latn");
     expect(t("listing.priceOnRequest")).toBe("Qeemat poochne par");
     expect(t("listing.gone.title")).toBe("Bik chuka / ab dastiyab nahin");

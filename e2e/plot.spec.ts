@@ -116,7 +116,7 @@ test("a society opens on its outline; plots load only once zoomed in (Fahad 2026
   await page.goto("/faisal-hills");
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
   await page.waitForTimeout(800);
-  expect(hits).toEqual(["/m/faisal-hills/map.json"]); // the outline only
+  expect(hits.filter((h) => !h.endsWith("/listings.json"))).toEqual(["/m/faisal-hills/map.json"]); // the outline only (spec 0054 pins come from listings.json)
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(() => hits).toContain(TILE);
 });

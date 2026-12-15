@@ -1,6 +1,6 @@
 /** Spec 0053: every society on one satellite map, its edge and a named pin; a live one opens its map. */
 import { useEffect, useRef } from "react";
-import L from "leaflet";
+import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "@/pages/plot/societyMap.css";
 import { BLOCK_COLOUR } from "@/pages/plot/societyMap";

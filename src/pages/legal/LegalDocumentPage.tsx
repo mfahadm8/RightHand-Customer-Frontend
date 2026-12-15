@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/shared/PageHero";
+import { PageChromeProvider } from "@/contexts";
 import Footer from "@/components/shared/Footer";
 import type { LegalDocument } from "@/content/legal/types";
 import LogoLight from "@/assets/brand/righthand-logo-light.svg";
@@ -8,7 +9,7 @@ interface LegalDocumentPageProps {
 }
 
 /** Page layout for a legal document, built from the copied Calls Insight components and card pattern. */
-const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => (
+const LegalDocumentBody = ({ document }: LegalDocumentPageProps) => (
   <div className="min-h-screen bg-neutral-50">
     <header className="bg-neutral-900">
       <div className="app-layout pt-6">
@@ -49,6 +50,14 @@ const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => (
     </main>
     <Footer />
   </div>
+);
+
+/** The page chrome context serves only the copied PageHero, so it wraps the legal pages here
+ * instead of every page in the app's first chunk (spec 0053 size budget). */
+const LegalDocumentPage = (props: LegalDocumentPageProps) => (
+  <PageChromeProvider>
+    <LegalDocumentBody {...props} />
+  </PageChromeProvider>
 );
 
 export default LegalDocumentPage;

@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Route, Routes } from "react-router-dom";
-import ListingPage from "@/pages/listing/ListingPage";
 import { TOURS_ENABLED } from "@/config/site";
+import { loadAllSocietiesPage, loadListingPage, loadMapPage } from "./pageChunks";
 
 export interface LegalPages {
   Privacy: ComponentType;
@@ -17,14 +17,16 @@ const lazyLegal: LegalPages = {
   Terms: lazy(() => import("@/pages/legal/TermsOfUse")),
 };
 
+/** The listing page (spec 0015) is its own chunk too, so map links do not carry it (spec 0054 budget). */
+const ListingPage = lazy(loadListingPage);
 /** Dealer plot links (spec 0021): their own chunk, so a listing link does not ship them. */
 const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
 /** Spec 0049: a Gold dealer's live plots in one link. */
 const MyPlotsPage = lazy(() => import("@/pages/dealer/MyPlotsPage"));
-/** Spec 0050: the whole society map for anyone, at map.righthand.pk/<society>. */
-const SocietyMapPage = lazy(() => import("@/pages/map/SocietyMapPage"));
+/** Spec 0050: the whole society map for anyone, at map.righthand.pk/<society>; spec 0053 a dealer's at /<society>/<handle>. */
+const SocietyMapPage = lazy(loadMapPage);
 /** Spec 0053: every society on one map, at the root of map.righthand.pk. */
-const AllSocietiesPage = lazy(() => import("@/pages/map/AllSocietiesPage"));
+const AllSocietiesPage = lazy(loadAllSocietiesPage);
 /** A mistyped or removed link: a small page that points to righthand.pk, never the privacy page. */
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
@@ -42,6 +44,7 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/d/:handle" element={<MyPlotsPage />} />
       <Route path="/" element={<AllSocietiesPage />} />
       <Route path="/:society" element={<SocietyMapPage />} />
+      <Route path="/:society/:handle" element={<SocietyMapPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

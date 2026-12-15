@@ -43,6 +43,88 @@
   text-shadow: 0 0 4px rgb(0 0 0 / 0.15);
   pointer-events: none;
 }
+/* Spec 0053: a Gold dealer's number on every block (one stamp at the block's centre) and a gold
+ * pin on each listed plot. Both are tappable: at least 44 px tall, with a focus ring. */
+.dealer-stamp {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 190px;
+  padding: 4px 10px 4px 5px;
+  border: 2px solid #fbbf24;
+  border-radius: 12px;
+  background: #fff;
+  color: #171717;
+  font: 12px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.dealer-stamp-wa {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #fff;
+}
+.dealer-stamp-text { display: flex; min-width: 0; flex-direction: column; }
+.dealer-stamp-text b, .dealer-stamp-text span { overflow: hidden; text-overflow: ellipsis; }
+.dealer-stamp-text span { font-weight: 700; font-size: 13px; }
+.dealer-stamp-more {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  min-width: 24px;
+  border-radius: 9999px;
+  background: #171717;
+  padding: 2px 6px;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+.dealer-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  margin-top: -8px;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  color: #171717;
+  font: 700 13px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+}
+/* The tap area reaches 44 px around the 32 px pin. */
+.dealer-pin::before { content: ""; position: absolute; inset: -6px -2px; }
+.dealer-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fbbf24;
+}
+.leaflet-marker-icon:focus-visible .dealer-stamp,
+.leaflet-marker-icon:focus-visible .dealer-pin { outline: 3px solid #2563eb; outline-offset: 2px; }
+/* Where marks would cover each other (dealerMarks.ts): a stamp shrinks to its WhatsApp disc and
+ * +N, a pin to a gold dot; both keep a 44 px tap area. */
+.is-compact .dealer-stamp { min-width: 44px; padding: 6px; border-radius: 9999px; }
+.is-compact .dealer-stamp-text { display: none; }
+.is-compact .dealer-pin { width: 18px; min-height: 18px; padding: 0; margin-top: -4px; font-size: 0; border: 2px solid #171717; }
+.is-compact .dealer-pin::before { inset: -15px; }
+.is-compact .dealer-pin::after { display: none; }
 /* Spec 0053: a society that is not live yet, greyed on the all-societies map. */
 .society-pin.is-soon { background: #737373; }
 .society-pin.is-soon::after { border-top-color: #737373; }

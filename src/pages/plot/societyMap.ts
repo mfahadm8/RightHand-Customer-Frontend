@@ -182,3 +182,15 @@ export function centreOf(index: Pick<MapIndex, "zoom" | "tiles" | "landmarks">):
   const l = index.landmarks;
   return l.length ? [l.reduce((a, m) => a + m.lat, 0) / l.length, l.reduce((a, m) => a + m.lng, 0) / l.length] : null;
 }
+
+/** Area centroid and area of a simple polygon (screen points, or [lng, lat] for a block's middle). */
+export function centroid(poly: [number, number][]): { at: [number, number]; area: number } {
+  let a = 0, cx = 0, cy = 0;
+  poly.forEach(([x0, y0], i) => {
+    const [x1, y1] = poly[(i + 1) % poly.length], c = x0 * y1 - x1 * y0;
+    a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c;
+  });
+  return Math.abs(a) < 1e-9 ? { at: poly[0] ?? [0, 0], area: 0 } : { at: [cx / (3 * a), cy / (3 * a)], area: Math.abs(a) / 2 };
+}
+/** Two screen boxes [x0, y0, x1, y1] touch. */
+export const overlaps = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];

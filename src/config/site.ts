@@ -18,3 +18,5 @@ export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL 
 /** Spec 0055: a dealer's sign-up from a plot, landing back on that plot in the portal. */
 export const dealerSignupUrl = (code: string) =>
   `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;
+/** The public map's origin (the backend's `MAP_ORIGIN`): a dealer map's QR code points here, whichever host the page was opened on. */
+export const MAP_ORIGIN: string = (import.meta.env.VITE_MAP_ORIGIN || "https://map.righthand.pk").replace(/\/+$/, "");

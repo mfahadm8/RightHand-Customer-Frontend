@@ -27,13 +27,21 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     plugins: [react(), listingPrefetch(env.VITE_API_BASE_URL ?? "")],
+    // No modulepreload polyfill in the first chunk: every browser a buyer uses supports it (Chrome 66+,
+    // Safari 17+, Firefox 115+); an older one only loads the chunks without preloading (spec 0054 budget).
+    build: { modulePreload: { polyfill: false } },
     resolve: {
-      alias: [{ find: "@", replacement: path.resolve(__dirname, "./src") }],
+      alias: [
+        { find: "@", replacement: path.resolve(__dirname, "./src") },
+        // Leaflet's ES module build, so the parts the map never uses are dropped (about 1.7 KB gzip).
+        { find: /^leaflet$/, replacement: path.resolve(__dirname, "node_modules/leaflet/dist/leaflet-src.esm.js") },
+      ],
     },
     test: {
       environment: "jsdom",
       include: ["src/**/*.test.{ts,tsx}", "listing-prefetch.test.ts"],
       css: false,
+      setupFiles: ["src/test/setup.ts"],
     },
   };
 });
