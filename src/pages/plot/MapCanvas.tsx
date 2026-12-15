@@ -5,6 +5,7 @@ import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
 import type { PlotSnapshot } from "./plotData";
 import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
+import { blockBounds } from "@/pages/map/societyIndex";
 
 const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const START_ZOOM = 19;
@@ -215,6 +216,8 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       if (ctrl.signal.aborted) return;
       index = i;
       overview(i);
+      // Outline first (Fahad 2026-12-15): the whole society on screen; plots load from PLOT_ZOOM.
+      if (whole && !pinned && !pending && i.tiles.length) map.fitBounds(L.latLngBounds(blockBounds(i)), { maxZoom: PLOT_ZOOM - 1, animate: false });
       loadInView(); // the buyer's own tile first: the view is centred on the plot
     }, () => !ctrl.signal.aborted && onFail());
     return () => {

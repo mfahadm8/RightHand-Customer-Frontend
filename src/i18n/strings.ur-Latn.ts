@@ -96,7 +96,7 @@ export const urLatn: Strings = {
   "map.fold": "Plot ki tafseel chhupayein",
   "map.unfold": "Plot ki tafseel dekhein",
   "map.closePlot": "Plot ki tafseel band karein",
-  "map.tap": "Kisi bhi plot par tap karein, us ka number aur raasta mil jaye ga. Zoom karein to sab numbers dikhein ge.",
+  "map.tap": "Plots dekhne ke liye zoom karein, phir plot par tap karein: number aur raasta mil jaye ga.",
   "map.notFound": "Is society ka naqsha maujood nahin.",
   "notFound.title": "Yeh link maujood nahin",
   "notFound.body": "Shayad galat likha gaya ya hata diya gaya. righthand.pk par koi bhi plot dhoondein.",

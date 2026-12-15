@@ -101,3 +101,32 @@ test("spec 0051: the society map has no dealer, so it sends no events", async ({
   await page.waitForTimeout(1000);
   expect(sent).toEqual([]);
 });
+
+test("a society opens on its outline; plots load only once zoomed in (Fahad 2026-12-15)", async ({ page }) => {
+  const hits: string[] = [];
+  await page.route("**/m/faisal-hills/**", (r) => (hits.push(new URL(r.request().url()).pathname),
+    r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } })));
+  await page.goto("/faisal-hills");
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(hits).toEqual(["/m/faisal-hills/map.json"]); // the outline only
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(() => hits).toContain(TILE);
+});
+
+test("the title switches society in one tap (Fahad 2026-12-15)", async ({ page }) => {
+  const other = { ...index, society: { id: "multi-gardens-b17", name: "Multi Gardens B-17", prefix: "MG" } };
+  await page.route("**/m/societies.json", (r) => r.fulfill({ json: { societies: [
+    { id: "faisal-hills", name: "Faisal Hills", city: "Islamabad", live: true },
+    { id: "multi-gardens-b17", name: "Multi Gardens B-17", city: "Islamabad", live: true },
+    { id: "dha", name: "DHA", live: false }] } }));
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } }));
+  await page.route("**/m/multi-gardens-b17/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? other : { v: 3, plots: [] } }));
+  await page.goto("/faisal-hills");
+  await page.getByTestId("society-switch").click();
+  await expect(page.getByTestId("society-hits").getByRole("button")).toHaveText([/Faisal Hills/, /Multi Gardens B-17/, /DHA/]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/society-switch.png` });
+  await page.getByRole("button", { name: /Multi Gardens B-17/ }).click();
+  await expect(page).toHaveURL(/\/multi-gardens-b17$/);
+  await expect(page.getByRole("heading", { name: "Multi Gardens B-17 map" })).toBeVisible();
+});
