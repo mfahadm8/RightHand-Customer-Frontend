@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, LEGAL_ENTITY } from "@/config/site";
 import Logo from "@/assets/brand/righthand-logo-dark.svg";
+import { BetaChip } from "@/components/shared/BetaChip";
 
 const Footer = () => {
   return (
@@ -16,7 +17,9 @@ const Footer = () => {
             Contact Us
           </a>
         </div>
-        <img src={Logo} alt="RightHand" className="mx-auto mt-6 h-6 w-auto" />
+        <div className="mt-6 flex justify-center">
+          <BetaChip><img src={Logo} alt="RightHand" className="h-6 w-auto" /></BetaChip>
+        </div>
         <p className="text-xs text-neutral-400 opacity-60 pt-3 pb-14">
           A service run by {LEGAL_ENTITY}
         </p>
