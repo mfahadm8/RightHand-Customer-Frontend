@@ -165,11 +165,13 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       wanted.forEach(load);
     };
     const overview = (i: MapIndex) => {
-      for (const b of i.outlines) {
+      // The plan's official block lines; until a plan is traced, each block's edge from its plots (Fahad 2026-12-15).
+      const lines = i.outlines.length ? i.outlines : i.blocks;
+      for (const b of lines) {
         if (b.hull.length < 3) continue;
         L.polygon(b.hull.map(([lng, lat]) => [lat, lng] as [number, number]), { color: BLOCK_COLOUR, weight: 3, fill: false, interactive: false }).addTo(map);
       }
-      remark.current = addBlockMarks(map, i.outlines, () => (map.hasLayer(marker) ? marker.getLatLng() : null));
+      remark.current = addBlockMarks(map, lines, () => (map.hasLayer(marker) ? marker.getLatLng() : null));
       for (const m of i.landmarks) {
         L.circleMarker([m.lat, m.lng], { radius: 6, weight: 2, color: "#fff", fillColor: KIND_COLOURS[m.kind] ?? "#262626", fillOpacity: 1 })
           .bindTooltip(m.name.replace(/[<>&"]/g, "")).addTo(map);

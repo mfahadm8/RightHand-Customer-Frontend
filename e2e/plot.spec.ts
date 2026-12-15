@@ -137,3 +137,9 @@ test("the title switches society in one tap (Fahad 2026-12-15)", async ({ page }
   await expect(page).toHaveURL(/\/multi-gardens-b17$/);
   await expect(page.getByRole("heading", { name: "Multi Gardens B-17 map" })).toBeVisible();
 });
+
+test("a society with no traced plan shows each block's edge from its plots (Fahad 2026-12-15)", async ({ page }) => {
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? { ...index, outlines: [], blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 60 : n)) }] } : { v: 3, plots } }));
+  await page.goto("/faisal-hills");
+  await expect(page.locator(".block-mark")).toHaveText(["BLOCK C"]); // named over its edge, as an official line is
+});
