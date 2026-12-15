@@ -15,7 +15,7 @@ interface Props { open: Open; dealer: Dealer; society: string; t: Translate; loc
 
 const wa = "flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold";
 
-function Card({ card, t, locale }: { card: MyPlot; t: Translate; locale: string }) {
+function Card({ card, d, t, locale }: { card: MyPlot; d: string; t: Translate; locale: string }) {
   const stale = isStale(card.confirmed);
   const day = new Date(`${card.confirmed}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" });
   return (
@@ -25,7 +25,7 @@ function Card({ card, t, locale }: { card: MyPlot; t: Translate; locale: string 
         <p className="text-xs text-neutral-500">{card.block}</p>
         <p className={`text-xs ${stale ? "font-bold text-primary-700" : "text-secondary-700"}`}>{stale ? t("mine.stale") : t("mine.confirmed", { date: day })}</p>
       </div>
-      <a href={card.wa} target="_blank" rel="noopener noreferrer" onClick={() => send("wa", { p: card.code })} className={`${wa} border-[1.5px] border-neutral-900`}>
+      <a href={card.wa} target="_blank" rel="noopener noreferrer" onClick={() => send("wa", { p: card.code, d })} className={`${wa} border-[1.5px] border-neutral-900`}>
         <MessageCircle aria-hidden="true" className="h-4 w-4" />{t("mine.ask")}
       </a>
     </li>
@@ -49,12 +49,12 @@ export default function DealerSheet({ open, dealer, society, t, locale, onClose 
         </button>
       </div>
       {ask && !pin && (
-        <a href={ask} target="_blank" rel="noopener noreferrer" onClick={() => send("wa")} data-testid="dealer-ask-place" className={`${wa} justify-center bg-secondary-500 text-neutral-900`}>
+        <a href={ask} target="_blank" rel="noopener noreferrer" onClick={() => send("wa", { d: dealer.handle })} data-testid="dealer-ask-place" className={`${wa} justify-center bg-secondary-500 text-neutral-900`}>
           <MessageCircle aria-hidden="true" className="h-4 w-4" />{t("dmap.askPlace", { place })}
         </a>
       )}
       {pin && <div className="pt-1"><LocationBar to={pin.ll} t={t} dealer /></div>}
-      {cards.length ? <ul className="divide-y divide-neutral-100">{cards.map((c) => <Card key={c.code} card={c} t={t} locale={locale} />)}</ul>
+      {cards.length ? <ul className="divide-y divide-neutral-100">{cards.map((c) => <Card key={c.code} card={c} d={dealer.handle} t={t} locale={locale} />)}</ul>
         : <p className="py-2 text-sm text-neutral-600">{t("dmap.blockEmpty")}</p>}
     </div>
   );

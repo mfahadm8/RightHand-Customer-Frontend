@@ -16,6 +16,9 @@ export interface MyPlot {
   society?: string;
   demand?: number;
   demand_until?: string;
+  /** Spec 0057 office page: the card's dealer handle and name. */
+  d?: string;
+  by?: string;
 }
 export interface MyPlots {
   business: NonNullable<PlotSnapshot["business"]>;
@@ -24,6 +27,9 @@ export interface MyPlots {
   plots: MyPlot[];
   /** Spec 0053: the dealer's society map is on (`/<society>/<handle>`). */
   map?: boolean;
+  /** Spec 0057 office page: the office title and its dealers' handles. */
+  title?: string;
+  handles?: string[];
 }
 
 const SAFE = /^[A-Za-z0-9-]{1,60}$/;
