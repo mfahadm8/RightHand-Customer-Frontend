@@ -12,3 +12,9 @@ export const ShareIcon = () => (
     <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
   </svg>
 );
+
+/** Lucide's message-circle, the dealer bar's WhatsApp button: inline, so the public pins (which
+ * share this kit chunk) need no icon runtime (spec 0054 size budget). */
+export const MessageCircleIcon = () => (
+  <svg {...svg}><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>
+);

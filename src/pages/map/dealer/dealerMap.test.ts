@@ -99,16 +99,17 @@ describe("dealer society map (spec 0053)", () => {
     expect(waLink({ ...business, whatsapp_url: "https://evil.example/920" }, "x")).toBeNull();
   });
 
-  it("links the QR to this dealer map with s=qr, keeping a valid r and nothing else", () => {
-    expect(qrUrl("https://link.righthand.pk/map/faisal-hills/abc123def456?lang=ur-Latn#picture"))
-      .toBe("https://link.righthand.pk/map/faisal-hills/abc123def456?s=qr");
-    expect(qrUrl("https://link.righthand.pk/map/faisal-hills/abc123def456/?r=Ab12Cd.x9Yz&s=wa"))
-      .toBe("https://link.righthand.pk/map/faisal-hills/abc123def456?s=qr&r=Ab12Cd.x9Yz");
-    expect(qrUrl("https://link.righthand.pk/map/faisal-hills/abc123def456?r=%3Cbad%3E")).toBe("https://link.righthand.pk/map/faisal-hills/abc123def456?s=qr");
+  it("links the QR to this dealer map on map.righthand.pk with s=qr, keeping a valid r and nothing else", () => {
+    expect(qrUrl("https://map.righthand.pk/faisal-hills/abc123def456?lang=ur-Latn#picture"))
+      .toBe("https://map.righthand.pk/faisal-hills/abc123def456?s=qr");
+    expect(qrUrl("https://localhost:4173/faisal-hills/abc123def456/?r=Ab12Cd.x9Yz&s=wa"))
+      .toBe("https://map.righthand.pk/faisal-hills/abc123def456?s=qr&r=Ab12Cd.x9Yz");
+    expect(qrUrl("https://map.righthand.pk/faisal-hills/abc123def456?r=%3Cbad%3E")).toBe("https://map.righthand.pk/faisal-hills/abc123def456?s=qr");
+    expect(qrUrl("http://127.0.0.1/faisal-hills/abc123def456", "https://map.test")).toBe("https://map.test/faisal-hills/abc123def456?s=qr");
   });
 
   it("draws the QR from the library, loaded on demand", async () => {
-    const m = await qrMatrix("https://link.righthand.pk/map/faisal-hills/abc123def456?s=qr");
+    const m = await qrMatrix("https://map.righthand.pk/faisal-hills/abc123def456?s=qr");
     expect(m.length).toBeGreaterThanOrEqual(21);
     expect(m.every((row) => row.length === m.length)).toBe(true);
     expect(m[0].slice(0, 7)).toEqual([true, true, true, true, true, true, true]); // finder pattern

@@ -1,5 +1,5 @@
 /** Spec 0053: everything a Gold dealer's map draws, in one chunk that loads only once the stock
- * file says `map: true`, so the plain `/map/<society>` page never ships it (the stamps and pins
+ * file says `map: true`, so the plain `/<society>` page never ships it (the stamps and pins
  * too). The listings sheet and Save picture load on their own tap. The dealer bar loads beside it
  * (`useDealerMap`), so the public pins (spec 0054) can use this chunk without the bar. */
 import { lazy } from "react";

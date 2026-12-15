@@ -21,7 +21,7 @@ export default function SearchHits({ index, query, t, onPick }: Props) {
         <li key={h.c}>
           <button type="button" onClick={() => onPick(h)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-start text-sm">
             <span className="font-bold">{t("plot.title", { no: `${h.b}-${h.n}` })}</span>
-            <span className="text-neutral-500">{[blockName(h.b), h.s].filter(Boolean).join(" · ")}</span>
+            <span className="text-neutral-500">{[blockName(h.b, index.blocks), h.s].filter(Boolean).join(" · ")}</span>
           </button>
         </li>
       ))}

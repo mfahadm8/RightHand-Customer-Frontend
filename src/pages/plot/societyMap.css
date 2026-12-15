@@ -125,3 +125,7 @@
 .is-compact .dealer-pin { width: 18px; min-height: 18px; padding: 0; margin-top: -4px; font-size: 0; border: 2px solid #171717; }
 .is-compact .dealer-pin::before { inset: -15px; }
 .is-compact .dealer-pin::after { display: none; }
+/* Spec 0053: a society that is not live yet, greyed on the all-societies map. */
+.society-pin.is-soon { background: #737373; }
+.society-pin.is-soon::after { border-top-color: #737373; }
+.society-pin.is-soon small { display: block; font-weight: 600; font-size: 11px; text-align: center; }

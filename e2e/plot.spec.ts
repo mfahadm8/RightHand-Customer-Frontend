@@ -95,9 +95,51 @@ test("spec 0051: the society map has no dealer, so it sends no events", async ({
   const sent: string[] = [];
   await context.route("**/e.gif?**", (r) => (sent.push(new URL(r.request().url()).search), r.abort()));
   await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } }));
-  await page.goto("/map/faisal-hills/?plot=FH-C-14");
+  await page.goto("/faisal-hills/?plot=FH-C-14");
   await expect(page.getByRole("heading", { name: "Faisal Hills map" })).toBeVisible(); // the map index loaded: open used to go here
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
   await page.waitForTimeout(1000);
   expect(sent).toEqual([]);
+  // The map is built once: rebuilt on every render, its photos never showed (2026-12-15).
+  const built = () => page.evaluate(() => (document.querySelector(".leaflet-container") as unknown as { _leaflet_id: number })._leaflet_id);
+  const first = await built();
+  await page.waitForTimeout(1000);
+  expect(await built()).toBe(first);
+  expect(await page.locator(".leaflet-tile-loaded").count()).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\?plot=FH-C-14$/);
+});
+
+test("a society opens on its outline; plots load only once zoomed in (Fahad 2026-12-15)", async ({ page }) => {
+  const hits: string[] = [];
+  await page.route("**/m/faisal-hills/**", (r) => (hits.push(new URL(r.request().url()).pathname),
+    r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } })));
+  await page.goto("/faisal-hills");
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(hits.filter((h) => !h.endsWith("/listings.json"))).toEqual(["/m/faisal-hills/map.json"]); // the outline only (spec 0054 pins come from listings.json)
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(() => hits).toContain(TILE);
+});
+
+test("the title switches society in one tap (Fahad 2026-12-15)", async ({ page }) => {
+  const other = { ...index, society: { id: "multi-gardens-b17", name: "Multi Gardens B-17", prefix: "MG" } };
+  await page.route("**/m/societies.json", (r) => r.fulfill({ json: { societies: [
+    { id: "faisal-hills", name: "Faisal Hills", city: "Islamabad", live: true },
+    { id: "multi-gardens-b17", name: "Multi Gardens B-17", city: "Islamabad", live: true },
+    { id: "dha", name: "DHA", live: false }] } }));
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } }));
+  await page.route("**/m/multi-gardens-b17/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? other : { v: 3, plots: [] } }));
+  await page.goto("/faisal-hills");
+  await page.getByTestId("society-switch").click();
+  await expect(page.getByTestId("society-hits").getByRole("button")).toHaveText([/Faisal Hills/, /Multi Gardens B-17/, /DHA/]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/society-switch.png` });
+  await page.getByRole("button", { name: /Multi Gardens B-17/ }).click();
+  await expect(page).toHaveURL(/\/multi-gardens-b17$/);
+  await expect(page.getByRole("heading", { name: "Multi Gardens B-17 map" })).toBeVisible();
+});
+
+test("a society with no traced plan shows each block's edge from its plots (Fahad 2026-12-15)", async ({ page }) => {
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? { ...index, outlines: [], blocks: [{ b: "C", count: 2, hull: square(72.7684, 33.6970).map((n, i) => (i > 1 ? n * 60 : n)) }] } : { v: 3, plots } }));
+  await page.goto("/faisal-hills");
+  await expect(page.locator(".block-mark")).toHaveText(["BLOCK C"]); // named over its edge, as an official line is
 });

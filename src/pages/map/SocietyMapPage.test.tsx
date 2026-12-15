@@ -39,8 +39,8 @@ const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/map/:society" element={<SocietyMapPage />} />
-        <Route path="/map/:society/:handle" element={<SocietyMapPage />} />
+        <Route path="/:society" element={<SocietyMapPage />} />
+        <Route path="/:society/:handle" element={<SocietyMapPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -49,7 +49,7 @@ describe("dealer society map (spec 0053)", () => {
   it("shows the dealer bar, one stamp per block and a gold pin per plotted card, and counts the open with d", async () => {
     vi.setSystemTime(new Date("2026-12-14T10:00:00"));
     serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": gold, "/m/faisal-hills/936b82b2047d0659.json": shard });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     expect(await screen.findByRole("link", { name: /Call Test Estate/ })).toBeTruthy();
     // Block A's card counts as +1 until its plot is found in the search files, then it is a pin.
     await waitFor(() => expect(screen.getAllByTestId("stamp").map((s) => s.textContent)).toEqual([
@@ -66,7 +66,7 @@ describe("dealer society map (spec 0053)", () => {
   it("a stamp opens its block's cards; a pin sends `plot` with p2 and shows the location bar; WhatsApp sends `wa`", async () => {
     vi.setSystemTime(new Date("2026-12-14T10:00:00"));
     serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": gold, "/m/faisal-hills/936b82b2047d0659.json": shard });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     fireEvent.click((await screen.findAllByTestId("stamp"))[2]);
     const sheet = await screen.findByTestId("dealer-sheet");
     expect(sheet.textContent).toContain("Executive Block: 1 plots");
@@ -85,7 +85,7 @@ describe("dealer society map (spec 0053)", () => {
 
   it("without a stock file it is the plain public map: no dealer, no stamps, no events", async () => {
     serve({ "/m/faisal-hills/map.json": index });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Faisal Hills map");
     await screen.findByTestId("society-map");
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
@@ -96,7 +96,7 @@ describe("dealer society map (spec 0053)", () => {
 
   it("a stock file without `map: true` (feature off) is the plain map too", async () => {
     serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": stock });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     await screen.findByTestId("society-map");
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
     await new Promise((r) => setTimeout(r, 0));
@@ -108,7 +108,7 @@ describe("dealer society map (spec 0053)", () => {
   it("a stock file with no listing in this society is the plain map too (no dealer layer, no events)", async () => {
     const elsewhere = { ...gold, plots: gold.plots.map((p) => ({ ...p, society: "other-town" })) };
     serve({ "/m/faisal-hills/map.json": index, "/d/abc123def456/stock.json": elsewhere });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     await screen.findByTestId("society-map");
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
     await new Promise((r) => setTimeout(r, 0));
@@ -129,7 +129,7 @@ describe("public listings on the society map (spec 0054)", () => {
   it("draws a pin per plot; a tap lists every dealer there and sends `plot` with d; WhatsApp sends `wa` with d", async () => {
     vi.setSystemTime(new Date("2026-12-14T10:00:00"));
     serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/listings.json": listings, "/m/faisal-hills/936b82b2047d0659.json": shard });
-    renderAt("/map/faisal-hills");
+    renderAt("/faisal-hills");
     const pin = await screen.findByTestId("pin");
     expect(pin.textContent).toBe("10 marla · 1.5 crore");
     expect(screen.queryByTestId("stamp")).toBeNull();
@@ -150,7 +150,7 @@ describe("public listings on the society map (spec 0054)", () => {
 
   it("without listings.json it is the plain map, with no error and no events", async () => {
     serve({ "/m/faisal-hills/map.json": index });
-    renderAt("/map/faisal-hills");
+    renderAt("/faisal-hills");
     await screen.findByTestId("society-map");
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/m/faisal-hills/listings.json", expect.anything()));
     await new Promise((r) => setTimeout(r, 0));
@@ -161,7 +161,7 @@ describe("public listings on the society map (spec 0054)", () => {
 
   it("a dealer link does not read the public file", async () => {
     serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/listings.json": listings });
-    renderAt("/map/faisal-hills/abc123def456");
+    renderAt("/faisal-hills/abc123def456");
     await screen.findByTestId("society-map");
     await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith("/d/abc123def456/stock.json", expect.anything()));
     expect(env.fetchMock).not.toHaveBeenCalledWith("/m/faisal-hills/listings.json", expect.anything());

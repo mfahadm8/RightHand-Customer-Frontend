@@ -1,4 +1,4 @@
-// Spec 0054: Gold dealers' public listings on `/map/<society>`, from a mocked `m/<society>/listings.json`.
+// Spec 0054: Gold dealers' public listings on `/<society>`, from a mocked `m/<society>/listings.json`.
 import { expect, test, type Page } from "@playwright/test";
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
@@ -28,7 +28,7 @@ const events = (asked: string[], k: string) => asked.filter((u) => u.includes(`/
 
 test("a gold pin per plot; its sheet lists each dealer with WhatsApp; events carry d (AC 5)", async ({ page }) => {
   const asked = await serve(page, listings);
-  await page.goto("/map/faisal-hills");
+  await page.goto("/faisal-hills");
   await expect(page.locator(".dealer-pin")).toHaveText("10 marla · 1.5 crore");
   await page.locator(".dealer-pin").click();
   const sheet = page.getByTestId("public-sheet");
@@ -48,7 +48,7 @@ test("a gold pin per plot; its sheet lists each dealer with WhatsApp; events car
 
 test("without listings.json the page is the plain map: no pins, no error, no events (AC 5)", async ({ page }) => {
   const asked = await serve(page, null);
-  await page.goto("/map/faisal-hills");
+  await page.goto("/faisal-hills");
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await expect.poll(() => asked.some((u) => u.endsWith("/m/faisal-hills/listings.json"))).toBe(true);
   await page.waitForTimeout(500);
@@ -59,7 +59,7 @@ test("without listings.json the page is the plain map: no pins, no error, no eve
 
 test("the plot sheet's \"Dealer? Add to my listings\" opens the portal's prefilled form (AC 6)", async ({ page }) => {
   await serve(page, null);
-  await page.goto("/map/faisal-hills?plot=FH-C-14");
+  await page.goto("/faisal-hills?plot=FH-C-14");
   const add = page.getByTestId("map-add-listing");
   await expect(add).toHaveAttribute("href", "https://portal.example.test/listings/new?plot=FH-C-14&society=faisal-hills");
   expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);

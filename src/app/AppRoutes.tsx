@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Route, Routes } from "react-router-dom";
 import { TOURS_ENABLED } from "@/config/site";
-import { loadListingPage, loadMapPage } from "./pageChunks";
+import { loadAllSocietiesPage, loadListingPage, loadMapPage } from "./pageChunks";
 
 export interface LegalPages {
   Privacy: ComponentType;
@@ -23,8 +23,10 @@ const ListingPage = lazy(loadListingPage);
 const PlotPage = lazy(() => import("@/pages/plot/PlotPage"));
 /** Spec 0049: a Gold dealer's live plots in one link. */
 const MyPlotsPage = lazy(() => import("@/pages/dealer/MyPlotsPage"));
-/** Spec 0050: the whole society map for anyone. */
+/** Spec 0050: the whole society map for anyone, at map.righthand.pk/<society>; spec 0053 a dealer's at /<society>/<handle>. */
 const SocietyMapPage = lazy(loadMapPage);
+/** Spec 0053: every society on one map, at the root of map.righthand.pk. */
+const AllSocietiesPage = lazy(loadAllSocietiesPage);
 /** A mistyped or removed link: a small page that points to righthand.pk, never the privacy page. */
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
@@ -40,8 +42,9 @@ export const AppRoutes = ({ legal = lazyLegal }: { legal?: LegalPages }) => (
       <Route path="/l/:slug" element={<ListingPage />} />
       <Route path="/p/:code/:handle" element={<PlotPage />} />
       <Route path="/d/:handle" element={<MyPlotsPage />} />
-      <Route path="/map/:society" element={<SocietyMapPage />} />
-      <Route path="/map/:society/:handle" element={<SocietyMapPage />} />
+      <Route path="/" element={<AllSocietiesPage />} />
+      <Route path="/:society" element={<SocietyMapPage />} />
+      <Route path="/:society/:handle" element={<SocietyMapPage />} />
       {TourPage && <Route path="/l/:code/tour" element={<TourPage />} />}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

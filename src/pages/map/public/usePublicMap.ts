@@ -1,4 +1,4 @@
-/** Spec 0054: `/map/<society>` reads `m/<society>/listings.json`; no file, a bad file or a failed
+/** Spec 0054: `/<society>` reads `m/<society>/listings.json`; no file, a bad file or a failed
  * fetch leaves the plain map with no error. The pin code (`publicKit.ts`) loads only once the file
  * is there, and finds each card's plot through the search files as the 0053 dealer pins do. */
 import { useEffect, useState } from "react";

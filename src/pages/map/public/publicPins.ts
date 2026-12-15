@@ -1,4 +1,4 @@
-/** Spec 0054: Gold dealers' public listings on `/map/<society>`, from `m/<society>/listings.json`.
+/** Spec 0054: Gold dealers' public listings on `/<society>`, from `m/<society>/listings.json`.
  * Pure functions: the 0053 card rules (30-day hiding, `demand_until`) decide what a buyer sees. */
 import { isStale, type MyPlot } from "@/pages/dealer/myPlots";
 

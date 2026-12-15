@@ -22,7 +22,7 @@ export interface MyPlots {
   society: string;
   updated: string;
   plots: MyPlot[];
-  /** Spec 0053: the dealer's society map is on (`/map/<society>/<handle>`). */
+  /** Spec 0053: the dealer's society map is on (`/<society>/<handle>`). */
   map?: boolean;
 }
 

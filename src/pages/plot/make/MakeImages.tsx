@@ -75,7 +75,8 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
   return out;
 }
 
-export default function MakeImages({ plot, t, locale, back = t("plot.make.back") }: { plot: PlotSnapshot; t: Translate; locale: string; back?: string }) {
+/** `signup`: the public map's pictures (no dealer yet) offer the sign-up hook (spec 0055). */
+export default function MakeImages({ plot, t, locale, back = t("plot.make.back"), signup }: { plot: PlotSnapshot; t: Translate; locale: string; back?: string; signup?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -120,6 +121,11 @@ export default function MakeImages({ plot, t, locale, back = t("plot.make.back")
               </li>
             ))}
           </ul>
+          {signup && (
+            <a href={signup} data-testid="make-signup" className={`${button} w-full flex-col gap-0 border-[1.5px] border-neutral-900 bg-white py-2 text-center text-sm`}>
+              {t("plot.make.nameOn")}<span className="text-xs font-normal text-neutral-500">{t("plot.make.nameOnHelp")}</span>
+            </a>
+          )}
         </>
       )}
       <a href="#" className="inline-flex min-h-11 items-center text-sm font-bold underline">{back}</a>

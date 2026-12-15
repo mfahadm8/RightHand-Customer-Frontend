@@ -15,7 +15,10 @@ export interface Hit {
 }
 
 /** "Block A", "Executive Block": the names the plan prints. */
-export const blockName = (b: string) => (b.length <= 2 ? `Block ${b}` : `${b.charAt(0)}${b.slice(1).toLowerCase()} Block`);
+export const blockName = (code: string, blocks: MapIndex["blocks"] = []) => {
+  const b = blocks.find((x) => x.b === code)?.name ?? code; // the plan's own name: NORTH is Prime
+  return b.length <= 2 ? `Block ${b}` : `${b.charAt(0)}${b.slice(1).toLowerCase()} Block`;
+};
 
 const lng = (x: number, z: number) => (x / 2 ** z) * 360 - 180;
 const lat = (y: number, z: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI;
@@ -46,7 +49,7 @@ export async function searchPlots(index: Pick<MapIndex, "search">, query: string
 export function snapshotOf(index: MapIndex, mapUrl: string, p: Picked): PlotSnapshot | null {
   if (!p.code || !p.ll || !p.outline) return null;
   return {
-    code: p.code, society: index.society.name, block: p.block ?? "", street: null, plot_no: p.no ?? "", size: p.size ?? null, dim: null,
+    code: p.code, society: index.society.name, block: index.blocks.find((b) => b.b === p.block)?.name ?? p.block ?? "", street: null, plot_no: p.no ?? "", size: p.size ?? null, dim: null,
     features: [], distances_m: {}, centroid: p.ll, outline: p.outline, business: null, mark: "free", disclaimer: "", possession: null,
     directions: null, map_url: mapUrl, imagery: (index as { imagery?: PlotSnapshot["imagery"] }).imagery ?? { tile_url: "", attribution: "Esri", versions: [] },
   };

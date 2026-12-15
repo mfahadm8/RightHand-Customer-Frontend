@@ -1,6 +1,6 @@
-/** Spec 0053: the dealer's stock for `/map/<society>/<handle>`. No stock file, one without
+/** Spec 0053: the dealer's stock for `/<society>/<handle>`. No stock file, one without
  * `map: true`, or one with no listing in this society leaves the plain public map (no dealer
- * layer and no events, as spec 0051 says for `/map/<society>`).
+ * layer and no events, as spec 0051 says for `/<society>`).
  * The dealer's components (`kit.ts`) load only after the stock file says `map: true`. */
 import { useEffect, useMemo, useState } from "react";
 import { fetchMyPlots, type MyPlots } from "@/pages/dealer/myPlots";
@@ -13,8 +13,11 @@ import type * as DealerBarModule from "@/pages/plot/DealerBar";
 export type Kit = typeof KitModule & { DealerBar: typeof DealerBarModule.default };
 export interface Dealer { stock: MyPlots; layer: Layer; kit: Kit }
 
-export function useDealerMap(handle: string, society: string, index: MapIndex | null): Dealer | null {
+/** `undefined` while a dealer link's stock file is still being checked, so the page can hold the
+ * public header back (it is not loaded at all on a dealer's map); `null` for the plain map. */
+export function useDealerMap(handle: string, society: string, index: MapIndex | null): Dealer | null | undefined {
   const [got, setGot] = useState<{ stock: MyPlots; kit: Kit } | null>(null);
+  const [plain, setPlain] = useState(!handle);
   const [hits, setHits] = useState<ReadonlyMap<string, Hit>>(new Map());
   const stock = got?.stock;
   useEffect(() => {
@@ -22,8 +25,8 @@ export function useDealerMap(handle: string, society: string, index: MapIndex | 
     const ctrl = new AbortController();
     fetchMyPlots(handle, ctrl.signal)
       .then((d) => (d.map && d.plots.some((c) => c.society === society) ? Promise.all([import("./kit"), import("@/pages/plot/DealerBar")])
-        .then(([kit, bar]) => !ctrl.signal.aborted && setGot({ stock: d, kit: { ...kit, DealerBar: bar.default } })) : undefined))
-      .catch(() => {});
+        .then(([kit, bar]) => !ctrl.signal.aborted && setGot({ stock: d, kit: { ...kit, DealerBar: bar.default } })) : setPlain(true)))
+      .catch(() => !ctrl.signal.aborted && setPlain(true));
     return () => ctrl.abort();
   }, [handle, society]);
   useEffect(() => void (got && got.kit.sendDealerOpen(handle)), [got, handle]);
@@ -37,5 +40,6 @@ export function useDealerMap(handle: string, society: string, index: MapIndex | 
     });
     return () => { live = false; };
   }, [stock, index, society]);
-  return useMemo(() => (got && index ? { ...got, layer: got.kit.layout(index.outlines, got.stock.plots, hits, society) } : null), [got, index, hits, society]);
+  const dealer = useMemo(() => (got && index ? { ...got, layer: got.kit.layout(index.outlines, got.stock.plots, hits, society) } : null), [got, index, hits, society]);
+  return dealer ?? (plain ? null : undefined);
 }

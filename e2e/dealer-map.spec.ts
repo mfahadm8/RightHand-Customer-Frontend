@@ -1,4 +1,4 @@
-// Spec 0053: a Gold dealer's society map, `/map/<society>/<handle>`, opened from WhatsApp on a phone.
+// Spec 0053: a Gold dealer's society map, `/<society>/<handle>`, opened from WhatsApp on a phone.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import jsQR from "jsqr";
 
@@ -48,7 +48,7 @@ const events = (asked: string[], k: string) => asked.filter((u) => u.includes(`/
 
 test("a stamp per block, a gold pin per plotted card, events with d, fits 360 px with 44 px targets (AC 3, 5, 6)", async ({ page }) => {
   const asked = await serve(page);
-  await page.goto("/map/faisal-hills/test-estate-abc123?r=Ab12Cd&s=wa");
+  await page.goto("/faisal-hills/test-estate-abc123?r=Ab12Cd&s=wa");
   await expect(page.locator(".dealer-stamp")).toHaveCount(2);
   await expect(page.locator(".dealer-stamp-more")).toHaveText(["+1", "+1"]);
   await expect(page.locator(".dealer-pin")).toHaveText("10 marla · 1.25 crore");
@@ -72,11 +72,11 @@ test("a stamp per block, a gold pin per plotted card, events with d, fits 360 px
 
 test("Save picture makes both sizes whose QR opens this dealer map; the QR library loads only then (AC 4)", async ({ page }) => {
   const asked = await serve(page);
-  await page.goto("/map/faisal-hills/test-estate-abc123?r=Ab12Cd&s=wa");
+  await page.goto("/faisal-hills/test-estate-abc123?r=Ab12Cd&s=wa");
   await expect(page.locator(".dealer-stamp")).toHaveCount(2);
   expect(asked.some((u) => /qrcode/i.test(u))).toBe(false);
   await page.getByTestId("dealer-save").click();
-  const target = "http://localhost:5180/map/faisal-hills/test-estate-abc123?s=qr&r=Ab12Cd";
+  const target = "https://map.righthand.pk/faisal-hills/test-estate-abc123?s=qr&r=Ab12Cd"; // the map origin, not the host the page opened on
   for (const [s, size] of [["feed", [1080, 1350]], ["status", [1080, 1920]]] as const) {
     const img = page.getByTestId(`picture-${s}`);
     await expect(img).toBeVisible({ timeout: 20_000 });
@@ -88,7 +88,7 @@ test("Save picture makes both sizes whose QR opens this dealer map; the QR libra
 
 test("without a stock file the page is the plain public map, with no events (AC 3)", async ({ page }) => {
   const asked = await serve(page, false);
-  await page.goto("/map/faisal-hills/test-estate-abc123");
+  await page.goto("/faisal-hills/test-estate-abc123");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faisal Hills map");
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await expect(page.locator(".dealer-stamp")).toHaveCount(0);
@@ -99,7 +99,7 @@ test("without a stock file the page is the plain public map, with no events (AC 
 test("a stock file with no listing in this society is the plain public map, with no events", async ({ page }) => {
   const elsewhere = { ...stock, plots: stock.plots.map((p) => ({ ...p, society: "other-town" })) };
   const asked = await serve(page, true, elsewhere);
-  await page.goto("/map/faisal-hills/test-estate-abc123");
+  await page.goto("/faisal-hills/test-estate-abc123");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faisal Hills map");
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await expect.poll(() => asked.some((u) => u.includes("/d/test-estate-abc123/stock.json"))).toBe(true);
