@@ -133,6 +133,7 @@ export const en = {
   "mine.loading": "Loading plots…",
   "mine.notFound.title": "This page was not found",
   "mine.notFound.body": "Ask the dealer who sent it for a fresh link.",
+  "office.notActive": "This page is not active.",
   "plot.getYours": "Are you a dealer? Get plot links with your own number →",
   "plot.whatsapp": "WhatsApp {name}",
   "plot.feature.corner": "Corner",

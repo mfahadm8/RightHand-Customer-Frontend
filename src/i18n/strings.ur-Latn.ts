@@ -133,6 +133,7 @@ export const urLatn: Strings = {
   "mine.loading": "Plots load ho rahe hain…",
   "mine.notFound.title": "Yeh page nahi mila",
   "mine.notFound.body": "Jis dealer ne bheja hai us se naya link maangein.",
+  "office.notActive": "Yeh page abhi active nahi hai.",
   "plot.paused": "Yeh plot page abhi ruka hua hai. Jis dealer ne bheja hai us se naya link maangein.",
   "plot.madeWith": "Yeh plot page RightHand se bana.",
   "plot.getYours": "Dealer hain? Apne number wale plot links banwayein →",

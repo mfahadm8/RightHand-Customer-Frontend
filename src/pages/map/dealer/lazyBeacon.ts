@@ -10,5 +10,5 @@ export function withBeacon(fn: (b: typeof Beacon) => void) {
   import("@/tracking/beacon").then((b) => fn((ready = b)), () => {});
 }
 
-/** `open` with the dealer's handle (`d`), from the small part of the events module. */
-export const sendDealerOpen = (d: string) => void import("@/tracking/beaconCore").then((b) => b.sendOpen({ d }), () => {});
+/** `open` with the dealer's handle (`d`; one per dealer on an office map), from the small part of the events module. */
+export const sendDealerOpen = (d: string[]) => void import("@/tracking/beaconCore").then((b) => b.sendOpen({ d }), () => {});

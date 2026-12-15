@@ -47,17 +47,19 @@ async function phoneModel() {
 }
 
 /** `open` for this page (`p` plot code, `d` dealer handle), then `t` at 15 s, 1, 3 and 10 min of
- * visible time. Returns a stop function for the timer. */
-export function sendOpen(where: { p?: string; d?: string }) {
-  page = where;
+ * visible time; once per dealer when `d` lists several (spec 0057 office). Returns a stop function. */
+export function sendOpen({ p, d }: { p?: string; d?: string | string[] }) {
+  const ds = [d].flat();
+  page = { p, d: ds[0] };
+  const each = (k: string, extra: Fields) => ds.forEach((x) => send(k, { ...extra, d: x }));
   let seconds = 0, timer: ReturnType<typeof setInterval> | undefined;
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, lg = navigator.language;
-    void phoneModel().then((m) => send("open", { m, tz, lg }));
+    void phoneModel().then((m) => each("open", { m, tz, lg }));
     timer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       seconds += 1;
-      if (MARKS.includes(seconds)) send("t", { t: seconds });
+      if (MARKS.includes(seconds)) each("t", { t: seconds });
       if (seconds >= MARKS[MARKS.length - 1]) clearInterval(timer);
     }, 1000);
   } catch { /* never breaks the page */ }

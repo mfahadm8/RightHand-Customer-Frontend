@@ -21,7 +21,7 @@ export async function pinsOf(file: unknown, index: MapIndex): Promise<PublicPin[
 /** Gold pins labelled as on a dealer map; a tap sends `plot` with each listing dealer's `d`. */
 export function publicMarks(pins: PublicPin[], t: Translate, locale: string, open: (plot: string) => void): DealerMarks {
   const m: Omit<DealerMarks, "draw"> = {
-    name: "", phone: "", stamps: [], onStamp: () => {},
+    stamps: [], onStamp: () => {},
     pins: pins.map((p) => ({ key: p.plot, ll: p.ll, text: priceText(p.offers[0].card, t, locale) })),
     onPin: (plot) => {
       const offers = pins.find((p) => p.plot === plot)?.offers ?? [];
