@@ -12,6 +12,7 @@ import { draw, reachOf, type Scene, type Size } from "./draw";
 import { photoTiles } from "./photo";
 import { REACH_M, roadDistances } from "./roads";
 import { brandText, captionLines, demandOf, markOf } from "./scene";
+import { countMade, NUDGE_AFTER } from "./nudge";
 
 const SIZES: Size[] = ["status", "feed", "square"];
 type Picture = { size: Size; file: File; url: string };
@@ -87,6 +88,9 @@ export default function MakeImages({ plot, t, locale, back = t("plot.make.back")
     );
     return () => ((live = false), made.forEach((p) => URL.revokeObjectURL(p.url)));
   }, [plot, t, locale, attempt]);
+  const [made, setMade] = useState(0);
+  const ready = state.kind === "ready";
+  useEffect(() => void (ready && signup && setMade(countMade())), [ready, signup]);
   const files = state.kind === "ready" ? state.pictures.map((p) => p.file) : [];
   const canShare = files.length > 0 && !!navigator.canShare?.({ files });
   const button = "flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-bold";
@@ -106,6 +110,11 @@ export default function MakeImages({ plot, t, locale, back = t("plot.make.back")
       {state.kind === "unavailable" && <p role="status" className="text-sm font-bold">{t("plot.make.unavailable")}</p>}
       {state.kind === "ready" && (
         <>
+          {signup && made >= NUDGE_AFTER && (
+            <a href={signup} data-testid="make-nudge" className="block rounded-xl bg-neutral-900 px-4 py-3 text-center text-sm font-bold text-white">
+              {t("plot.make.nudge", { count: made })}
+            </a>
+          )}
           {canShare && (
             <button type="button" className={`${button} w-full bg-secondary-500 text-neutral-900`} onClick={() => void navigator.share({ files }).catch(() => {})}>
               <Share2 aria-hidden="true" className="h-5 w-5" />{t("plot.make.share")}

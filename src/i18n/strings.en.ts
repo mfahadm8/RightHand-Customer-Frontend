@@ -147,6 +147,7 @@ export const en = {
   "plot.make.save": "Save",
   "plot.make.back": "Back to the plot page",
   "plot.make.nameOn": "Put your name and number on these pictures with Gold",
+  "plot.make.nudge": "You have made {count} sets of pictures. Dealer? Sign in free to keep your plots and links",
   "plot.make.nameOnHelp": "Dealers only · Sign up in 1 minute",
   "plot.make.size.status": "WhatsApp Status",
   "plot.make.size.feed": "Facebook post",

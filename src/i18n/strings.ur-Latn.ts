@@ -149,6 +149,7 @@ export const urLatn: Strings = {
   "plot.make.save": "Save karein",
   "plot.make.back": "Plot page par wapas",
   "plot.make.nameOn": "Gold ke saath in tasveeron par apna naam aur number lagayein",
+  "plot.make.nudge": "Aap {count} dafa tasveerein bana chuke hain. Dealer hain? Muft sign in karein aur apne plots aur links sambhal kar rakhein",
   "plot.make.nameOnHelp": "Sirf dealers ke liye · 1 minute mein sign-up",
   "plot.make.size.status": "WhatsApp Status",
   "plot.make.size.feed": "Facebook post",

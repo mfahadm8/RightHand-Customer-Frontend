@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added (sign-in nudge, spec 0055, 2026-12-15)
+- After the 5th set of share pictures made on the public map, the make page asks dealers to sign in free. Counted on the phone only (localStorage); no server, no IP.
+
 - Sign-up hook (backend spec 0055): the map's plot sheet has "Dealer? Add this plot to your stock, free" and its share pictures have "Put your name and number on these pictures with Gold"; both open the portal's sign-up and come back to the same plot (Fahad, 2026-12-15).
 - Public pins (spec 0054): Gold dealers' public listings from `m/<society>/listings.json` show as gold pins on `map.righthand.pk/<society>`; the plot sheet has "Dealer? Add to my listings" to the portal's prefilled form when `VITE_PORTAL_URL` is set.
 - Dealer society map `map.righthand.pk/<society>/<handle>` (spec 0053, Gold): the public map with the dealer's number stamped on every block, a gold pin with size and demand (or "call for price") on each listed plot, the block's listings on a tap, and Save picture (feed and Status sizes, QR code to the dealer map on map.righthand.pk). Without the dealer's stock file, or with no listing in that society, it is the plain map. A demand disappears once its price window ends (`demand_until`), even on a page opened before. The page loads under 150 KB of JavaScript before any tap (Roman Urdu strings now load only when asked for).
