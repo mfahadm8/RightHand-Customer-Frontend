@@ -100,4 +100,11 @@ test("spec 0051: the society map has no dealer, so it sends no events", async ({
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
   await page.waitForTimeout(1000);
   expect(sent).toEqual([]);
+  // The map is built once: rebuilt on every render, its photos never showed (2026-12-15).
+  const built = () => page.evaluate(() => (document.querySelector(".leaflet-container") as unknown as { _leaflet_id: number })._leaflet_id);
+  const first = await built();
+  await page.waitForTimeout(1000);
+  expect(await built()).toBe(first);
+  expect(await page.locator(".leaflet-tile-loaded").count()).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\?plot=FH-C-14$/);
 });

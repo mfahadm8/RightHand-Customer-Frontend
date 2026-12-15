@@ -73,12 +73,13 @@ const SocietyMapPage = () => {
   const snap = useMemo(() => (index && picked ? snapshotOf(index, state.kind === "ready" ? state.plot.map_url ?? "" : "", picked) : null), [index, picked, state]);
   const making = isMaking(useHash());
   // The address names the plot on screen, so a copied link opens on it (not the first one opened).
-  const pick = (p: Picked | null) => {
+  // Stable, like `fail`: a new function each render rebuilt the map on every render (2026-12-15).
+  const pick = useCallback((p: Picked | null) => {
     setPicked(p);
     const q = new URLSearchParams(window.location.search);
     if (p?.code) q.set("plot", p.code); else q.delete("plot");
     window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q}` : ""}${window.location.hash}`);
-  };
+  }, []);
   // A shared link (`?plot=<code>`, from righthand.pk's Share and Open map) opens on that plot.
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("plot");
