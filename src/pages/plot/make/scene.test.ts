@@ -52,10 +52,4 @@ describe("share picture text", () => {
     expect(brandText(markOf({ ...base }), t)).toBe("Founding dealer on"); // shared before marks
     expect(brandText(markOf({ ...base, business: null }), t)).toBe("Map by");
   });
-
-  it("names a Free dealer from `picture` when the link has none (spec 0055)", () => {
-    const free = { ...base, business: null, picture: { name: "Ali Estate", phone_display: "0300 1234567" }, mark: "founding" } as PlotSnapshot;
-    expect(texts(free, null).at(-1)).toBe("Ali Estate  0300 1234567");
-    expect(brandText(markOf(free), t)).toBe("Founding dealer on");
-  });
 });

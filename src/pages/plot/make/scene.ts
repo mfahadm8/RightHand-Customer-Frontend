@@ -18,11 +18,8 @@ export function demandOf(hash: string): number | null {
 
 export const isMaking = (hash: string) => /^#make(&|$)/.test(hash);
 
-/** Who the pictures name: the dealer on the link (Gold), else a Free dealer's own (spec 0055). */
-const dealerOf = (plot: PlotSnapshot) => plot.business ?? plot.picture ?? null;
-
 /** Older snapshots have no mark: a dealer on them is treated as founding (the RightHand line shows). */
-export const markOf = (plot: PlotSnapshot): Mark => (!dealerOf(plot) ? "free" : plot.mark === "paid" ? "paid" : "founding");
+export const markOf = (plot: PlotSnapshot): Mark => (!plot.business ? "free" : plot.mark === "paid" ? "paid" : "founding");
 
 const blockName = (b: string, t: Translate) =>
   b.length <= 2 ? t("plot.make.block", { b }) : t("plot.make.blockNamed", { b: `${b[0]}${b.slice(1).toLowerCase()}` });
@@ -37,10 +34,9 @@ export function captionLines(plot: PlotSnapshot, near: Record<string, number>, d
   ];
   const close = NEAR.filter((k) => near[k] != null).map((k) => t(`plot.make.near.${k}` as StringKey, { km: km(near[k]) }));
   if (close.length) lines.push({ text: `${close.join(" · ")} ${t("plot.make.byRoad")}`, weight: 400, scale: 0.8, colour: "#e8e8e8" });
-  const dealer = dealerOf(plot);
-  if (mark !== "free" && dealer) {
+  if (mark !== "free" && plot.business) {
     if (demand) lines.push({ text: t("plot.make.demand", { amount: formatPkr(demand, t, locale), month: today.toLocaleDateString(locale, { month: "short", year: "numeric" }) }), weight: 700, scale: 0.85, colour: "#9be36d" });
-    lines.push({ text: `${dealer.name}  ${dealer.phone_display}`, weight: 700, scale: 1.1 });
+    lines.push({ text: `${plot.business.name}  ${plot.business.phone_display}`, weight: 700, scale: 1.1 });
   }
   return lines;
 }

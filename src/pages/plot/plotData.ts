@@ -25,8 +25,6 @@ export interface PlotSnapshot {
   /** Spec 0036: the share pictures' RightHand line. `paid`: none; `founding`: "Founding dealer on
    * righthand.pk"; `free`: no dealer, "Map by RightHand". Missing on links shared before it. */
   mark?: "paid" | "founding" | "free";
-  /** Spec 0055: a Free dealer, approved, on the share pictures only (never on this page). */
-  picture?: { name: string; phone_display: string } | null;
   /** Spec 0025: valley or filled, from the 2000 ground level and its change to about 2013. */
   terrain?: { note: string; rel_2000_m: number | null; change_m: number | null } | null;
   /** "wa/" (spec 0023): a redirect page next to this one, so WhatsApp taps show in the access logs. */
