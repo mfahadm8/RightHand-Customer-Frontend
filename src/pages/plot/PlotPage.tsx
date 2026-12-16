@@ -11,6 +11,7 @@ import LanguageSwitch from "@/pages/listing/components/LanguageSwitch";
 import type { PlotSnapshot } from "./plotData";
 import { usePlot } from "./usePlot";
 import { Compare, YearStrip } from "./Satellite";
+import { useLiveImagery } from "./liveImagery";
 import MapDialog from "./MapDialog";
 import LocationBar from "./LocationBar";
 import { isMapUrl, km, prefetchMap } from "./societyMap";
@@ -56,6 +57,7 @@ const Possession = ({ plot, t, locale }: { plot: PlotSnapshot; t: Translate; loc
 
 const Plot = ({ plot, t, locale, dealer }: { plot: PlotSnapshot; t: Translate; locale: string; dealer: boolean }) => {
   const [then, setThen] = useState(0);
+  const [live] = useLiveImagery(plot.centroid);
   const [mapOpen, setMapOpen] = useState(false);
   // The map gets its own history entry, so Android's back button closes it instead of leaving
   // the page (from WhatsApp, back on the first page closes the browser).
@@ -101,7 +103,7 @@ const Plot = ({ plot, t, locale, dealer }: { plot: PlotSnapshot; t: Translate; l
       <p className="text-xs font-bold text-neutral-900">{t("plot.notFileCheck")}</p>
       <p className="text-xs text-neutral-500">
         {versions[then] && `${t("plot.dragHint", { year: versions[then].date.slice(0, 4) })} `}
-        <span className="text-neutral-500">Imagery © {plot.imagery.attribution}</span>
+        <span className="text-neutral-500">{live.credit} · Then: Esri Wayback</span>
       </p>
       {plot.terrain && (
         <section className={`${card} px-3 py-2.5`}>
