@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as L from "leaflet";
+import { addLiveLayer } from "./liveImagery";
 import "leaflet/dist/leaflet.css";
 import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
@@ -8,7 +9,6 @@ import type { PlotSnapshot } from "./plotData";
 import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 import { blockBounds } from "@/pages/map/societyIndex";
 
-const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const START_ZOOM = 19;
 const LABEL_ZOOM = 19;
 /** Below this zoom only block outlines and amenities (a few KB); plots load from here, tile by tile. */
@@ -80,9 +80,8 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     map.attributionControl.setPrefix(false);
     live.current = map;
     if (whole) L.control.zoom({ position: "bottomright" }).addTo(map);
-    // Esri serves a "Map data not yet available" tile at zoom 19 over Faisal Hills, and weak signal needs
-    // fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
-    L.tileLayer(LIVE, { maxNativeZoom: 17, maxZoom: 21, attribution: `© ${plot.imagery.attribution}` }).addTo(map);
+    // Weak signal needs fewer photos (spec 0047): stretch 17, a quarter of the photo data of 18.
+    addLiveLayer(L, map, plot.centroid, { maxNativeZoom: 17, maxZoom: 21 }, ctrl.signal);
     const marker = L.marker(plot.centroid, { icon: pin(own), interactive: false, keyboard: false });
     if (!whole) marker.addTo(map);
     let pinned = plot.code;

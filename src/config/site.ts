@@ -11,6 +11,12 @@ export const TOURS_ENABLED: boolean = import.meta.env.VITE_TOURS_ENABLED === "tr
 export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://righthand.pk/?ref=plot-link";
 /** ArcGIS Location Platform API key (basemap privilege, locked to our domains) that licenses the Esri imagery. Public by design. */
 export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
+/** Today's Esri World Imagery tiles: licensed through the key when set; the keyless public endpoint is for local dev only. */
+export const ESRI_TILES: string = ESRI_KEY
+  ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(ESRI_KEY)}`
+  : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+/** Google Map Tiles API key (Map Tiles only, locked to *.righthand.pk, capped at 3,000 tiles a day): today's satellite. Public by design; empty = Esri. */
+export const GOOGLE_TILES_KEY: string = import.meta.env.VITE_GOOGLE_TILES_KEY ?? "";
 /** The buyer privacy notice on righthand.pk (route `/privacy` in the public website). */
 export const PRIVACY_URL = "https://righthand.pk/privacy";
 /** Spec 0053: Dealer sign in on the map pages: the dealer portal. */
