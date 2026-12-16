@@ -155,6 +155,8 @@ export const KIND_COLOURS: Record<string, string> = {
 export const ANCHOR_COLOUR = "#e11d48";
 /** Block boundaries, a colour of their own so they stand apart from the white plot lines (Fahad, 2026-12-14). */
 export const BLOCK_COLOUR = "#fbbf24";
+/** Block lines over the satellite: white on a dark edge, so they read on bare land and built-up blocks alike (Fahad, 2026-12-16). */
+export const BLOCK_LINE = { colour: "#ffffff", edge: "#111111" };
 
 /** While the buyer reads the plot page: the map code, the index and the plot's own tile, so the
  * map opens at once (all immutable or 5-minute cached files, about 60 KB in all). */

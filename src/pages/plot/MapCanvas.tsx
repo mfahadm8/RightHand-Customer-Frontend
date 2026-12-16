@@ -6,7 +6,7 @@ import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
 import type { DealerMarks } from "@/pages/map/dealer/dealerMap";
 import type { PlotSnapshot } from "./plotData";
-import { ANCHOR_COLOUR, BLOCK_COLOUR, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
+import { ANCHOR_COLOUR, BLOCK_LINE, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 import { blockBounds } from "@/pages/map/societyIndex";
 
 const START_ZOOM = 19;
@@ -173,7 +173,9 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       const lines = i.outlines.length ? i.outlines : i.blocks;
       for (const b of lines) {
         if (b.hull.length < 3) continue;
-        L.polygon(b.hull.map(([lng, lat]) => [lat, lng] as [number, number]), { color: BLOCK_COLOUR, weight: 3, fill: false, interactive: false }).addTo(map);
+        const ring = b.hull.map(([lng, lat]) => [lat, lng] as [number, number]);
+        L.polygon(ring, { color: BLOCK_LINE.edge, opacity: 0.75, weight: 6, fill: false, interactive: false }).addTo(map);
+        L.polygon(ring, { color: BLOCK_LINE.colour, weight: 3, fill: false, interactive: false }).addTo(map);
       }
       remark.current = addBlockMarks(map, lines, () => (map.hasLayer(marker) ? marker.getLatLng() : null));
       for (const m of i.landmarks) {

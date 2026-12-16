@@ -65,3 +65,28 @@ describe("My plots (spec 0049)", () => {
     expect(env.fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("office page (spec 0057)", () => {
+  const office = (path = "/") => render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/" element={<MyPlotsPage office="office" />} /></Routes></MemoryRouter>);
+  const noor = { ...stock, business: { ...stock.business, name: "Noor Homes" }, plots: [{ ...stock.plots[0], code: "N1", wa: "https://wa.me/920000000001?text=N1" }] };
+
+  it("lists every dealer's cards under the office title, each with its dealer; events carry each d", async () => {
+    env.fetchMock.mockImplementation((url: string) => Promise.resolve(ok(url.startsWith("/s/") ? { title: "Test Office", dealers: ["test-estate", "noor"] }
+      : url === "/d/noor/stock.json" ? noor : stock)));
+    office();
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Test Office");
+    expect(screen.queryByRole("link", { name: /Call/ })).toBeNull(); // no single dealer bar on an office page
+    const cards = screen.getAllByTestId("my-plot");
+    expect(cards.map((c) => c.querySelector("[data-testid=plot-dealer]")?.textContent)).toEqual(["Test Estate", "Noor Homes", "Test Estate"]);
+    expect(cards[1].getAttribute("href")).toBe("https://wa.me/920000000001?text=N1");
+    fireEvent.click(cards[1]);
+    await waitFor(() => expect(env.beacons.filter((u) => u.startsWith("/e.gif?k=open&")).map((u) => new URLSearchParams(u.split("?")[1]).get("d"))).toEqual(["test-estate", "noor"]));
+    expect(env.beacons.some((u) => /^\/e\.gif\?k=wa&p=N1&d=noor&/.test(u))).toBe(true);
+  });
+
+  it("says not active, without crashing, when the site file is missing or broken", async () => {
+    env.fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
+    office();
+    expect(await screen.findByText("This page is not active.")).toBeTruthy();
+  });
+});

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Maximize2, X } from "lucide-react";
 import type { PlotSnapshot } from "./plotData";
 import { fitZoom, outlinePoints, tilesFor } from "./tiles";
 import { ESRI, useLiveImagery } from "./liveImagery";
@@ -45,22 +46,53 @@ const year = (date: string) => date.slice(0, 4);
 interface CompareProps {
   plot: PlotSnapshot;
   then: number;
-  labels: { now: string; drag: string };
+  labels: { now: string; drag: string; expand: string; close: string };
+}
+
+/** The compare in the page; the expand button opens the same compare full screen (Esc or X closes). */
+export function Compare(props: CompareProps) {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => (document.removeEventListener("keydown", esc), void (document.body.style.overflow = ""));
+  }, [full]);
+  const button = "absolute z-10 grid h-11 w-11 place-items-center rounded-full bg-neutral-900/80 text-white";
+  return (
+    <>
+      <CompareView {...props} w={W} h={H} className="mx-auto h-[250px] max-w-[358px] rounded-xl">
+        <button type="button" onClick={() => setFull(true)} aria-label={props.labels.expand} className={`${button} bottom-2 left-2`}>
+          <Maximize2 size={18} aria-hidden="true" />
+        </button>
+      </CompareView>
+      {full && (
+        <div role="dialog" aria-modal="true" aria-label={props.labels.drag} className="fixed inset-0 z-50 bg-neutral-900">
+          <CompareView {...props} w={window.innerWidth} h={window.innerHeight} className="h-full w-full">
+            <button type="button" onClick={() => setFull(false)} aria-label={props.labels.close} autoFocus className={`${button} bottom-4 left-4`}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </CompareView>
+        </div>
+      )}
+    </>
+  );
 }
 
 /** Then (left) and now (right), split by an accessible range input the buyer drags. */
-export function Compare({ plot, then, labels }: CompareProps) {
+function CompareView({ plot, then, labels, w, h, className, children }: CompareProps & { w: number; h: number; className: string; children: React.ReactNode }) {
   const [split, setSplit] = useState(50);
   const old = plot.imagery.versions[then];
-  const zoom = fitZoom(plot.outline, plot.centroid[0], H, 18); // a big commercial site fits too
+  const zoom = fitZoom(plot.outline, plot.centroid[0], Math.min(w, h), 18); // a big commercial site fits too
   return (
     // Always left to right: "then" is on the left in every language, so the drag follows the finger.
-    <div dir="ltr" className="relative mx-auto h-[250px] max-w-[358px] overflow-hidden rounded-xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-900">
-      <SatView plot={plot} release={null} zoom={zoom} w={W} h={H} />
+    <div dir="ltr" className={`relative overflow-hidden focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-900 ${className}`}>
+      <SatView plot={plot} release={null} zoom={zoom} w={w} h={h} />
       {old && (
         <div className="absolute inset-y-0 left-0 overflow-hidden border-r-[3px] border-white" style={{ width: `${split}%` }}>
-          <div className="absolute inset-y-0 left-0" style={{ width: W }}>
-            <SatView plot={plot} release={old.release} zoom={zoom} w={W} h={H} />
+          <div className="absolute inset-y-0 left-0" style={{ width: w }}>
+            <SatView plot={plot} release={old.release} zoom={zoom} w={w} h={h} />
           </div>
         </div>
       )}
@@ -81,6 +113,7 @@ export function Compare({ plot, then, labels }: CompareProps) {
           ⟷
         </span>
       )}
+      {children}
     </div>
   );
 }

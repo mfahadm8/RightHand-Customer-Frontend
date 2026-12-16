@@ -15,9 +15,8 @@ export interface Layer { stamps: Stamp[]; pins: Pin[]; more: MyPlot[] }
 
 /** What the Leaflet layer draws: texts already translated, taps handed back by key. */
 export interface DealerMarks {
-  name: string;
-  phone: string;
-  stamps: { key: string; ll: [number, number]; more: number; label: string }[];
+  /** Each stamp carries its own dealer's name and number (one dealer, or an office's, spec 0057). */
+  stamps: { key: string; ll: [number, number]; more: number; label: string; name: string; phone: string }[];
   pins: { key: string; ll: [number, number]; text: string }[];
   onStamp: (key: string) => void;
   onPin: (key: string) => void;

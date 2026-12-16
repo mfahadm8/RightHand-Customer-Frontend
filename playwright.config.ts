@@ -8,5 +8,6 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5180", trace: "off", screenshot: "only-on-failure" },
   projects: [{ name: "phone", use: { ...devices["Pixel 5"], viewport: { width: 360, height: 780 } } }],
   webServer: { command: "npm run dev -- --port 5180 --strictPort", url: "http://localhost:5180", reuseExistingServer: !process.env.CI,
-    env: { VITE_PORTAL_URL: "https://portal.example.test" } }, // spec 0054 "Dealer? Add to my listings"
+    // spec 0054 "Dealer? Add to my listings"; spec 0057 office hosts are <name>.localhost (Chromium resolves them to this server)
+    env: { VITE_PORTAL_URL: "https://portal.example.test", VITE_SUBDOMAIN_ROOT: "localhost" } },
 });

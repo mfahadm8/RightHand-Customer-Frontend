@@ -10,7 +10,8 @@ import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/
 import { isMaking } from "@/pages/plot/make/isMaking";
 import type { Open } from "./dealer/DealerSheet";
 import type { DealerMarks } from "./dealer/dealerMap";
-import { useDealerMap } from "./dealer/useDealerMap";
+import { useDealerMap, type Dealer } from "./dealer/useDealerMap";
+import { OFFICE } from "@/pages/office/host";
 import Dot from "./Dot";
 import { SearchIcon } from "./mapIcons";
 import { usePublicMap } from "./public/usePublicMap";
@@ -52,7 +53,7 @@ const SocietyMapPage = () => {
   const [query, setQuery] = useState("");
   const [legend, setLegend] = useState<{ fill: string; label: string }[]>([]);
   const fail = useCallback(() => setFailed(true), []); // stable, or the map would be rebuilt on every render
-  const [sheet, setSheet] = useState<Open | null>(null);
+  const [sheet, setSheet] = useState<(Open & { d?: Dealer }) | null>(null);
   // The address names the plot on screen, so a copied link opens on it (not the first one opened).
   // Stable, like `fail`: a new function each render rebuilt the map on every render (2026-12-15).
   const pick = useCallback((p: Picked | null) => {
@@ -84,27 +85,39 @@ const SocietyMapPage = () => {
   const index = state.kind === "ready" ? state.index : null;
   // Spec 0051: the public map sends no events (no dealer, no `d`). Spec 0053: a Gold dealer's map
   // (`/<society>/<handle>` with `map: true` in the stock file) sends them with `d`.
-  const dealer = useDealerMap(handle, society, index);
+  // Spec 0057: on an office host, `/<society>` has every office dealer's layer (`ds`); `dealer` is a dealer link's one.
+  const found = useDealerMap(handle, society, index);
+  const ds = Array.isArray(found) ? found : null;
+  const dealer = found === undefined ? undefined : handle ? ds?.[0] ?? null : null;
   const marks = useMemo((): DealerMarks | null => {
-    if (!dealer) return null;
-    const { name, phone_display: phone } = dealer.stock.business;
-    const { placeName, priceText, addDealerMarks } = dealer.kit;
+    if (!ds) return null;
+    const { placeName, priceText, addDealerMarks } = ds[0].kit;
+    /** Keys are `<dealer>|<block or card>`, so each tap opens its own dealer's sheet. */
+    const at = (key: string) => [ds[parseInt(key)], key.slice(key.indexOf("|") + 1)] as const;
     const m: Omit<DealerMarks, "draw"> = {
-      name, phone,
-      stamps: dealer.layer.stamps.map((s) => ({ key: s.b, ll: s.ll, more: s.extra, label: t("dmap.stampLabel", { name, phone, place: placeName(s.b) }) })),
-      pins: dealer.layer.pins.map((p) => ({ key: p.card.code, ll: p.ll, text: priceText(p.card, t, locale) })),
-      onStamp: (b) => (setFocus({ key: Date.now(), clear: true }), setSheet({ kind: "block", b })),
-      onPin: (code) => {
-        const plot = dealer.layer.pins.find((p) => p.card.code === code)?.card.plot;
-        if (plot) dealer.kit.withBeacon((b) => b.send("plot", { p2: plot }));
+      stamps: ds.flatMap((d, i) => {
+        const { name, phone_display: phone } = d.stock.business;
+        return d.layer.stamps.filter((s) => handle || s.cards.length + s.extra) // an office dealer stamps only where it has listings
+          .map((s) => ({ key: `${i}|${s.b}`, ll: s.ll, more: s.extra, name, phone, label: t("dmap.stampLabel", { name, phone, place: placeName(s.b) }) }));
+      }),
+      pins: ds.flatMap((d, i) => d.layer.pins.map((p) => ({ key: `${i}|${p.card.code}`, ll: p.ll, text: priceText(p.card, t, locale) }))),
+      onStamp: (key) => {
+        const [d, b] = at(key);
         setFocus({ key: Date.now(), clear: true });
-        setSheet({ kind: "pin", code });
+        setSheet({ kind: "block", b, d });
+      },
+      onPin: (key) => {
+        const [d, code] = at(key);
+        const plot = d.layer.pins.find((p) => p.card.code === code)?.card.plot;
+        if (plot) d.kit.withBeacon((b) => b.send("plot", { p2: plot, d: d.handle }));
+        setFocus({ key: Date.now(), clear: true });
+        setSheet({ kind: "pin", code, d });
       },
     };
     return { ...m, draw: (L, map) => addDealerMarks(L, map, m) };
-  }, [dealer, t, locale]);
-  // Spec 0054: other Gold dealers' public listings, on the plain map only (a dealer link shows its own).
-  const pub = usePublicMap(society, index, !handle);
+  }, [ds, handle, t, locale]);
+  // Spec 0054: other Gold dealers' public listings, on the plain map only (a dealer link or office shows its own).
+  const pub = usePublicMap(society, index, !handle && !OFFICE);
   const pubMarks = useMemo(() => pub && pub.kit.publicMarks(pub.pins, t, locale, (code) => (setFocus({ key: Date.now(), clear: true }), setSheet({ kind: "pin", code }))), [pub, t, locale]);
   const blocks = useMemo(() => (index ? [...new Set(index.tiles.flatMap((x) => (x as { b?: string[] }).b ?? []))].sort() : []), [index]);
   const kinds = useMemo(() => [...new Set(index?.landmarks.map((m) => m.kind) ?? [])], [index]);
@@ -112,11 +125,12 @@ const SocietyMapPage = () => {
   // Spec 0053: a dealer map opens on the whole society, so every stamp shows (unless a link names a plot).
   const shown = useRef(false);
   useEffect(() => {
-    if (!dealer || !index || shown.current || new URLSearchParams(window.location.search).has("plot")) return;
+    if (!ds || !index || shown.current || new URLSearchParams(window.location.search).has("plot")) return;
     shown.current = true;
     setFocus({ key: Date.now(), bounds: index.outlines.flatMap((o) => o.hull.map(([lng, lat]) => [lat, lng] as [number, number])) });
-  }, [dealer, index]);
+  }, [ds, index]);
   const hash = useHash();
+  const sd = sheet?.d ?? dealer, kit = ds?.[0].kit; // the open sheet's dealer; the kit every dealer shares
   const making = isMaking(hash);
   // A shared link (`?plot=<code>`, from righthand.pk's Share and Open map) opens on that plot.
   useEffect(() => {
@@ -128,6 +142,7 @@ const SocietyMapPage = () => {
   }, [index]);
 
   if (state.kind === "loading") return <div className="p-4"><PageStatus busy title={t("plot.map.loading")} /></div>;
+  if (found === "off") return <div className="p-4"><PageStatus title={t("office.notActive")} /></div>;
   if (state.kind === "error" || !index) return <div className="p-4"><PageStatus title={t("map.notFound")} /></div>;
   const goBlock = (b: string) => (setBlock(b), setFocus({ key: Date.now(), block: !!b, bounds: blockBounds(index, b) }));
   const goPlot = (h: Hit) => (setQuery(""), setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } }));
@@ -171,9 +186,9 @@ const SocietyMapPage = () => {
         </div>
       </div>
       <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {sheet && (dealer || pub) ? (
+        {sheet && (sd || pub) ? (
           <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("mine.loading")}</p>}>
-            {dealer ? <dealer.kit.DealerSheet open={sheet} dealer={dealer} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
+            {sd ? <sd.kit.DealerSheet open={sheet} dealer={sd} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
               : pub && <pub.kit.PublicSheet open={sheet} pins={pub.pins} t={t} locale={locale} onClose={() => setSheet(null)} />}
           </Suspense>
         )
@@ -183,8 +198,8 @@ const SocietyMapPage = () => {
             </Suspense>
           )
           : <p className="py-1 text-xs text-neutral-500">{t("map.tap")}</p>}
-        {dealer && !sheet && !picked && (
-          <dealer.kit.DealerShare t={t} />
+        {kit && !sheet && !picked && (
+          <kit.DealerShare t={t} />
         )}
         <details data-testid="map-key">
           <summary className={sheetRow}>{t("map.key")}</summary>
@@ -208,7 +223,7 @@ const SocietyMapPage = () => {
       {making && snap && (
         <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">
           <Suspense fallback={<p role="status" className="p-4 text-sm">{t("plot.make.loading")}</p>}>
-            <MakeImages plot={snap} t={t} locale={locale} back={t("map.back")} signup={dealer ? undefined : dealerSignupUrl(snap.code)} />
+            <MakeImages plot={snap} t={t} locale={locale} back={t("map.back")} signup={ds ? undefined : dealerSignupUrl(snap.code)} />
           </Suspense>
         </div>
       )}

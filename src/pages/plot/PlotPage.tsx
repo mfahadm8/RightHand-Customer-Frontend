@@ -99,7 +99,7 @@ const Plot = ({ plot, t, locale, dealer }: { plot: PlotSnapshot; t: Translate; l
       {mapOpen && <MapDialog plot={plot} t={t} dealer={dealer} onClose={closeMap} />}
       <ul className="flex flex-wrap gap-1.5">{facts.map((f) => <li key={f} className={`${card} rounded-full px-3 py-1 text-sm font-bold`}>{f}</li>)}</ul>
       <Possession plot={plot} t={t} locale={locale} />
-      <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
+      <Compare plot={plot} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel"), expand: t("plot.expand"), close: t("plot.close") }} />
       <p className="text-xs font-bold text-neutral-900">{t("plot.notFileCheck")}</p>
       <p className="text-xs text-neutral-500">
         {versions[then] && `${t("plot.dragHint", { year: versions[then].date.slice(0, 4) })} `}

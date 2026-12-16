@@ -3,6 +3,7 @@ import { PageChromeProvider } from "@/contexts";
 import Footer from "@/components/shared/Footer";
 import type { LegalDocument } from "@/content/legal/types";
 import LogoLight from "@/assets/brand/righthand-logo-light.svg";
+import { BetaChip } from "@/components/shared/BetaChip";
 
 interface LegalDocumentPageProps {
   document: LegalDocument;
@@ -14,7 +15,7 @@ const LegalDocumentBody = ({ document }: LegalDocumentPageProps) => (
     <header className="bg-neutral-900">
       <div className="app-layout pt-6">
         <a href="/" aria-label="RightHand">
-          <img src={LogoLight} alt="RightHand" className="h-8 w-auto" />
+          <BetaChip><img src={LogoLight} alt="RightHand" className="h-8 w-auto" /></BetaChip>
         </a>
       </div>
     </header>

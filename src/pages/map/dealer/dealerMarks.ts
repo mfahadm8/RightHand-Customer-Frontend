@@ -32,7 +32,7 @@ function marker(L: L, ll: [number, number], icon: Leaflet.DivIcon, label: string
 
 export function addDealerMarks(L: L, map: Leaflet.Map, d: Omit<DealerMarks, "draw">) {
   const pins = d.pins.map((p) => marker(L, p.ll, pinIcon(L, p.text), p.text, 1000, () => d.onPin(p.key)));
-  const stamps = d.stamps.map((s) => marker(L, s.ll, stampIcon(L, d.name, d.phone, s.more), s.label, 500, () => d.onStamp(s.key)));
+  const stamps = d.stamps.map((s) => marker(L, s.ll, stampIcon(L, s.name, s.phone, s.more), s.label, 500, () => d.onStamp(s.key)));
   const group = L.layerGroup([...stamps, ...pins]).addTo(map);
   /** Where marks would cover each other, the later ones shrink (pin to a dot, stamp to its WhatsApp
    * disc and +N); both stay tappable and keep their spoken name. Pins first: each is a listing. */

@@ -26,3 +26,5 @@ export const dealerSignupUrl = (code: string) =>
   `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;
 /** The public map's origin (the backend's `MAP_ORIGIN`): a dealer map's QR code points here, whichever host the page was opened on. */
 export const MAP_ORIGIN: string = (import.meta.env.VITE_MAP_ORIGIN || "https://map.righthand.pk").replace(/\/+$/, "");
+/** Spec 0057: `<name>.<root>` hosts are office pages (the backend's `subdomain_root`); empty turns them off. */
+export const SUBDOMAIN_ROOT: string = (import.meta.env.VITE_SUBDOMAIN_ROOT ?? "").toLowerCase();
