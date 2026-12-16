@@ -11,3 +11,4 @@ Status: asked for by Fahad 2026-12-12 ("where I can see the complete map"; "live
 ## Acceptance criteria
 1. `centreOf` gives the middle of the plot tiles, else of the landmarks, else null (unit tests).
 2. In a browser on a 390 px phone: the map loads, a tapped plot shows its number and Directions; `/nope` shows the not-available message.
+3. On society and shared plot maps, block names use white lettering with a midnight navy outline over imagery. With coloured plots drawn, the colours reverse. Turning plot opacity down to zero or zooming back to the outline restores white lettering. Names remain at 90% opacity and allow taps through to plots. No changes to pins, boundaries or data.

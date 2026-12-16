@@ -89,6 +89,10 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
     let pending = "";
     /** Spec 0047: only the tiles on screen are drawn; a tile's rows stay in memory once fetched. */
     const drawn = new Map<string, { group: L.LayerGroup; rows: Row[] }>();
+    // Keep imagery colours until plot tiles actually arrive, even at high zoom.
+    const syncBlockContrast = () => {
+      box.current?.classList.toggle("has-plot-fill", fade.current > 0 && [...drawn.values()].some((tile) => tile.rows.length > 0));
+    };
     /** Spec 0050: the tapped or searched plot is outlined in red, like the buyer's own. */
     const shapes = new Map<string, L.Polygon>();
     const red = { color: "#c42f4b", weight: 3 };
@@ -138,6 +142,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
         return shape;
       })).addTo(map);
       drawn.set(url, { group, rows });
+      syncBlockContrast();
       const found = pending && rows.find((r) => r.c === pending);
       if (found) landed(found); // a searched plot gets its outline once its tile is drawn
       outline();
@@ -167,6 +172,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
         d.rows.forEach((r) => shapes.delete(r.c));
         drawn.delete(url);
       }
+      syncBlockContrast();
       wanted.forEach(load);
     };
     const overview = (i: MapIndex) => {
@@ -201,6 +207,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
         .map(([fill, sizes]) => ({ fill, label: [...sizes].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(", ") })));
     };
     restyle.current = () => {
+      syncBlockContrast();
       for (const d of drawn.values()) d.group.eachLayer((l) => (l as L.Polygon).options.fillColor !== "#c42f4b" && (l as L.Polygon).setStyle({ fillOpacity: fade.current }));
     };
     goTo.current = (f: Focus) => {
