@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (spec 0050, 2026-12-16)
+- Block names switch between white on satellite imagery and navy on coloured plots, with a contrasting outline on both society and shared plot maps.
+
 ### Added (sign-in nudge, spec 0055, 2026-12-15)
 - After the 5th set of share pictures made on the public map, the make page asks dealers to sign in free. Counted on the phone only (localStorage); no server, no IP.
 

@@ -74,7 +74,11 @@ test("the society map opens on its small tiles: block outline, amenities, then p
   await page.getByTestId("open-map").click();
   await expect(page.locator(".society-label")).toHaveText(["15"]); // its own plot carries the pin instead
   await expect(page.locator(".leaflet-tooltip", { hasText: "Main gate" })).toBeVisible(); // spec 0051: anchors always named
-  await expect(page.locator(".block-mark")).toHaveText("BLOCK C"); // the block's name, faint inside it
+  const name = page.locator(".block-mark span");
+  await expect(name).toHaveText("BLOCK C");
+  await expect(name).toHaveCSS("color", "rgb(16, 37, 75)");
+  await expect(name).toHaveCSS("opacity", "0.9");
+  await expect(name).toHaveCSS("pointer-events", "none");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-block-mark.png` });
   expect(new Set(hits)).toEqual(new Set(["/m/faisal-hills/map.json", TILE])); // the old snapshot's map_url still finds map.json
 });
@@ -119,6 +123,25 @@ test("a society opens on its outline; plots load only once zoomed in (Fahad 2026
   expect(hits.filter((h) => !h.endsWith("/listings.json"))).toEqual(["/m/faisal-hills/map.json"]); // the outline only (spec 0054 pins come from listings.json)
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(() => hits).toContain(TILE);
+});
+
+test("block names follow plot visibility on the society map", async ({ page }) => {
+  const overview = { ...index, outlines: [{ b: "C", o: square(72.7636, 33.6932).map((n, i) => i > 1 ? n * 100 : n) }] };
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? overview : { v: 3, plots } }));
+  await page.goto("/faisal-hills");
+  const mark = page.locator(".block-mark span");
+  const white = "rgb(255, 255, 255)";
+  const navy = "rgb(16, 37, 75)";
+  await expect(mark).toHaveCSS("color", white);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(mark).toHaveCSS("color", navy);
+  await page.getByTestId("map-key").locator("summary").click();
+  await page.getByRole("slider").press("Home");
+  await expect(mark).toHaveCSS("color", white);
+  await page.getByRole("slider").press("End");
+  await expect(mark).toHaveCSS("color", navy);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await expect(mark).toHaveCSS("color", white);
 });
 
 test("the title switches society in one tap (Fahad 2026-12-15)", async ({ page }) => {

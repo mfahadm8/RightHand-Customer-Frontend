@@ -31,7 +31,7 @@
   text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
   pointer-events: none;
 }
-/* Block names, faint like a watermark (blockMarks.ts sets the size). */
+/* Block names over imagery and coloured plot tiles (blockMarks.ts sets the size). */
 .block-mark span {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -39,9 +39,17 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: rgb(251 191 36 / 0.26); /* BLOCK_COLOUR, faint */
-  text-shadow: 0 0 4px rgb(0 0 0 / 0.15);
+  --block-halo: #10254b;
+  color: #fff;
+  opacity: 0.9;
+  -webkit-text-stroke: 0.14em var(--block-halo);
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px var(--block-halo);
   pointer-events: none;
+}
+.has-plot-fill .block-mark span {
+  --block-halo: #fff;
+  color: #10254b;
 }
 /* Spec 0053: a Gold dealer's number on every block (one stamp at the block's centre) and a gold
  * pin on each listed plot. Both are tappable: at least 44 px tall, with a focus ring. */
