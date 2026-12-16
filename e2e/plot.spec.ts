@@ -143,3 +143,18 @@ test("a society with no traced plan shows each block's edge from its plots (Faha
   await page.goto("/faisal-hills");
   await expect(page.locator(".block-mark")).toHaveText(["BLOCK C"]); // named over its edge, as an official line is
 });
+
+test("then-and-now opens full screen and closes", async ({ page }) => {
+  await page.goto("/p/FH-C-14/test-estate-abc123");
+  await page.getByRole("button", { name: "Full screen" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const box = (await dialog.boundingBox())!;
+  expect(box.width).toBe(360);
+  await expect(dialog.getByRole("slider")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Full screen" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

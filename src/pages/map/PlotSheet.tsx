@@ -71,7 +71,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
         <details data-testid="map-history">
           <summary className={sheetRow}>{t("map.history")}</summary>
           <div className="space-y-2 pb-2">
-            <Compare plot={snap} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel") }} />
+            <Compare plot={snap} then={then} labels={{ now: t("plot.now"), drag: t("plot.dragLabel"), expand: t("plot.expand"), close: t("plot.close") }} />
             <YearStrip plot={snap} then={then} onPick={setThen} />
           </div>
         </details>

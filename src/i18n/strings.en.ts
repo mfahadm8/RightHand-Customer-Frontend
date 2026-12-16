@@ -71,6 +71,8 @@ export const en = {
   "plot.dragHint": "Drag to see this plot in {year} and today.",
   "plot.dragLabel": "Compare then and now",
   "plot.now": "Now",
+  "plot.expand": "Full screen",
+  "plot.close": "Close",
   "plot.ground.title": "Ground: valley or filled?",
   "plot.ground.change": "Ground level change, 2000 to about 2013: {m} m",
   "plot.ground.source": "From NASA and Copernicus elevation surveys (about 30 m detail). Check soil on site before building.",

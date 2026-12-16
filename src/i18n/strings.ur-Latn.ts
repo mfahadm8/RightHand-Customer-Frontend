@@ -73,6 +73,8 @@ export const urLatn: Strings = {
   "plot.dragHint": "Slide karein aur dekhein yeh plot {year} mein aur aaj.",
   "plot.dragLabel": "Pehle aur ab ka muqabla",
   "plot.now": "Ab",
+  "plot.expand": "Bara karein",
+  "plot.close": "Band karein",
   "plot.ground.title": "Zameen: nala ya bharai?",
   "plot.ground.change": "Zameen ki satah mein tabdeeli, 2000 se taqreeban 2013 tak: {m} m",
   "plot.ground.source": "NASA aur Copernicus ke elevation survey se (taqreeban 30 m tafseel). Tameer se pehle mauqe par mitti check karein.",
