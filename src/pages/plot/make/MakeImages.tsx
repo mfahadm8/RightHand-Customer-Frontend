@@ -8,8 +8,7 @@ import type { StringKey } from "@/i18n/strings.en";
 import logoUrl from "@/assets/brand/righthand-logo-light.svg";
 import type { PlotSnapshot } from "../plotData";
 import { fetchIndex, fetchTile, indexUrl, tilesInView, type MapPlot } from "../societyMap";
-import { draw, reachOf, type Scene, type Size } from "./draw";
-import { photoTiles } from "./photo";
+import { draw, type Size } from "./draw";
 import { REACH_M, roadDistances } from "./roads";
 import { brandText, captionLines, demandOf, markOf } from "./scene";
 import { countMade, NUDGE_AFTER } from "./nudge";
@@ -33,19 +32,14 @@ async function around(plot: PlotSnapshot) {
   if (!tiles.length) throw new Error("no_tiles");
   const seen = new Set<string>([plot.code]);
   const plots = tiles.flat().filter((p: MapPlot) => !seen.has(p.c) && seen.add(p.c));
-  return { plots, landmarks: index.landmarks };
+  const names = new Map(index.blocks.map((b) => [b.b, b.name ?? b.b]));
+  const blocks = index.outlines.map((o) => ({ name: blockLabel(names.get(o.b) ?? o.b), ring: o.hull }));
+  const places = [...index.landmarks, ...index.anchors.map((a) => ({ ...a, kind: "anchor" }))];
+  return { plots, landmarks: index.landmarks, places, blocks, roads: index.roads };
 }
 
-/** Today's satellite tiles for the biggest picture; a tile that fails is left out (the plan still draws). */
-async function photoFor(centre: [number, number]): Promise<Scene["photo"]> {
-  const tiles = photoTiles(centre, reachOf("status"));
-  const got = await Promise.allSettled(tiles.map((t) => withTimeout(crossOrigin(t.url), 15_000).then((img) => ({ ...t, img }))));
-  return got.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-}
-
-const crossOrigin = (src: string) =>
-  new Promise<HTMLImageElement>((ok, fail) => Object.assign(new Image(), { crossOrigin: "anonymous", onload: function (this: HTMLImageElement) { ok(this); }, onerror: fail, src }));
-const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<T>((_, fail) => setTimeout(() => fail(new Error("timeout")), ms))]);
+/** "Block C" for "C", "Executive Block" for "EXECUTIVE", as the preview and the site say it. */
+const blockLabel = (b: string) => (b.length <= 2 ? `Block ${b}` : `${b[0]}${b.slice(1).toLowerCase()} Block`);
 
 async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: string): Promise<Picture[] | null> {
   const data = await around(plot);
@@ -58,15 +52,16 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
     own,
     centre: plot.centroid,
     plots: data.plots,
-    places: data.landmarks.map((l) => ({ ...l, label: t(`plot.make.place.${l.kind}` as StringKey) ?? "" })),
+    places: data.places.map((l) => ({ ...l, label: l.name || (t(`plot.make.place.${l.kind}` as StringKey) ?? "") })),
     lines: captionLines(plot, near, demandOf(hash), t, locale),
     brand: text ? { text, logo: await image(logoUrl).catch(() => null) } : null, // no logo: the words still say righthand.pk
+    blocks: data.blocks,
+    roads: data.roads,
   };
-  const photo = await photoFor(plot.centroid);
   const out: Picture[] = [];
   for (const size of SIZES) { // one at a time, so a cheap phone holds one big canvas, not three
     const canvas = document.createElement("canvas");
-    draw(canvas, size, { ...scene, photo });
+    draw(canvas, size, scene);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.9));
     canvas.width = 0;
     if (!blob) throw new Error("no_blob");

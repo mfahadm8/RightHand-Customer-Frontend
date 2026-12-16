@@ -35,6 +35,8 @@ export interface MapIndex {
   anchors: { name: string; block: string | null; lat: number; lng: number }[];
   areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean }[];
   pins: Record<string, [number, number]>;
+  /** Spec 0059: traced roads and streets (width in metres), once the plan has them. */
+  roads: { o: [number, number][]; name?: string; w?: number }[];
   /** Spec 0037: plot-number search shards, first two characters of the number -> file. */
   search?: Record<string, string>;
 }
@@ -94,7 +96,7 @@ async function readIndex(url: string): Promise<MapIndex> {
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
   const outlines = list<{ b: string; o: number[] }>(data.outlines).filter((o) => Array.isArray(o.o)).map((o) => ({ b: o.b, hull: decode(o.o) }));
-  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
+  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), roads: list<{ o: number[]; name?: string; w?: number }>(data.roads).filter((r) => Array.isArray(r.o)).map((r) => ({ ...r, o: decode(r.o) })), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>
