@@ -57,10 +57,10 @@ test("without listings.json the page is the plain map: no pins, no error, no eve
   expect(asked.filter((u) => u.includes("/e.gif"))).toEqual([]);
 });
 
-test("the plot sheet's \"Dealer? Add to my listings\" opens the portal's prefilled form (AC 6)", async ({ page }) => {
+test("the plot sheet's one dealer button opens the portal's prefilled form through sign-up (AC 6)", async ({ page }) => {
   await serve(page, null);
   await page.goto("/faisal-hills?plot=FH-C-14");
-  const add = page.getByTestId("map-add-listing");
-  await expect(add).toHaveAttribute("href", "https://portal.example.test/listings/new?plot=FH-C-14&society=faisal-hills");
+  const add = page.getByTestId("map-dealer");
+  await expect(add).toHaveAttribute("href", "https://admin.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
   expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
