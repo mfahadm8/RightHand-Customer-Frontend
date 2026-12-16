@@ -66,10 +66,14 @@ describe("plotShareLink", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("asks the API for the plot's own link and falls back to the map link", async () => {
     const { plotShareLink } = await import("./plotShare");
-    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ url: "https://link.righthand.pk/plot/FH-A-1/" }) });
+    const page = '<meta property="og:image" content="https://link.righthand.pk/plot/FH-A-1/a.jpg">';
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ url: "https://link.righthand.pk/plot/FH-A-1/" }), text: async () => page, blob: async () => new Blob() });
     vi.stubGlobal("fetch", fetch);
     expect(await plotShareLink("faisal-hills", "FH-A-1", "https://api.example/")).toBe("https://link.righthand.pk/plot/FH-A-1/");
     expect(fetch).toHaveBeenCalledWith("https://api.example/public/plots/faisal-hills/FH-A-1/share", { method: "POST" });
+    // the page and its picture are opened from this device first, so WhatsApp's first fetch is fast
+    expect(fetch).toHaveBeenCalledWith("https://link.righthand.pk/plot/FH-A-1/");
+    expect(fetch).toHaveBeenCalledWith("https://link.righthand.pk/plot/FH-A-1/a.jpg", { mode: "no-cors" });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     expect(await plotShareLink("faisal-hills", "FH-A-1", "")).toBe(`${window.location.origin}/faisal-hills?plot=FH-A-1`);
   });
