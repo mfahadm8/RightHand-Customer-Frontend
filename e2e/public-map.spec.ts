@@ -67,3 +67,34 @@ test("the plot sheet's one dealer button opens the portal's prefilled form throu
   const sheet = page.getByTestId("map-grab").locator("..");
   expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
 });
+
+test("the plot sheet: four buttons in one row, and a handle that drags (down folds, down closes, up opens)", async ({ page }) => {
+  await serve(page, null);
+  await page.goto("/faisal-hills?plot=FH-C-14");
+  const grab = page.getByTestId("map-grab");
+  await expect(page.getByTestId("map-dealer")).toBeVisible();
+  const row = await Promise.all(["map-directions", "map-tab-share"].map(async (id) => (await page.getByTestId(id).boundingBox())!));
+  expect(row[0].y).toBe(row[1].y); // one row, same size
+  expect(row[0].width).toBe(row[1].width);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sheet-open.png` });
+  await page.getByTestId("map-tab-share").click();
+  await expect(page.getByTestId("map-share-link")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sheet-share.png` });
+  const swipe = async (dy: number) => {
+    const b = (await grab.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+  await swipe(100);
+  await expect(grab).toHaveAttribute("aria-expanded", "false");
+  expect((await page.getByTestId("plot-sheet").boundingBox())!.height).toBeLessThan(150);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sheet-folded.png` });
+  await swipe(-80);
+  await expect(page.getByTestId("map-dealer")).toBeVisible();
+  await swipe(100);
+  await swipe(100);
+  await expect(page.getByTestId("plot-sheet")).toHaveCount(0);
+  await expect(page.getByTestId("map-key")).toBeVisible();
+});

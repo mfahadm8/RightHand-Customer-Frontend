@@ -201,7 +201,8 @@ const SocietyMapPage = () => {
         {kit && !sheet && !picked && (
           <kit.DealerShare t={t} />
         )}
-        <details data-testid="map-key">
+        {/* The key steps aside while a plot is open, to keep the sheet short. */}
+        <details data-testid="map-key" hidden={!!picked}>
           <summary className={sheetRow}>{t("map.key")}</summary>
           <ul aria-label={t("map.colours")} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-700">
             {legend.map((l) => <li key={l.fill} className="flex items-center gap-1"><Dot fill={l.fill} />{l.label}</li>)}
