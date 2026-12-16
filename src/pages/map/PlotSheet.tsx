@@ -40,7 +40,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
           <p className="font-bold">{t("plot.title", { no: picked.name })}</p>
           {picked.size && <p className="text-xs text-neutral-500">{picked.size}</p>}
         </div>
-        <button type="button" onClick={onClose} aria-label={t("map.closePlot")} data-testid="map-close" className="-mt-2 -me-2 grid h-11 w-11 shrink-0 place-items-center rounded-full">
+        <button type="button" onClick={onClose} aria-label={t("map.closePlot")} data-testid="map-close" className="-mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
