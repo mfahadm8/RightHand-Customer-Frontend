@@ -1,5 +1,9 @@
 # Changelog
 
+## Changed (share pictures, 2026-12-16)
+
+- Share pictures are drawn from our own plan with no satellite (backend spec 0059). They show the map grey background, roads once traced, every plot and number, block lines and names, and amenities and anchors with their names. Any amenity kind gets drawn.
+
 ## Unreleased
 
 ### Changed (satellite photo, 2026-12-17)
