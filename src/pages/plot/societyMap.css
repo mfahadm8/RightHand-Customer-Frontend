@@ -31,7 +31,7 @@
   text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
   pointer-events: none;
 }
-/* Block names, faint like a watermark (blockMarks.ts sets the size). */
+/* Block names: white on a dark halo, so they read on any imagery (Fahad, 2026-12-16). blockMarks.ts sets the size. */
 .block-mark span {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -39,8 +39,8 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: rgb(251 191 36 / 0.26); /* BLOCK_COLOUR, faint */
-  text-shadow: 0 0 4px rgb(0 0 0 / 0.15);
+  color: rgb(255 255 255 / 0.92); /* BLOCK_LINE */
+  text-shadow: 0 0 3px #000, 0 0 6px rgb(0 0 0 / 0.8);
   pointer-events: none;
 }
 /* Spec 0053: a Gold dealer's number on every block (one stamp at the block's centre) and a gold
