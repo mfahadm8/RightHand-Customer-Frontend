@@ -6,6 +6,11 @@
 
 ## Unreleased
 
+### Changed (plot sheet, 2026-12-17)
+- The map's plot sheet has four equal buttons in one row: Directions (filled), Share (send the link or share the picture), Amenities (nearest places as tiles with their distance) and Then and now. "See how far" and the dealer button stay below.
+- The handle drags: the sheet follows the finger; down folds it to the title and buttons, down again closes the plot, up opens it. The map key steps aside while a plot is open.
+- "See how far this plot is from you" no longer vanishes when the phone says no (iPhone with Safari location off): it says how to turn it on, and a timeout offers to try again.
+
 ### Changed (satellite photo, 2026-12-17)
 - Plot pages and the public maps show Google's 2026 satellite photo for "now" (Esri Wayback stays for "then"), with Google's credit; Esri, through our ArcGIS key, takes over if Google fails or its 3,000 tiles a day cap is reached.
 - Every Esri tile request uses our ArcGIS key when it is set (the society maps used the keyless endpoint).

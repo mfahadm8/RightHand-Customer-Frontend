@@ -23,6 +23,8 @@ export default function LocationBar({ to, t, dealer }: { to: [number, number]; t
   const [hidden, setHidden] = useState(isOff);
   const [busy, setBusy] = useState(false);
   const [at, setAt] = useState(here);
+  // Why the last try failed: "denied" (the phone or browser said no) or "failed" (no fix in time). Shown, never silent.
+  const [error, setError] = useState<"denied" | "failed" | null>(null);
   if (hidden || typeof navigator === "undefined" || !navigator.geolocation) return null;
   const hide = () => {
     try {
@@ -30,13 +32,20 @@ export default function LocationBar({ to, t, dealer }: { to: [number, number]; t
     } catch { /* private mode: hidden for this page only */ }
     setHidden(true);
   };
+  // iPhone Safari answers "denied" at once when Location Services for Safari Websites is off, and a WhatsApp
+  // in-app browser may too; it used to hide the bar, so the tap seemed to do nothing. Now it says why.
   const ask = () => {
     setBusy(true);
+    setError(null);
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       here = [coords.latitude, coords.longitude];
       if (dealer) sendOnce("loc", { ll: roundLL(here) });
+      setBusy(false);
       setAt(here);
-    }, hide, { timeout: 20_000, maximumAge: 600_000 });
+    }, (e) => {
+      setBusy(false);
+      setError(e.code === 1 ? "denied" : "failed");
+    }, { timeout: 20_000, maximumAge: 600_000 });
   };
   return (
     <div data-testid="location-bar" className="rounded-xl bg-secondary-100 ps-3 text-sm text-neutral-900">
@@ -45,13 +54,14 @@ export default function LocationBar({ to, t, dealer }: { to: [number, number]; t
         <p role="status" className="flex min-h-11 flex-1 items-center gap-1.5"><MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />{t("loc.far", { km: km(metresBetween(at, to)) })}</p>
       ) : (
         <button type="button" onClick={ask} disabled={busy} className="flex min-h-11 flex-1 items-center gap-1.5 text-start underline">
-          <LocateFixed aria-hidden="true" className="h-4 w-4 shrink-0" />{t(busy ? "loc.finding" : "loc.ask")}
+          <LocateFixed aria-hidden="true" className="h-4 w-4 shrink-0" />{t(busy ? "loc.finding" : error === "failed" ? "loc.failed" : "loc.ask")}
         </button>
       )}
       <button type="button" onClick={hide} aria-label={t("loc.hide")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
         <X aria-hidden="true" className="h-4 w-4" />
       </button>
       </div>
+      {error === "denied" && <p role="alert" data-testid="location-error" className="pe-3 pb-1 text-xs font-bold text-neutral-900">{t("loc.denied")}</p>}
       <p data-testid="location-notice" className="pe-3 pb-2.5 text-xs text-neutral-700">
         {dealer ? (<>
           {t("loc.shared")}{" "}

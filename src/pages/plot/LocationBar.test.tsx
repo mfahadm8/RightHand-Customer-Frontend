@@ -37,17 +37,23 @@ describe("location banner (spec 0051)", () => {
     expect(urls[0]).toMatch(/k=loc&.*ll=33\.68%2C73\.05$/);
   });
 
-  it("hides on deny and stays hidden for the session, without asking", () => {
+  it("on deny (iPhone with Safari location off) says how to turn it on, instead of vanishing", () => {
     render(<LocationBar to={plot} t={t} dealer />);
     fireEvent.click(screen.getByRole("button", { name: "See how far this plot is from you" }));
-    const [, denied] = getCurrentPosition.mock.calls[0] as [unknown, () => void];
-    act(() => denied());
-    expect(screen.queryByTestId("location-bar")).toBeNull();
-    cleanup();
-    render(<LocationBar to={plot} t={t} dealer />);
-    expect(screen.queryByTestId("location-bar")).toBeNull();
-    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    const [, denied] = getCurrentPosition.mock.calls[0] as [unknown, (e: { code: number }) => void];
+    act(() => denied({ code: 1 }));
+    expect(screen.getByTestId("location-bar")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Safari Websites");
     expect(urls).toHaveLength(0);
+  });
+
+  it("on a timeout offers to try again, and the retry asks once more", () => {
+    render(<LocationBar to={plot} t={t} dealer={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "See how far this plot is from you" }));
+    const [, failed] = getCurrentPosition.mock.calls[0] as [unknown, (e: { code: number }) => void];
+    act(() => failed({ code: 3 }));
+    fireEvent.click(screen.getByRole("button", { name: "Could not find where you are. Tap to try again." }));
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
   });
 
   it("on a dealer's link, says the area is shared with that dealer and links the privacy page", () => {
