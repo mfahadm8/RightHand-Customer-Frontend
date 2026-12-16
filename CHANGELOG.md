@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed (satellite photo, 2026-12-17)
+- Plot pages and the public maps show Google's 2026 satellite photo for "now" (Esri Wayback stays for "then"), with Google's credit; Esri, through our ArcGIS key, takes over if Google fails or its 3,000 tiles a day cap is reached.
+- Every Esri tile request uses our ArcGIS key when it is set (the society maps used the keyless endpoint).
+
 ### Changed (plot sheet buttons, 2026-12-16)
 - The map's plot sheet ranks its buttons: Directions is the one filled button, Share is outlined beside it, and the two dealer links are now one quiet tonal button at the bottom, "Dealer? Add this plot to your listings, free". It opens sign-up, which sends a signed-in dealer straight on, so new and existing dealers both land on the portal's new-listing form filled with the plot. The plot title no longer wraps. `VITE_PORTAL_URL` is no longer used.
 

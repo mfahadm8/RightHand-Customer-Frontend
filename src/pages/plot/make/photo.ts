@@ -1,11 +1,9 @@
 /** The satellite photo under the share pictures: today's imagery tiles around the plot, drawn
  * before the plan (Fahad, 2026-12-12: the plain plan boxes are not shareable). */
-import { ESRI_KEY } from "@/config/site";
+import { ESRI_TILES } from "@/config/site";
 import { toPixel } from "../tiles";
 
-export const PHOTO = ESRI_KEY
-  ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(ESRI_KEY)}`
-  : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+export const PHOTO = ESRI_TILES;
 /** Zoom 18 is the sharpest Esri serves over these societies (19 says "not yet available"). */
 export const PHOTO_ZOOM = 18;
 

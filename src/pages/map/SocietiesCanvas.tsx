@@ -1,12 +1,12 @@
 /** Spec 0053: every society on one satellite map, its edge and a named pin; a live one opens its map. */
 import { useEffect, useRef } from "react";
 import * as L from "leaflet";
+import { addLiveLayer } from "@/pages/plot/liveImagery";
 import "leaflet/dist/leaflet.css";
 import "@/pages/plot/societyMap.css";
 import { BLOCK_COLOUR } from "@/pages/plot/societyMap";
 import type { Society } from "./societies";
 
-const LIVE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const clean = (s: string) => s.replace(/[<>&"]/g, "");
 
 interface Props { societies: Society[]; soon: string; onOpen: (id: string) => void }
@@ -17,7 +17,6 @@ export default function SocietiesCanvas({ societies, soon, onOpen }: Props) {
     if (!box.current) return;
     const map = L.map(box.current, { zoomControl: false, attributionControl: true });
     L.control.zoom({ position: "bottomright" }).addTo(map); // the search box sits top left
-    L.tileLayer(LIVE, { maxNativeZoom: 17, maxZoom: 19, attribution: "© Esri" }).addTo(map);
     const all: L.LatLngExpression[] = [];
     for (const s of societies) {
       const ring = s.outline.map(([lng, lat]) => [lat, lng] as [number, number]);
@@ -33,7 +32,10 @@ export default function SocietiesCanvas({ societies, soon, onOpen }: Props) {
     }
     if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [24, 24], maxZoom: 15 });
     else map.setView([33.68, 73.05], 10);
-    return () => void map.remove();
+    const ctrl = new AbortController();
+    const { lat, lng } = map.getCenter();
+    addLiveLayer(L, map, [lat, lng], { maxNativeZoom: 17, maxZoom: 19 }, ctrl.signal);
+    return () => (ctrl.abort(), void map.remove());
   }, [societies, soon, onOpen]);
   return <div ref={box} className="absolute inset-0" data-testid="societies-map" />;
 }
