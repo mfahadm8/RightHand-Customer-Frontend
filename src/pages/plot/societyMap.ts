@@ -33,7 +33,8 @@ export interface MapIndex {
   landmarks: { kind: string; name: string; lat: number; lng: number }[];
   /** Spec 0051: places admins anchored (main gate, a mall); `block` null is the whole society. */
   anchors: { name: string; block: string | null; lat: number; lng: number }[];
-  areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean }[];
+  /** Spec 0060: an area drawn as an outline also has its name and ring `o` ([lng, lat]). */
+  areas: { status: "yes" | "no" | "partial" | "unknown"; as_of: string; source: string; stale: boolean; name?: string; o?: [number, number][] }[];
   pins: Record<string, [number, number]>;
   /** Spec 0059: traced roads and streets (width in metres), once the plan has them. */
   roads: { o: [number, number][]; name?: string; w?: number }[];
@@ -96,7 +97,7 @@ async function readIndex(url: string): Promise<MapIndex> {
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
   const outlines = list<{ b: string; o: number[] }>(data.outlines).filter((o) => Array.isArray(o.o)).map((o) => ({ b: o.b, hull: decode(o.o) }));
-  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), roads: list<{ o: number[]; name?: string; w?: number }>(data.roads).filter((r) => Array.isArray(r.o)).map((r) => ({ ...r, o: decode(r.o) })), areas: list(data.areas), pins: (data.pins ?? {}) as MapIndex["pins"] };
+  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), roads: list<{ o: number[]; name?: string; w?: number }>(data.roads).filter((r) => Array.isArray(r.o)).map((r) => ({ ...r, o: decode(r.o) })), areas: list<{ o?: unknown }>(data.areas).map((a) => (Array.isArray(a?.o) ? { ...a, o: decode(a.o as number[]) } : a)) as MapIndex["areas"], pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>

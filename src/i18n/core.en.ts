@@ -42,4 +42,8 @@ export const coreEn = {
   "dmap.stampLabel": "{name}, {phone}: plots in {place}",
   "dmap.shareMap": "Share this map",
   "dmap.pic.loading": "Drawing the pictures…",
+  "map.area.yes": "In possession",
+  "map.area.no": "Not in possession",
+  "map.area.partial": "Partly in possession",
+  "map.area.unknown": "Possession not known",
 } as const;

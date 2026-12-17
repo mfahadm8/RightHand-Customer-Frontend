@@ -44,4 +44,8 @@ export const coreUrLatn: Record<keyof typeof coreEn, string> = {
   "dmap.stampLabel": "{name}, {phone}: {place} mein plots",
   "dmap.shareMap": "Yeh map share karein",
   "dmap.pic.loading": "Tasveerein ban rahi hain…",
+  "map.area.yes": "Possession mein",
+  "map.area.no": "Possession mein nahin",
+  "map.area.partial": "Kuch hissa possession mein",
+  "map.area.unknown": "Possession maloom nahin",
 };

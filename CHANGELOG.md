@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Added (possession area by outline, 2026-12-17)
+- The society map draws possession areas the admin drew as an outline (backend spec 0060), such as the Faisal Hills Block B "Future planning" village: a shape tinted by possession with its name and status ("Not in possession"), in English and Roman Urdu. About 0.3 KB gzip more on the map path (MapCanvas +210 B, core strings +49 B, map index reader +19 B).
+
 ### Changed (plot sheet, 2026-12-17)
 - The map's plot sheet has four equal buttons in one row: Directions (filled), Share (send the link or share the picture), Amenities (nearest places as tiles with their distance) and Then and now. "See how far" and the dealer button stay below.
 - The handle drags: the sheet follows the finger; down folds it to the title and buttons, down again closes the plot, up opens it. The map key steps aside while a plot is open.

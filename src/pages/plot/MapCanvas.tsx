@@ -6,8 +6,9 @@ import "./societyMap.css";
 import { addBlockMarks } from "./blockMarks";
 import type { DealerMarks } from "@/pages/map/dealer/dealerMap";
 import type { PlotSnapshot } from "./plotData";
-import { ANCHOR_COLOUR, BLOCK_LINE, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
+import { ANCHOR_COLOUR, BLOCK_COLOUR, BLOCK_LINE, centroid, directionsTo, fetchIndex, fetchTile, indexUrl, KIND_COLOURS, middle, tilesInView, type MapIndex, type MapPlot, type MapTile } from "./societyMap";
 import { blockBounds } from "@/pages/map/societyIndex";
+import { useLang } from "@/i18n/useLang";
 
 const START_ZOOM = 19;
 const LABEL_ZOOM = 19;
@@ -16,6 +17,8 @@ export const PLOT_ZOOM = 16;
 const MAX_LABELS = 300;
 const clean = (s: string) => s.replace(/[<>&"]/g, "");
 const pin = (text: string) => L.divIcon({ className: "", iconSize: [0, 0], html: `<span class="society-pin">${clean(text)}</span>` });
+/** Spec 0060: an outline area's tint by possession, from the map's own colours. */
+const AREA_TINT = { yes: KIND_COLOURS.park, no: "#c42f4b", partial: BLOCK_COLOUR, unknown: KIND_COLOURS.graveyard };
 const tag = (n: string) => L.divIcon({ className: "society-label", iconSize: [0, 0], html: `<span>${clean(n)}</span>` });
 
 export interface Picked {
@@ -70,6 +73,9 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
   const restyle = useRef<() => void>(() => {});
   const goTo = useRef<(f: Focus) => void>(() => {});
   const remark = useRef<() => void>(() => {});
+  const { t } = useLang();
+  const tr = useRef(t); // the map is built once; its area names read the current language
+  tr.current = t;
 
   useEffect(() => {
     if (!box.current) return;
@@ -176,6 +182,14 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
         const ring = b.hull.map(([lng, lat]) => [lat, lng] as [number, number]);
         L.polygon(ring, { color: BLOCK_LINE.edge, opacity: 0.75, weight: 6, fill: false, interactive: false }).addTo(map);
         L.polygon(ring, { color: BLOCK_LINE.colour, weight: 3, fill: false, interactive: false }).addTo(map);
+      }
+      // Spec 0060: areas drawn as an outline (a village inside the scheme), tinted, with name and possession.
+      for (const a of i.areas) {
+        if (!a.o || a.o.length < 3) continue;
+        const tint = AREA_TINT[a.status] ?? AREA_TINT.unknown;
+        L.polygon(a.o.map(([lng, lat]) => [lat, lng] as [number, number]), { color: tint, weight: 2, fillColor: tint, fillOpacity: 0.3, interactive: false }).addTo(map);
+        const [lng, lat] = centroid(a.o).at;
+        L.marker([lat, lng], { icon: tag(`${a.name ?? ""} · ${tr.current(`map.area.${a.status}`)}`), interactive: false, keyboard: false }).addTo(map);
       }
       remark.current = addBlockMarks(map, lines, () => (map.hasLayer(marker) ? marker.getLatLng() : null));
       for (const m of i.landmarks) {
