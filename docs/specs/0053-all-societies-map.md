@@ -5,7 +5,7 @@ Status: Q&A with Fahad 2026-12-14 (cards: "Map of all societies", "Dealers, to t
 ## Behaviour
 - `map.righthand.pk` shows every society on one satellite map: its edge from its plan (where traced) and a named pin at its centre. Live societies open `/<society>`; draft ones are greyed "Coming soon". The search box finds a society by name or city.
 - `/<society>` and plot links open that society directly, as before. Its header has a back arrow to all societies.
-- Both headers carry "Dealer sign in", opening the dealer portal (`VITE_DEALER_SIGNIN_URL`, default admin.righthand.pk). Buyers never sign in.
+- Both headers carry "Dealer sign in", opening the dealer portal (`VITE_DEALER_SIGNIN_URL`, default app.righthand.pk). Buyers never sign in.
 - The plot sheet has Share next to Directions: the plot's own link (spec 0052 preview) through the phone's share sheet, else WhatsApp web. The address always names the plot on screen.
 - Block chips use the plan's names (map.json `blocks[].name`, e.g. NORTH is Prime Block).
 - Data: the existing `/m/societies.json` catalog, now with each scheme's `outline` (backend). No new endpoint, nothing at idle.
