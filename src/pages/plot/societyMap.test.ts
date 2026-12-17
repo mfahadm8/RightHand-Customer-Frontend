@@ -47,6 +47,15 @@ describe("society map (spec 0030)", () => {
     expect((await fetchTile(TILE)).map((p) => p.c)).toEqual(["FH-C-1"]);
     await expect(fetchTile("https://evil.example/m.json")).rejects.toThrow();
   });
+
+  it("decodes an outline area's ring and keeps the other areas as they are (spec 0060)", async () => {
+    const plain = { status: "yes", as_of: "2026-12-01", source: "Notice", stale: false };
+    const village = { ...plain, status: "no", name: "Future planning", o: [1, 2, 3, 4, 5, 6] };
+    vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [], tiles: [], areas: [plain, village] }));
+    const { areas } = await fetchIndex("/m/fh-areas/map.json");
+    expect(areas[0]).toEqual(plain); // plots point at areas by index: none is dropped
+    expect(areas[1]).toEqual({ ...village, o: [[0.000001, 0.000002], [0.000004, 0.000006], [0.000009, 0.000012]] });
+  });
 });
 
 describe("centreOf (spec 0050, the whole society map)", () => {
