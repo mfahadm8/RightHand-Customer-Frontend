@@ -57,8 +57,10 @@ export function snapshotOf(index: MapIndex, mapUrl: string, p: Picked): PlotSnap
 
 /** "MASJID" → "Masjid": the amenity names the share pictures print, for the map's key. */
 export const kindName = (t: Translate, kind: string) => {
-  const s = t(`plot.make.place.${kind}` as StringKey) ?? kind;
-  return s ? s.charAt(0) + s.slice(1).toLowerCase() : kind;
+  const key = `plot.make.place.${kind}`;
+  const said = t(key as StringKey);
+  const s = said && said !== key ? said : kind.replace(/_/g, " "); // a kind with no string: its own name
+  return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : kind;
 };
 export const sheetRow = "flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-800";
 
