@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Added (street lines, 2026-12-17)
+- The society map draws the plan's streets (backend spec 0062): light grey bands under the plots, as wide as the street at the current zoom (at least 2 px), with the street's name along it from zoom 18. The streets file and its drawing code (`streets.ts`, 975 B gzip) load only once the map reaches plot zoom. Share pictures draw the same streets. On the map path before any tap: MapCanvas +174 B, map index reader -13 B gzip (about +0.16 KB).
+
 ### Changed (dealer row wording, 2026-12-17)
 - The plot sheet's dealer row reads "Dealer? Save this plot to your stock, free" (Roman Urdu: "Yeh plot muft apne stock mein save karein"), since the plot is now saved at once (backend spec 0061).
 

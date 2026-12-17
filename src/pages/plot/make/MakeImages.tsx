@@ -10,6 +10,7 @@ import type { PlotSnapshot } from "../plotData";
 import { fetchIndex, fetchTile, indexUrl, tilesInView, type MapPlot } from "../societyMap";
 import { draw, type Size } from "./draw";
 import { REACH_M, roadDistances } from "./roads";
+import { fetchStreets } from "../streets";
 import { brandText, captionLines, demandOf, markOf } from "./scene";
 import { countMade, NUDGE_AFTER } from "./nudge";
 
@@ -35,7 +36,8 @@ async function around(plot: PlotSnapshot) {
   const names = new Map(index.blocks.map((b) => [b.b, b.name ?? b.b]));
   const blocks = index.outlines.map((o) => ({ name: blockLabel(names.get(o.b) ?? o.b), ring: o.hull }));
   const places = [...index.landmarks, ...index.anchors.map((a) => ({ ...a, kind: "anchor" }))];
-  return { plots, landmarks: index.landmarks, places, blocks, roads: index.roads };
+  const roads = await fetchStreets(index.streets).catch(() => []); // backend spec 0062; none: the gaps read as streets
+  return { plots, landmarks: index.landmarks, places, blocks, roads };
 }
 
 /** "Block C" for "C", "Executive Block" for "EXECUTIVE", as the preview and the site say it. */

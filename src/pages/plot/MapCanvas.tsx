@@ -150,6 +150,15 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       legend();
     };
     let index: MapIndex | null = null;
+    /** Backend spec 0062: the streets and their code load once, from plot zoom. */
+    let streets = false;
+    const loadStreets = () => {
+      if (streets || !index?.streets || map.getZoom() < PLOT_ZOOM) return;
+      const url = index.streets;
+      streets = true;
+      import("./streets").then((s) => s.fetchStreets(url).then((roads) => !ctrl.signal.aborted && s.addStreets(L, map, roads)))
+        .catch(() => (streets = false)); // tried again on the next pan
+    };
     const inView = () => {
       if (!index || map.getZoom() < PLOT_ZOOM) return [];
       const b = map.getBounds().pad(0.25);
@@ -233,7 +242,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       outline();
     };
     map.on("zoomstart", () => labels.clearLayers()); // numbers would be moved on every zoom frame
-    map.on("moveend", () => (loadInView(), relabel()));
+    map.on("moveend", () => (loadInView(), relabel(), loadStreets()));
     fetchIndex(indexUrl(plot.map_url) ?? "").then((i) => {
       if (ctrl.signal.aborted) return;
       index = i;
@@ -241,6 +250,7 @@ export default function MapCanvas({ plot, onPick, onFail, home, opacity = 0.35, 
       // Outline first (Fahad 2026-12-15): the whole society on screen; plots load from PLOT_ZOOM.
       if (whole && !pinned && !pending && i.tiles.length) map.fitBounds(L.latLngBounds(blockBounds(i)), { maxZoom: PLOT_ZOOM - 1, animate: false });
       loadInView(); // the buyer's own tile first: the view is centred on the plot
+      loadStreets();
     }, () => !ctrl.signal.aborted && onFail());
     return () => {
       ctrl.abort();
