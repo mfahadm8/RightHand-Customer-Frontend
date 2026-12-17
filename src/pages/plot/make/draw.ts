@@ -1,5 +1,6 @@
 /** Spec 0036: one clean picture of the plot on the society plan, the way dealers crop the plan by
  * hand. The map is the whole picture; a short caption sits at its foot, above WhatsApp's reply bar. */
+import { drawQr } from "@/pages/map/dealer/qr";
 import type { MapPlot } from "../societyMap";
 
 export type Size = "status" | "feed" | "square";
@@ -8,6 +9,8 @@ type Ring = [number, number][];
 export const SIZES: Record<Size, [number, number, number, number]> = {
   status: [1080, 1920, 1560, 46], feed: [1080, 1350, 1290, 42], square: [1080, 1080, 1030, 38],
 };
+/** The QR side in pixels: big enough to scan off a phone screen held up to another phone. */
+const QR_SIDE = 240;
 const SCALE: Record<Size, number> = { status: 3.6, feed: 3.2, square: 3.2 }; // pixels a metre
 /** Amenity blocks as the plan prints them; the label comes from the translations. */
 export const AMENITY_FILL: Record<string, string> = {
@@ -30,6 +33,8 @@ export interface Scene {
   /** Spec 0059: block boundaries with their names, and traced roads (width in metres). */
   blocks: { name: string; ring: Ring }[];
   roads: { o: Ring; name?: string; w?: number }[];
+  /** Spec 0036: the QR's modules for this plot's page, drawn at the foot's right (Fahad, 2026-12-17). */
+  qr: boolean[][] | null;
 }
 
 
@@ -164,7 +169,7 @@ function mid(ring: Ring): [number, number] {
 }
 
 /** White text on a soft shade at the foot of the picture; returns where the text ends. */
-function caption(g: CanvasRenderingContext2D, W: number, H: number, bottom: number, lines: Line[], px: number): number {
+function caption(g: CanvasRenderingContext2D, W: number, H: number, bottom: number, lines: Line[], px: number, room: number): number {
   const lh = px * 1.28;
   let y = bottom - lines.reduce((t, l) => t + lh * Math.max(0.8, l.scale), 0);
   const shade = g.createLinearGradient(0, y - px * 1.5, 0, H);
@@ -181,7 +186,7 @@ function caption(g: CanvasRenderingContext2D, W: number, H: number, bottom: numb
     font(g, l.weight, px * l.scale);
     g.fillStyle = l.colour ?? "#fff";
     y += lh * Math.max(0.8, l.scale);
-    g.fillText(l.text, 44, y - lh * 0.25, W - 88);
+    g.fillText(l.text, 44, y - lh * 0.25, room);
   }
   g.shadowBlur = 0;
   return y;
@@ -208,6 +213,8 @@ export function draw(canvas: HTMLCanvasElement, size: Size, s: Scene) {
   const g = canvas.getContext("2d");
   if (!g) throw new Error("no_canvas");
   map(g, W, H, size, s);
-  const end = caption(g, W, H, bottom - (s.brand ? 56 : 0), s.lines, px);
+  const side = s.qr ? QR_SIDE : 0;
+  const end = caption(g, W, H, bottom - (s.brand ? 56 : 0), s.lines, px, W - 88 - (side && side + 24));
   if (s.brand) brand(g, end + 16, s.brand);
+  if (s.qr) drawQr(g, s.qr, W - 44 - side, bottom - side, side);
 }

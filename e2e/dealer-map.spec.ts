@@ -1,6 +1,6 @@
 // Spec 0053: a Gold dealer's society map, `/<society>/<handle>`, opened from WhatsApp on a phone.
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import jsQR from "jsqr";
+import { expect, test, type Page } from "@playwright/test";
+import { readQr } from "./helpers/qr";
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const TILE = "/m/faisal-hills/0123456789abcdef.json", SHARD = "/m/faisal-hills/1111111111111111.json";
@@ -15,22 +15,6 @@ const card = (code: string, block: string, more: object = {}) => ({ code, block,
 const stock = { v: 1, map: true, society: "Faisal Hills", updated: today,
   business: { name: "Test Estate", phone: "+920000000000", phone_display: "0300 0000000", logo_url: null, whatsapp_url: "https://wa.me/920000000000" },
   plots: [card("L12", "C Block", { plot: "FH-C-14", demand: 12_500_000 }), card("L13", "C Block"), card("L7", "A Block"), card("L8", "Overseas Block")] };
-
-/** The QR a saved picture carries, decoded from its pixels (dev-only jsQR). */
-async function readQr(img: Locator) {
-  const { w, h, b64 } = await img.evaluate(async (el: HTMLImageElement) => {
-    await el.decode();
-    const c = document.createElement("canvas");
-    [c.width, c.height] = [el.naturalWidth, el.naturalHeight];
-    const x = c.getContext("2d")!;
-    x.drawImage(el, 0, 0);
-    const px = x.getImageData(0, 0, c.width, c.height).data;
-    let bin = "";
-    for (let i = 0; i < px.length; i += 0x8000) bin += String.fromCharCode(...px.subarray(i, i + 0x8000));
-    return { w: c.width, h: c.height, b64: btoa(bin) };
-  });
-  return jsQR(new Uint8ClampedArray(Buffer.from(b64, "base64")), w, h)?.data ?? null;
-}
 
 async function serve(page: Page, withStock = true, body: object = stock) {
   const asked: string[] = [];

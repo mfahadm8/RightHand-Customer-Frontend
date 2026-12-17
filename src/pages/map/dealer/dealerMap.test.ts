@@ -6,7 +6,7 @@ import { fetchMyPlots, type MyPlot } from "@/pages/dealer/myPlots";
 import shard from "@/test/fx/search-99.json";
 import { findPlot, type Hit } from "../societyIndex";
 import { blockKey, layout, priceText, shownDemand, waLink } from "./dealerMap";
-import { qrMatrix, qrUrl } from "./qr";
+import { plotQrUrl, qrMatrix, qrUrl } from "./qr";
 
 const t = translator("en");
 const NOW = new Date("2026-12-14T10:00:00").getTime();
@@ -108,6 +108,14 @@ describe("dealer society map (spec 0053)", () => {
     expect(qrUrl("http://127.0.0.1/faisal-hills/abc123def456", "https://map.test")).toBe("https://map.test/faisal-hills/abc123def456?s=qr");
   });
 
+  it("links a plot picture's QR to this plot's page with s=qr, keeping a valid r and the trailing slash (spec 0036)", () => {
+    expect(plotQrUrl("https://link.righthand.pk/p/FH-C-14/test-estate-abc123/?r=Ab12Cd&s=fb&lang=ur-Latn#make&d=12500000"))
+      .toBe("https://link.righthand.pk/p/FH-C-14/test-estate-abc123/?s=qr&r=Ab12Cd");
+    expect(plotQrUrl("https://link.righthand.pk/p/FH-C-14/test-estate-abc123/?r=%3Cbad%3E")).toBe("https://link.righthand.pk/p/FH-C-14/test-estate-abc123/?s=qr");
+    // On the society map page the QR opens that page on the plot.
+    expect(plotQrUrl("https://map.righthand.pk/faisal-hills?plot=FH-C-1#make", "FH-C-14")).toBe("https://map.righthand.pk/faisal-hills?plot=FH-C-14&s=qr");
+  });
+
   it("draws the QR from the library, loaded on demand", async () => {
     const m = await qrMatrix("https://map.righthand.pk/faisal-hills/abc123def456?s=qr");
     expect(m.length).toBeGreaterThanOrEqual(21);
@@ -129,9 +137,16 @@ describe("QR library stays out of the first chunk (spec 0053 AC 4)", () => {
     expect(code).toMatch(/await import\("qrcode-generator"\)/);
     expect(code).not.toMatch(/^import .*qrcode-generator/m);
   });
-  it("qr.ts is reached only through the lazily loaded picture screen", () => {
+  it("qr.ts is reached only through the lazily loaded picture screens (map and plot pictures, spec 0036)", () => {
     const importers = src.filter((f) => /from "\.\/qr"|\/dealer\/qr"/.test(readFileSync(f, "utf8")));
-    expect(importers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/DealerPicture.tsx"]);
+    expect(importers.map((f) => f.slice(f.indexOf("src/"))).sort()).toEqual(
+      ["src/pages/map/dealer/DealerPicture.tsx", "src/pages/map/dealer/drawSociety.ts", "src/pages/plot/make/MakeImages.tsx", "src/pages/plot/make/draw.ts"]);
+    // draw.ts is only a type import outside the picture screens, which every page loads lazily.
+    for (const f of src.filter((f) => /from "(\.\/|@\/pages\/plot\/make\/)draw"/.test(readFileSync(f, "utf8"))))
+      expect(f.slice(f.indexOf("src/"))).toMatch(/drawSociety\.ts$|MakeImages\.tsx$|scene\.ts$/);
+    expect(readFileSync(join(__dirname, "../../plot/make/scene.ts"), "utf8")).toMatch(/import type \{ Line \} from "\.\/draw"/);
+    for (const f of src.filter((f) => readFileSync(f, "utf8").includes("make/MakeImages\")")))
+      expect(readFileSync(f, "utf8")).toMatch(/lazy\((withStrings\()?\(\) => import\("(\.\/|@\/pages\/plot\/)make\/MakeImages"\)/);
     const pictureUsers = src.filter((f) => readFileSync(f, "utf8").includes("DealerPicture\""));
     expect(pictureUsers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/kit.ts"]);
     expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(withStrings\(\(\) => import\("\.\/DealerPicture"\)\)\)/);

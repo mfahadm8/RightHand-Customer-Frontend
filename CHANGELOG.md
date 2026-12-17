@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Added (QR on plot pictures, 2026-12-17)
+- Every single-plot share picture (Status, Facebook post, square) carries a QR code at the foot's right. It opens this plot's page with `s=qr` and the link's buyer code `r`, so scans count as "QR code" on the dealer's Buyers page (Fahad chose "this plot's page"). Made on the society map, it opens the map on that plot. If the QR library can't load, the pictures still come, without it. The QR drawing is shared with the society map pictures.
+
 ### Added (street lines, 2026-12-17)
 - The society map draws the plan's streets (backend spec 0062): light grey bands under the plots, as wide as the street at the current zoom (at least 2 px), with the street's name along it from zoom 18. The streets file and its drawing code (`streets.ts`, 975 B gzip) load only once the map reaches plot zoom. Share pictures draw the same streets. On the map path before any tap: MapCanvas +174 B, map index reader -13 B gzip (about +0.16 KB).
 
