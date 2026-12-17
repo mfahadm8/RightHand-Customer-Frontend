@@ -1,15 +1,17 @@
 /** Spec 0054: what the public pins need, loaded only once `listings.json` exists. The pin drawing
- * and label come from the 0053 dealer kit chunk; the events module and the sheet load on a tap. */
+ * and label come from the 0053 dealer files, not its kit (the dealer bar's buttons); the events
+ * module and the sheet load on a tap. */
 import { lazy } from "react";
+import { withStrings } from "@/i18n/i18n";
 import type { Translate } from "@/i18n/i18n";
 import type { MapIndex } from "@/pages/plot/societyMap";
-import type { DealerMarks } from "../dealer/dealerMap";
-import { addDealerMarks, priceText } from "../dealer/kit";
+import { priceText, type DealerMarks } from "../dealer/dealerMap";
+import { addDealerMarks } from "../dealer/dealerMarks";
 import { findPlot } from "../societyIndex";
 import { offersByPlot } from "./publicPins";
 import type { PublicPin } from "./usePublicMap";
 
-export const PublicSheet = lazy(() => import("./PublicSheet"));
+export const PublicSheet = lazy(withStrings(() => import("./PublicSheet")));
 
 /** The file's live cards, one pin per plot the plan's search files know. */
 export async function pinsOf(file: unknown, index: MapIndex): Promise<PublicPin[]> {

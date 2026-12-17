@@ -84,7 +84,7 @@ export default function DealerPicture(props: Props) {
               <Share2 aria-hidden="true" className="h-5 w-5" />{t("plot.make.share")}
             </button>
           )}
-          <ul className="grid grid-cols-2 gap-2">
+          <ul data-clarity-mask="true" className="grid grid-cols-2 gap-2">
             {state.pictures.map((p) => (
               <li key={p.size} className="space-y-1">
                 <img src={p.url} alt={t(NAMES[p.size])} className="w-full rounded-lg border border-neutral-100" data-testid={`picture-${p.size}`} />

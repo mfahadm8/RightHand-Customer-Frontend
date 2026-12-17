@@ -23,10 +23,23 @@ const listingPrefetch = (apiBase: string): Plugin => ({
   },
 });
 
+/** Microsoft Clarity's tag (decisions 2026-12-17): only for an ID like Clarity's, else nothing at all. */
+export const inlineClarity = (source: string, id: string): string =>
+  /^[a-z0-9]{6,20}$/.test(id)
+    ? `<!--clarity--><script>${source.replace(/^\s*\/\/.*\r?\n/gm, "").replace("__CLARITY_ID__", JSON.stringify(id)).trim()}</script><!--/clarity-->`
+    : "";
+
+/** Appends the Clarity tag to the body; scripts/prerender.mjs cuts it from the legal pages. */
+const clarity = (id: string): Plugin => ({
+  name: "clarity",
+  transformIndexHtml: (html) =>
+    html.replace("</body>", `${inlineClarity(fs.readFileSync(path.resolve(__dirname, "scripts/clarity.js"), "utf8"), id)}</body>`),
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
-    plugins: [react(), listingPrefetch(env.VITE_API_BASE_URL ?? "")],
+    plugins: [react(), listingPrefetch(env.VITE_API_BASE_URL ?? ""), clarity(env.VITE_CLARITY_ID ?? "")],
     // No modulepreload polyfill in the first chunk: every browser a buyer uses supports it (Chrome 66+,
     // Safari 17+, Firefox 115+); an older one only loads the chunks without preloading (spec 0054 budget).
     build: { modulePreload: { polyfill: false } },

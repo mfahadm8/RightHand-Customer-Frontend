@@ -4,6 +4,7 @@ export interface LegalSection {
   paragraphs?: string[];
   bullets?: string[];
   after?: string[];
+  link?: { href: string; label: string };
 }
 
 export interface LegalDocument {

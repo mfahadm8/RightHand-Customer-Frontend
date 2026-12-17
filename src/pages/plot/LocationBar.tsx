@@ -48,7 +48,7 @@ export default function LocationBar({ to, t, dealer }: { to: [number, number]; t
     }, { timeout: 20_000, maximumAge: 600_000 });
   };
   return (
-    <div data-testid="location-bar" className="rounded-xl bg-secondary-100 ps-3 text-sm text-neutral-900">
+    <div data-testid="location-bar" data-clarity-mask="true" className="rounded-xl bg-secondary-100 ps-3 text-sm text-neutral-900">
       <div className="flex items-center gap-1 font-bold">
       {at ? (
         <p role="status" className="flex min-h-11 flex-1 items-center gap-1.5"><MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />{t("loc.far", { km: km(metresBetween(at, to)) })}</p>

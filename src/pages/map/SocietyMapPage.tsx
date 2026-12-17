@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
+import { withStrings } from "@/i18n/i18n";
 import { useLang } from "@/i18n/useLang";
 import PageStatus from "@/pages/listing/components/PageStatus";
 import { dealerSignupUrl } from "@/config/site";
@@ -19,10 +20,10 @@ import { blockBounds, blockName, findPlot, kindName, sheetRow, snapshotOf, type 
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
 const MapCanvas = lazy(() => import("@/pages/plot/MapCanvas"));
-const MakeImages = lazy(() => import("@/pages/plot/make/MakeImages")); // only when a picture is asked for
-const PlotSheet = lazy(() => import("./PlotSheet")); // only once a plot is tapped
+const MakeImages = lazy(withStrings(() => import("@/pages/plot/make/MakeImages"))); // only when a picture is asked for
+const PlotSheet = lazy(withStrings(() => import("./PlotSheet"))); // only once a plot is tapped
 const MapHeader = lazy(() => import("./MapHeader")); // not on a dealer's map, which has the dealer bar instead
-const SearchHits = lazy(() => import("./SearchHits")); // only once the buyer types
+const SearchHits = lazy(withStrings(() => import("./SearchHits"))); // only once the buyer types
 
 type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotSnapshot } | { kind: "error" };
 const SAFE = /^[a-z0-9-]{1,60}$/;

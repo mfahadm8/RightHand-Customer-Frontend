@@ -4,7 +4,7 @@ export const privacyPolicy = (entity: string, email: string): LegalDocument => (
   eyebrow: "RightHand",
   title: "Privacy Policy",
   description: "How we collect, use and protect information on WhatsApp and on our listing pages.",
-  lastUpdated: "Last updated 27 November 2026",
+  lastUpdated: "Last updated 17 December 2026",
   sections: [
     {
       id: "who-we-are",
@@ -56,9 +56,19 @@ export const privacyPolicy = (entity: string, email: string): LegalDocument => (
         "The business you are talking to, and the staff it authorises.",
         "Meta Platforms, which runs WhatsApp and delivers the messages. Meta's own privacy policy applies to your use of WhatsApp.",
         "Amazon Web Services, which hosts our systems and runs the AI model.",
+        "Microsoft, which runs Clarity, the tool that shows us how people use our map pages (see below).",
         "Authorities, when the law requires it.",
       ],
       after: ["Each provider may use the information only to provide its service to us."],
+    },
+    {
+      id: "clarity",
+      title: "How we see the map being used",
+      paragraphs: [
+        "We use Microsoft Clarity to see how people use the map (clicks, scrolls and taps), with all text on the page masked.",
+        "Hum Microsoft Clarity se dekhte hain ke log map kaise istemal karte hain (clicks, scroll aur taps); page ka sara text chhupa (masked) rehta hai.",
+      ],
+      link: { href: "https://privacy.microsoft.com/privacystatement", label: "Microsoft's privacy statement" },
     },
     {
       id: "storage-and-security",

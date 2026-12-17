@@ -15,7 +15,7 @@ type L = MarkKit;
 
 const stampIcon = (L: L, name: string, phone: string, more: number) => L.divIcon({
   className: "", iconSize: [0, 0],
-  html: `<span class="dealer-stamp"><span class="dealer-stamp-wa">${WA}</span><span class="dealer-stamp-text"><b>${clean(name)}</b><span>${clean(phone)}</span></span>${more ? `<span class="dealer-stamp-more">+${more}</span>` : ""}</span>`,
+  html: `<span class="dealer-stamp"><span class="dealer-stamp-wa">${WA}</span><span class="dealer-stamp-text" data-clarity-mask="true"><b>${clean(name)}</b><span>${clean(phone)}</span></span>${more ? `<span class="dealer-stamp-more">+${more}</span>` : ""}</span>`,
 });
 const pinIcon = (L: L, text: string) => L.divIcon({ className: "", iconSize: [0, 0], html: `<span class="dealer-pin">${clean(text)}</span>` });
 

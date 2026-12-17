@@ -50,6 +50,7 @@ export function useLiveImagery(at: [number, number]): [Live, () => void] {
 
 /** Adds the live photo to a Leaflet map once known; three failed tiles switch it to Esri for good. */
 export function addLiveLayer(L: typeof Leaflet, map: Leaflet.Map, at: [number, number], options: Leaflet.TileLayerOptions, signal: AbortSignal) {
+  map.getPane("tilePane")?.setAttribute("data-clarity-mask", "true"); // no map imagery in recordings (decisions 2026-12-17)
   void liveImagery(at).then((live) => {
     if (signal.aborted) return;
     const layer = L.tileLayer(live.url, { ...options, attribution: live.credit }).addTo(map).bringToBack();

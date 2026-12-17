@@ -94,7 +94,7 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
       )}
       {panel === "nearby" && (
         // Nearest first, as tiles: the place's colour, its name, and how far, readable at a glance.
-        <ul data-testid="map-nearby" className="grid grid-cols-2 gap-2 pt-2 text-sm sm:max-w-md">
+        <ul data-testid="map-nearby" data-clarity-mask="true" className="grid grid-cols-2 gap-2 pt-2 text-sm sm:max-w-md">
           {near.map((m) => (
             <li key={m.key} className="rounded-xl bg-neutral-50 px-3 py-2">
               <p className="flex items-center gap-1.5 truncate"><Dot fill={m.fill} round /><span className="truncate">{m.name}</span></p>

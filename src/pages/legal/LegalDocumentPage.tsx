@@ -44,6 +44,9 @@ const LegalDocumentBody = ({ document }: LegalDocumentPageProps) => (
                 </ul>
               )}
               {section.after?.map((text) => <p key={text}>{text}</p>)}
+              {section.link && (
+                <p><a href={section.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline">{section.link.label}</a></p>
+              )}
             </div>
           </section>
         ))}
