@@ -61,7 +61,7 @@ test("the plot sheet's one dealer button opens the portal's prefilled form throu
   await serve(page, null);
   await page.goto("/faisal-hills?plot=FH-C-14");
   const add = page.getByTestId("map-dealer");
-  await expect(add).toHaveAttribute("href", "https://admin.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
+  await expect(add).toHaveAttribute("href", "https://app.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
   expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // The sheet scrolls up and down only: nothing pokes out sideways (a stray scroll bar on the live map).
   const sheet = page.getByTestId("map-grab").locator("..");

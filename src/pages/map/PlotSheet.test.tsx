@@ -36,7 +36,7 @@ describe("plot sheet buttons", () => {
     open();
     const row = screen.getByRole("link", { name: "Dealer? Save this plot to your stock, free" });
     expect(row.getAttribute("href")).toBe(
-      "https://admin.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
+      "https://app.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
   });
 });
 

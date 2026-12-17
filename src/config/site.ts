@@ -7,8 +7,8 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "";
 export const TOURS_BASE_URL: string = import.meta.env.VITE_TOURS_BASE_URL ?? "";
 /** The 360 tour page (spec 0002) is off unless this is "true". */
 export const TOURS_ENABLED: boolean = import.meta.env.VITE_TOURS_ENABLED === "true";
-/** "Get plot links with your own number" on plot pages (spec 0021): the sales page, tagged as coming from a plot link. */
-export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://righthand.pk/?ref=plot-link";
+/** "Get plot links with your own number" on plot pages (spec 0021): dealer signup on the portal (app.righthand.pk, decisions 2026-12-17). */
+export const DEALER_SIGNUP_URL: string = import.meta.env.VITE_DEALER_SIGNUP_URL || "https://app.righthand.pk/signup";
 /** ArcGIS Location Platform API key (basemap privilege, locked to our domains) that licenses the Esri imagery. Public by design. */
 export const ESRI_KEY: string = import.meta.env.VITE_ESRI_KEY ?? "";
 /** Today's Esri World Imagery tiles: licensed through the key when set; the keyless public endpoint is for local dev only. */
@@ -20,7 +20,7 @@ export const GOOGLE_TILES_KEY: string = import.meta.env.VITE_GOOGLE_TILES_KEY ??
 /** The buyer privacy notice on righthand.pk (route `/privacy` in the public website). */
 export const PRIVACY_URL = "https://righthand.pk/privacy";
 /** Spec 0053: Dealer sign in on the map pages: the dealer portal. */
-export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL || "https://admin.righthand.pk";
+export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL || "https://app.righthand.pk";
 /** Spec 0055: a dealer's sign-up from a plot, landing back on that plot in the portal. */
 export const dealerSignupUrl = (code: string) =>
   `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;
