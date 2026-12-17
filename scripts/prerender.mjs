@@ -18,6 +18,7 @@ const { render } = await import(pathToFileURL(path.resolve("dist-ssr/entry-serve
 for (const [route, title] of Object.entries(ROUTES)) {
   const html = shell
     .replace("<title>RightHand</title>", `<title>${title}</title>`)
+    .replace(/<!--clarity-->[\s\S]*?<!--\/clarity-->/, "") // no Clarity on the legal pages
     .replace(/<!--boot-->[\s\S]*?<!--\/boot-->/, () => render(`/${route}`));
   fs.writeFileSync(path.join(dist, `${route}.html`), html);
   console.log(`prerendered /${route}`);

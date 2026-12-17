@@ -99,7 +99,7 @@ function CompareView({ plot, then, labels, w, h, className, children }: CompareP
       {old && <span className="absolute left-2 top-2 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-bold text-white">{year(old.date)}</span>}
       <span className="absolute right-2 top-2 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-bold text-white">{labels.now}</span>
       {plot.business && (
-        <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-bold text-white">
+        <span data-clarity-mask="true" className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-neutral-900/70 px-2 py-1 text-xs font-bold text-white">
           {plot.business.name} · <span className="text-secondary-300">{plot.business.phone_display}</span>
         </span>
       )}
