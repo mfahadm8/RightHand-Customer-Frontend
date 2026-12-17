@@ -26,7 +26,7 @@ export function SatView({ plot, release, zoom, w, h }: ViewProps) {
   const z = Math.min(zoom, release === null ? MAX_LIVE : MAX_RELEASE);
   const s = 2 ** (zoom - z), vw = w / s, vh = h / s;
   return (
-    <div className="absolute inset-0 overflow-hidden bg-neutral-700">
+    <div data-clarity-mask="true" className="absolute inset-0 overflow-hidden bg-neutral-700">
       <div className="absolute left-0 top-0" style={{ width: vw, height: vh, transform: `scale(${s})`, transformOrigin: "0 0" }}>
         {tilesFor(template, plot.centroid, z, vw, vh).map((tile) => (
           <img key={tile.url} src={tile.url} alt="" loading="lazy" onError={failed} width={256} height={256} className="absolute max-w-none" style={{ left: tile.left, top: tile.top }} />

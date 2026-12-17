@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { en } from "./strings.en";
-import { urLatn } from "./strings.ur-Latn";
+import fs from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { coreEn } from "./core.en";
+import { coreUrLatn } from "./core.ur-Latn";
+import { en as restEn } from "./strings.en";
+import { urLatn as restUr } from "./strings.ur-Latn";
 import { hasStrings, langFromParam, loadStrings, translator } from "./i18n";
+
+const en = { ...coreEn, ...restEn };
+const urLatn = { ...coreUrLatn, ...restUr };
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
 
@@ -32,5 +38,22 @@ describe("translations", () => {
     expect(langFromParam("roman")).toBe("ur-Latn");
     expect(langFromParam("fr")).toBe("en");
     expect(langFromParam(null)).toBe("en");
+  });
+  it("a map page's core strings hold every key it shows before a tap (spec 0054 budget)", () => {
+    const files = ["map/SocietyMapPage.tsx", "map/MapHeader.tsx", "map/SocietyFinder.tsx", "map/dealer/DealerActions.tsx", "map/dealer/DealerShare.tsx",
+      "map/dealer/dealerMap.ts", "plot/DealerBar.tsx", "listing/pkr.ts"];
+    for (const f of files) for (const [, key] of fs.readFileSync(`src/pages/${f}`, "utf8").matchAll(/\bt\("([\w.]+)"/g)) expect(coreEn, f).toHaveProperty([key]);
+    for (const kind of ["mosque", "park", "gate"]) expect(coreEn).toHaveProperty([`plot.make.place.${kind}`]); // the map key's names
+  });
+  it("a map page loads its core first; a tapped chunk waits for the rest", async () => {
+    vi.resetModules();
+    const i18n = await import("./i18n");
+    await i18n.loadStrings("ur-Latn", true);
+    const t = i18n.translator("ur-Latn");
+    expect(i18n.hasStrings("ur-Latn")).toBe(true);
+    expect(t("map.tap")).toBe(coreUrLatn["map.tap"]);
+    expect(t("listing.whatsapp")).toBe("listing.whatsapp"); // not loaded yet
+    expect(await i18n.withStrings(async () => "sheet")()).toBe("sheet");
+    expect(t("listing.whatsapp")).toBe("WhatsApp par poochein");
   });
 });

@@ -134,6 +134,6 @@ describe("QR library stays out of the first chunk (spec 0053 AC 4)", () => {
     expect(importers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/DealerPicture.tsx"]);
     const pictureUsers = src.filter((f) => readFileSync(f, "utf8").includes("DealerPicture\""));
     expect(pictureUsers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/kit.ts"]);
-    expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(\(\) => import\("\.\/DealerPicture"\)\)/);
+    expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(withStrings\(\(\) => import\("\.\/DealerPicture"\)\)\)/);
   });
 });

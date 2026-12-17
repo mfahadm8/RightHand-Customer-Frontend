@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Phone } from "lucide-react";
+import { PhoneIcon } from "@/pages/map/dealer/icons";
 import type { Translate } from "@/i18n/i18n";
 import type { PlotSnapshot } from "./plotData";
 
@@ -24,7 +24,7 @@ export default function DealerBar({ business, society, t, children }: Props) {
           <p className="text-xs text-neutral-200">{t("plot.dealerOf", { society })}</p>
         </div>
         <a href={`tel:${phone}`} data-clarity-mask="true" aria-label={t("plot.callLabel", { name, phone: shown })} className="ms-auto flex min-h-11 flex-col items-end justify-center">
-          <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><Phone aria-hidden="true" className="h-4 w-4" />{shown}</span>
+          <span className="flex items-center gap-1 whitespace-nowrap text-xl font-bold leading-none text-secondary-300"><PhoneIcon />{shown}</span>
           <span className="text-xs text-neutral-200">{t("plot.tapToCall")}</span>
         </a>
       </div>

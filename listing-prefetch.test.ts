@@ -1,7 +1,7 @@
 // @vitest-environment node
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { inlineClarity, inlinePrefetch } from "./vite.config";
 
 const lf = fs.readFileSync(path.resolve(__dirname, "scripts/listing-prefetch.js"), "utf8");
@@ -28,7 +28,25 @@ describe("inlineClarity", () => {
     const out = inlineClarity(source, "abc123xyz0");
     expect(out).toContain('"https://www.clarity.ms/tag/" + i');
     expect(out).toContain('"script", "abc123xyz0")');
-    expect(out).toMatch(/^<!--clarity--><script>addEventListener\("load"/);
+    expect(out).toMatch(/^<!--clarity--><script>\(function \(\) \{/);
+    expect(out).toContain('addEventListener("load"');
     expect(out).not.toContain("__CLARITY_ID__");
+  });
+});
+
+describe("Clarity consent regions (decisions 2026-12-17)", () => {
+  const source = fs.readFileSync(path.resolve(__dirname, "scripts/clarity.js"), "utf8").replace("__CLARITY_ID__", '"x"');
+  const waitsForLoad = (timeZone: string) => {
+    const listen = vi.fn();
+    const intl = { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) };
+    new Function("addEventListener", "Intl", source)(listen, intl);
+    return listen.mock.calls.length > 0;
+  };
+  it("skips the EEA, UK and Switzerland", () => {
+    for (const z of ["Europe/London", "Europe/Zurich", "Europe/Berlin", "Atlantic/Reykjavik", "Atlantic/Canary", "Atlantic/Madeira", "Atlantic/Azores"])
+      expect(waitsForLoad(z), z).toBe(false);
+  });
+  it("loads elsewhere", () => {
+    for (const z of ["Asia/Karachi", "Asia/Dubai", "America/New_York", "Atlantic/Bermuda", ""]) expect(waitsForLoad(z), z).toBe(true);
   });
 });
