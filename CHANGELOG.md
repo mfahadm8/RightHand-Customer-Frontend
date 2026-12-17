@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Changed (dealer row wording, 2026-12-17)
+- The plot sheet's dealer row reads "Dealer? Save this plot to your stock, free" (Roman Urdu: "Yeh plot muft apne stock mein save karein"), since the plot is now saved at once (backend spec 0061).
+
 ### Added (possession area by outline, 2026-12-17)
 - The society map draws possession areas the admin drew as an outline (backend spec 0060), such as the Faisal Hills Block B "Future planning" village: a shape tinted by possession with its name and status ("Not in possession"), in English and Roman Urdu. About 0.3 KB gzip more on the map path (MapCanvas +210 B, core strings +49 B, map index reader +19 B).
 
