@@ -53,6 +53,7 @@ A payment rewrites the business's links (spec 0022 `sync`), so the mark changes 
 4. `#make` on a plot page shows the three pictures and a **Share** (Web Share with files) or **Save** (download) button. The code for it loads only in make mode.
 5. A picture never shows a demand the URL did not carry, never a RightHand line on `paid`, always the line on `founding` and `free`, and nothing in the Status safe zones.
 6. A distance is shown only when a street path exists, and says "by road".
+7. Every picture carries a QR code (bottom right, 240 px, white with its quiet zone) that opens this plot's page with `s=qr` and the page's valid `r` (backend spec 0051), so a scan counts as "QR code" on Buyers. Made on the society map page, it opens that page with `?plot=<code>`. (Fahad, 2026-12-17, decision card "This plot's page".)
 
 ## Out of scope
 

@@ -3,6 +3,7 @@
  * gold pin per listed plot, and a QR code to the dealer's map at the foot. */
 import { font } from "@/pages/plot/make/draw";
 import { BLOCK_COLOUR, overlaps, type MapPlot } from "@/pages/plot/societyMap";
+import { drawQr } from "./qr";
 
 export type PicSize = "feed" | "status";
 type LL = [number, number];
@@ -153,14 +154,6 @@ function layoutMarks(g: CanvasRenderingContext2D, s: SocietyScene, at: (p: [numb
   return { pins, stamps };
 }
 
-function qr(g: CanvasRenderingContext2D, m: boolean[][], x: number, y: number, size: number) {
-  const n = m.length, cell = Math.floor(size / (n + 8)), side = cell * (n + 8), at = (i: number) => (i + 4) * cell;
-  g.fillStyle = "#fff";
-  g.fillRect(x, y, side, side);
-  g.fillStyle = "#000";
-  m.forEach((row, r) => row.forEach((dark, c) => dark && g.fillRect(x + at(c), y + at(r), cell, cell)));
-}
-
 export function drawSociety(canvas: HTMLCanvasElement, size: PicSize, s: SocietyScene) {
   const [W, H, top, bottom] = PIC[size];
   canvas.width = W;
@@ -205,7 +198,7 @@ export function drawSociety(canvas: HTMLCanvasElement, size: PicSize, s: Society
   const foot = bottom - FOOT, side = FOOT - 48;
   g.fillStyle = "#fff";
   g.fillRect(0, foot, W, H - foot);
-  qr(g, s.qr, W - PAD - side, foot + 24, side);
+  drawQr(g, s.qr, W - PAD - side, foot + 24, side);
   const room = W - PAD * 3 - side;
   g.fillStyle = INK;
   font(g, 700, 44);

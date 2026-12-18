@@ -1,6 +1,7 @@
 // Buyer opens a shared plot link from WhatsApp on a phone: catalog MP-13, KM-12 (journey J11).
 import { expect, test } from "@playwright/test";
 import snapshot from "../src/test/contract/backend-plot-link.json" with { type: "json" };
+import { readQr } from "./helpers/qr";
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 
@@ -157,4 +158,15 @@ test("then-and-now opens full screen and closes", async ({ page }) => {
   await page.getByRole("button", { name: "Full screen" }).click();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("spec 0036: every plot picture carries a QR to this plot page with s=qr and the link's r (Fahad 2026-12-17)", async ({ page }) => {
+  await page.route("**/m/faisal-hills/**", (r) => r.fulfill({ json: r.request().url().endsWith("map.json") ? index : { v: 3, plots } }));
+  await page.route("**/p/FH-C-14/test-estate-abc123/plot.json", (r) => r.fulfill({ json: { ...snapshot, map_url: "/m/faisal-hills/map.json" } }));
+  await page.goto("/p/FH-C-14/test-estate-abc123/?r=Hk2Lp8&s=fb#make");
+  for (const size of ["status", "feed", "square"]) {
+    const img = page.getByTestId(`make-${size}`);
+    await expect(img).toBeVisible({ timeout: 20_000 });
+    expect(await readQr(img)).toBe("http://localhost:5180/p/FH-C-14/test-estate-abc123/?s=qr&r=Hk2Lp8");
+  }
 });

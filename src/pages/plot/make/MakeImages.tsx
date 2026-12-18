@@ -1,6 +1,6 @@
 /** Spec 0036: make mode (`…/#make`), loaded only when a dealer opens it. Draws the three share
  * pictures on the phone from the snapshot and the society's public map tiles, then shares them
- * (Web Share with files) or saves them (download). Nothing is uploaded or stored. */
+ * (Web Share with files) or saves them (download), each with a QR code to this plot. Nothing is uploaded or stored. */
 import { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import type { Translate } from "@/i18n/i18n";
@@ -13,6 +13,7 @@ import { REACH_M, roadDistances } from "./roads";
 import { fetchStreets } from "../streets";
 import { brandText, captionLines, demandOf, markOf } from "./scene";
 import { countMade, NUDGE_AFTER } from "./nudge";
+import { plotQrUrl, qrMatrix } from "@/pages/map/dealer/qr";
 
 const SIZES: Size[] = ["status", "feed", "square"];
 type Picture = { size: Size; file: File; url: string };
@@ -43,7 +44,7 @@ async function around(plot: PlotSnapshot) {
 /** "Block C" for "C", "Executive Block" for "EXECUTIVE", as the preview and the site say it. */
 const blockLabel = (b: string) => (b.length <= 2 ? `Block ${b}` : `${b[0]}${b.slice(1).toLowerCase()} Block`);
 
-async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: string): Promise<Picture[] | null> {
+async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: string, qrLink: string): Promise<Picture[] | null> {
   const data = await around(plot);
   if (!data) return null;
   const own = plot.outline as [number, number][];
@@ -59,6 +60,7 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
     brand: text ? { text, logo: await image(logoUrl).catch(() => null) } : null, // no logo: the words still say righthand.pk
     blocks: data.blocks,
     roads: data.roads,
+    qr: await qrMatrix(qrLink).catch(() => null), // no QR library (offline): the pictures still come
   };
   const out: Picture[] = [];
   for (const size of SIZES) { // one at a time, so a cheap phone holds one big canvas, not three
@@ -73,18 +75,19 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
   return out;
 }
 
-/** `signup`: the public map's pictures (no dealer yet) offer the sign-up hook (spec 0055). */
-export default function MakeImages({ plot, t, locale, back = t("plot.make.back"), signup }: { plot: PlotSnapshot; t: Translate; locale: string; back?: string; signup?: string }) {
+/** `signup`: the public map's pictures (no dealer yet) offer the sign-up hook (spec 0055). `onMap`: made on the
+ * society map page, so the QR opens that page on this plot (`?plot=`); else it opens this plot page. */
+export default function MakeImages({ plot, t, locale, back = t("plot.make.back"), signup, onMap }: { plot: PlotSnapshot; t: Translate; locale: string; back?: string; signup?: string; onMap?: boolean }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true, made: Picture[] = [];
-    make(plot, t, locale, window.location.hash).then(
+    make(plot, t, locale, window.location.hash, plotQrUrl(window.location.href, onMap ? plot.code : undefined)).then(
       (p) => live && (made = p ?? [], setState(p ? { kind: "ready", pictures: p } : { kind: "unavailable" })),
       () => live && setState({ kind: "failed" }),
     );
     return () => ((live = false), made.forEach((p) => URL.revokeObjectURL(p.url)));
-  }, [plot, t, locale, attempt]);
+  }, [plot, t, locale, onMap, attempt]);
   const [made, setMade] = useState(0);
   const ready = state.kind === "ready";
   useEffect(() => void (ready && signup && setMade(countMade())), [ready, signup]);
@@ -120,7 +123,7 @@ export default function MakeImages({ plot, t, locale, back = t("plot.make.back")
           <ul data-clarity-mask="true" className="grid grid-cols-3 gap-2">
             {state.pictures.map((p) => (
               <li key={p.size} className="space-y-1">
-                <img src={p.url} alt={t(`plot.make.size.${p.size}`)} className="w-full rounded-lg border border-neutral-100" />
+                <img src={p.url} data-testid={`make-${p.size}`} alt={t(`plot.make.size.${p.size}`)} className="w-full rounded-lg border border-neutral-100" />
                 <a href={p.url} download={p.file.name} aria-label={`${t("plot.make.save")}: ${t(`plot.make.size.${p.size}`)}`} className={`${button} border-[1.5px] border-neutral-900 bg-white text-xs`}>
                   <Download aria-hidden="true" className="h-4 w-4" />{t(`plot.make.size.${p.size}`)}
                 </a>
