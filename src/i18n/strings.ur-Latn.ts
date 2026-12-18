@@ -77,7 +77,7 @@ export const urLatn: Record<keyof typeof en, string> = {
   "map.pickSociety": "Society par tap karein, uska map khulega aur plots talash kar sakte hain.",
   "map.shareLink": "Share karein",
   "map.share": "Tasveer share karein",
-  "map.dealerAdd": "Dealer hain? Yeh plot muft apne stock mein save karein",
+  "map.dealerAdd": "Dealer hain? Is plot ke buyers paayein, muft",
   "map.fold": "Plot ki tafseel chhupayein",
   "map.unfold": "Plot ki tafseel dekhein",
   "map.closePlot": "Plot ki tafseel band karein",

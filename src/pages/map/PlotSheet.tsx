@@ -111,12 +111,12 @@ export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }
       )}
       {open && (<>
       {picked.ll && <div className="pt-2"><LocationBar to={picked.ll} t={t} dealer={false} /></div>}
-      {/* Specs 0054 and 0055: one dealer button, last and quietest (tonal, below a line). Sign-up sends a
-          signed-in dealer straight on, so the same link serves new and existing dealers: both land on the
-          portal's new-listing form filled with this plot (nothing is saved until they save). */}
+      {/* Specs 0054 and 0055: one dealer button, last, below a line, with a light sweeping across it (Fahad,
+          2026-12-18). Sign-up sends a signed-in dealer straight on, so the same link serves new and existing
+          dealers: the portal saves this plot to their stock at once (backend spec 0061). */}
       {picked.code && (
         <div className="mt-2 border-t border-neutral-100 pt-2 sm:max-w-md">
-          <a href={dealerAddUrl(picked.code, index.society.id)} data-testid="map-dealer" className={`${btn} w-full bg-neutral-100 text-neutral-800`}>
+          <a href={dealerAddUrl(picked.code, index.society.id)} data-testid="map-dealer" className={`${btn} dealer-cta w-full bg-secondary-100 text-neutral-900 hover:bg-secondary-300`}>
             <Plus aria-hidden="true" className="h-4 w-4" />{t("map.dealerAdd")}
           </a>
         </div>

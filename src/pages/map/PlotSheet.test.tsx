@@ -34,7 +34,7 @@ describe("plot sheet buttons", () => {
 
   it("sends any dealer through sign-up to the portal's new-listing form for this plot (specs 0054, 0055)", () => {
     open();
-    const row = screen.getByRole("link", { name: "Dealer? Save this plot to your stock, free" });
+    const row = screen.getByRole("link", { name: "Dealer? Get buyers for this plot, free" });
     expect(row.getAttribute("href")).toBe(
       "https://app.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
   });
