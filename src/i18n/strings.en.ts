@@ -77,7 +77,7 @@ export const en = {
   "map.pickSociety": "Tap a society to open its map and search its plots.",
   "map.shareLink": "Share",
   "map.share": "Share picture",
-  "map.dealerAdd": "Dealer? Save this plot to your stock, free",
+  "map.dealerAdd": "Dealer? Get buyers for this plot, free",
   "map.fold": "Fold the plot details",
   "map.unfold": "Show the plot details",
   "map.closePlot": "Close plot details",

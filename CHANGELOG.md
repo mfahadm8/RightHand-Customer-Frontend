@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Changed (dealer button, 2026-12-18)
+- The plot sheet's dealer button reads "Dealer? Get buyers for this plot, free" (Roman Urdu: "Is plot ke buyers paayein, muft"), is tinted, has a light sweeping left to right every 2.8 s (off with reduced motion) and presses in on tap. CSS only, no JS added.
+
 ### Added (QR on plot pictures, 2026-12-17)
 - Every single-plot share picture (Status, Facebook post, square) carries a QR code at the foot's right. It opens this plot's page with `s=qr` and the link's buyer code `r`, so scans count as "QR code" on the dealer's Buyers page (Fahad chose "this plot's page"). Made on the society map, it opens the map on that plot. If the QR library can't load, the pictures still come, without it. The QR drawing is shared with the society map pictures.
 
