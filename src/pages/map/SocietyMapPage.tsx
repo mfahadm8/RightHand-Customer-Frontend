@@ -4,7 +4,7 @@ import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { withStrings } from "@/i18n/i18n";
 import { useLang } from "@/i18n/useLang";
 import PageStatus from "@/pages/listing/components/PageStatus";
-import { dealerMapUrl, dealerSignupUrl } from "@/config/site";
+import { dealerMapUrl, dealerSignedIn, dealerSignupUrl } from "@/config/site";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
@@ -151,7 +151,7 @@ const SocietyMapPage = () => {
   const goPlot = (h: Hit) => {
     setQuery("");
     setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } });
-    if (!dealer && countSearch() >= NUDGE_AFTER) setAskIn(true); // backend spec 0062: counted on the phone only
+    if (!dealer && !dealerSignedIn() && countSearch() >= NUDGE_AFTER) setAskIn(true); // backend spec 0062: counted on the phone only
   };
 
   const title = t("plot.map.title", { society: state.plot.society });
