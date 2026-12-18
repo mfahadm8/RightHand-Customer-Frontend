@@ -15,6 +15,7 @@ export const coreUrLatn: Record<keyof typeof coreEn, string> = {
   "map.colours": "Plan ke rang",
   "map.key": "Naqshay ki key",
   "map.allSocieties": "Tamam societies",
+  "map.searchSignIn": "Dealer hain? Google se jaari rakhein aur plots share karein",
   "map.signIn": "Dealer sign in",
   "map.soon": "Jald aa rahi hai",
   "map.findSociety": "Society talash karein, maslan Faisal Hills",

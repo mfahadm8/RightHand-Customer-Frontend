@@ -509,27 +509,3 @@ body {
   );
 }
 
-/* The plot sheet's dealer button (spec 0055): a light sweeps left to right to invite a tap; it presses in on tap. */
-.dealer-cta {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate; /* the sweep passes behind the words */
-  transition: transform 0.1s ease, background-color 0.15s ease;
-}
-.dealer-cta:active {
-  transform: scale(0.97);
-}
-.dealer-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.85) 50%, transparent 70%);
-  transform: translateX(-100%);
-  animation: dealer-sweep 2.8s ease-in-out infinite;
-}
-@keyframes dealer-sweep {
-  0% { transform: translateX(-100%); }
-  55%, 100% { transform: translateX(100%); }
-}

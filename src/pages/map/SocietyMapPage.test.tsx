@@ -167,3 +167,22 @@ describe("public listings on the society map (spec 0054)", () => {
     expect(env.fetchMock).not.toHaveBeenCalledWith("/m/faisal-hills/listings.json", expect.anything());
   });
 });
+
+describe("Google after a few plot searches (backend spec 0062)", () => {
+  const pickHit = async () => {
+    fireEvent.change(await screen.findByTestId("map-search"), { target: { value: "99" } });
+    fireEvent.click((await screen.findAllByRole("button", { name: /99/ }))[0]);
+  };
+
+  it("offers sign-in once the phone has counted 5 searches, and not before", async () => {
+    serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/936b82b2047d0659.json": shard });
+    localStorage.setItem("rh-plot-searches", "3");
+    renderAt("/faisal-hills");
+    await pickHit();
+    expect(screen.queryByTestId("map-search-signin")).toBeNull();
+    await pickHit();
+    const link = await screen.findByRole("link", { name: "Dealer? Continue with Google to share plots" });
+    expect(link.getAttribute("href")).toBe("https://app.righthand.pk/signup?next=%2Fmap%3Fsociety%3Dfaisal-hills");
+    expect(localStorage.getItem("rh-plot-searches")).toBe("5");
+  });
+});

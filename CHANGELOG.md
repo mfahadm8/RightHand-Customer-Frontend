@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### Changed (Share needs sign-in, backend spec 0062, 2026-12-18)
+- The plot sheet's Share opens the dealer portal's sign-in (one-tap Google) and lands on the plot with the dealer's own link made; no anonymous share from the map. The "Dealer? Get buyers" button and its sweep are gone.
+- After 5 plot searches (counted on the phone in localStorage, nothing sent), the map offers "Dealer? Continue with Google to share plots".
+
 ### Changed (dealer button, 2026-12-18)
 - The plot sheet's dealer button reads "Dealer? Get buyers for this plot, free" (Roman Urdu: "Is plot ke buyers paayein, muft"), is tinted, has a light sweeping left to right every 2.8 s (off with reduced motion) and presses in on tap. CSS only, no JS added.
 

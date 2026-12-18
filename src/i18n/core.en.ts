@@ -13,6 +13,7 @@ export const coreEn = {
   "map.colours": "Plan colours",
   "map.key": "Map key",
   "map.allSocieties": "All societies",
+  "map.searchSignIn": "Dealer? Continue with Google to share plots",
   "map.signIn": "Dealer sign in",
   "map.soon": "Coming soon",
   "map.findSociety": "Search a society, e.g. Faisal Hills",

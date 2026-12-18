@@ -24,10 +24,13 @@ export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL 
 /** Spec 0055: a dealer's sign-up from a plot, landing back on that plot in the portal. */
 export const dealerSignupUrl = (code: string) =>
   `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;
-/** Specs 0054/0055: the plot sheet's dealer button. Sign-up passes a signed-in dealer straight to `next`,
- * so new and existing dealers both land on the portal's new-listing form, filled with this plot. */
-export const dealerAddUrl = (code: string, society: string) =>
-  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/listings/new?${new URLSearchParams({ plot: code, society })}`)}`;
+/** Backend spec 0062: Share always goes through the portal's sign-in (one-tap Google); sign-up passes a
+ * signed-in dealer straight to `next`, where the portal makes the dealer's own link to this plot. */
+export const dealerShareUrl = (code: string, society: string) =>
+  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?${new URLSearchParams({ society, plot: code, share: "1" })}`)}`;
+/** Backend spec 0062: after a few plot searches, the same sign-in, landing on this society's map. */
+export const dealerMapUrl = (society: string) =>
+  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?${new URLSearchParams({ society })}`)}`;
 /** The public map's origin (the backend's `MAP_ORIGIN`): a dealer map's QR code points here, whichever host the page was opened on. */
 export const MAP_ORIGIN: string = (import.meta.env.VITE_MAP_ORIGIN || "https://map.righthand.pk").replace(/\/+$/, "");
 /** Spec 0057: `<name>.<root>` hosts are office pages (the backend's `subdomain_root`); empty turns them off. */
