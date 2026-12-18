@@ -12,7 +12,7 @@ if (!globalThis.PointerEvent) {
 const index = { v: 3, zoom: 16, society: { id: "faisal-hills", name: "Faisal Hills", prefix: "FH" }, blocks: [], areas: [], pins: {},
   landmarks: [], anchors: [], outlines: [], tiles: [], search: {} } as unknown as MapIndex;
 const picked = { name: "C-14", go: "https://www.google.com/maps/dir/?api=1&destination=1,2", code: "FH-C-14", block: "C", no: "14" };
-const sheet = (onClose = () => {}) => render(<PlotSheet picked={picked} index={index} mapUrl="" t={translator("en")} onShare={() => {}} onClose={onClose} />);
+const sheet = (onClose = () => {}) => render(<PlotSheet picked={picked} index={index} mapUrl="" t={translator("en")} onClose={onClose} />);
 const open = () => sheet();
 const drag = (dy: number) => {
   const grab = screen.getByTestId("map-grab");
@@ -24,41 +24,38 @@ const drag = (dy: number) => {
 afterEach(cleanup);
 
 describe("plot sheet buttons", () => {
-  it("ranks them: Directions filled, Share outlined, one tonal dealer button last", () => {
+  it("ranks them: Directions filled, Share outlined; no separate dealer button (backend spec 0062)", () => {
     open();
     expect(screen.getByRole("link", { name: "Directions" }).className).toContain("bg-neutral-900");
-    expect(screen.getByTestId("map-tab-share").className).toContain("border-neutral-900");
-    expect(screen.getByTestId("map-tab-share").className).not.toContain("bg-neutral-900");
-    expect(screen.getAllByText(/^Dealer\?/)).toHaveLength(1);
+    expect(screen.getByTestId("map-share").className).toContain("border-neutral-900");
+    expect(screen.getByTestId("map-share").className).not.toContain("bg-neutral-900");
+    expect(screen.queryByText(/^Dealer\?/)).toBeNull();
   });
 
-  it("sends any dealer through sign-up to the portal's new-listing form for this plot (specs 0054, 0055)", () => {
+  it("Share always goes through sign-in to the portal, which makes the dealer's own link (backend spec 0062)", () => {
     open();
-    const row = screen.getByRole("link", { name: "Dealer? Get buyers for this plot, free" });
-    expect(row.getAttribute("href")).toBe(
-      "https://app.righthand.pk/signup?next=%2Flistings%2Fnew%3Fplot%3DFH-C-14%26society%3Dfaisal-hills");
+    expect(screen.getByRole("link", { name: "Share" }).getAttribute("href")).toBe(
+      "https://app.righthand.pk/signup?next=%2Fmap%3Fsociety%3Dfaisal-hills%26plot%3DFH-C-14%26share%3D1");
   });
 });
 
 describe("plot sheet size and drag", () => {
-  it("shows four equal buttons in one row; Share holds the link and the pictures", () => {
+  it("shows Directions and Share in one row; Share opens no panel of its own", () => {
     sheet();
     expect(screen.getByTestId("map-directions")).toBeTruthy();
-    expect(screen.getByTestId("map-tab-share")).toBeTruthy();
-    expect(screen.queryByTestId("map-share-link")).toBeNull();
-    fireEvent.click(screen.getByTestId("map-tab-share"));
-    expect(screen.getByRole("button", { name: "Send plot link" })).toBeTruthy();
-    expect(screen.getByTestId("map-tab-share").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("map-share").tagName).toBe("A");
+    expect(screen.queryByTestId("map-share-panel")).toBeNull();
   });
 
   it("swipe down folds to the title and buttons, down again closes, up opens", () => {
     let closed = 0;
     sheet(() => closed++);
+    const grab = () => screen.getByTestId("map-grab").getAttribute("aria-expanded");
     drag(80);
-    expect(screen.queryByTestId("map-dealer")).toBeNull();
+    expect(grab()).toBe("false");
     expect(screen.getByTestId("map-directions")).toBeTruthy();
     drag(-60);
-    expect(screen.getByTestId("map-dealer")).toBeTruthy();
+    expect(grab()).toBe("true");
     drag(80);
     expect(closed).toBe(0);
     drag(80);
