@@ -28,11 +28,12 @@ export function nameAt(pts: { x: number; y: number }[]): { x: number; y: number;
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, deg: deg > 90 ? deg - 180 : deg < -90 ? deg + 180 : deg };
 }
 
-/** Light grey bands under the plots, as wide as the street; names along them when zoomed in. */
+/** See-through grey bands under the plots, as wide as the street, so the satellite road still shows (Fahad
+ * 2026-12-18); names along them when zoomed in. */
 export function addStreets(L: typeof Leaflet, map: Leaflet.Map, roads: Road[]) {
   map.createPane("streets").style.zIndex = "350"; // above the photo, below plots and block lines
   const renderer = L.canvas({ pane: "streets" });
-  const lines = roads.map((r) => L.polyline(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), { renderer, color: "#dcdcdc", opacity: 1, interactive: false }).addTo(map));
+  const lines = roads.map((r) => L.polyline(r.o.map(([lng, lat]) => [lat, lng] as [number, number]), { renderer, color: "#dcdcdc", opacity: 0.35, interactive: false }).addTo(map));
   const names = L.layerGroup().addTo(map);
   const lat = map.getCenter().lat;
   const restyle = () => lines.forEach((l, i) => l.setStyle({ weight: bandPx(roads[i].w, lat, map.getZoom()) }));
