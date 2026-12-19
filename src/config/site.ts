@@ -31,9 +31,9 @@ const back = () => encodeURIComponent(window.location.href);
 export const signInUrl = () => portal(`/google?back=${back()}`);
 export const refreshUrl = () => portal(`/refresh?back=${back()}`);
 export const signOutUrl = () => portal(`/signout?back=${back()}`);
-export const PROFILE_URL = portal("/setup");
-export const SHARED_URL = portal("/setup#shared");
-export const UPGRADE_URL = portal("/gold");
+export const profileUrl = () => portal(`/setup?back=${back()}`);
+export const sharedUrl = () => portal(`/shared?back=${back()}`);
+export const upgradeUrl = () => portal(`/gold?back=${back()}`);
 /** The portal's two Cognito app clients (password and Google, backend spec 0058): public ids, which name the
  * login cookies. Empty: no one is ever signed in on the map. */
 export const cognitoClientIds = (): string[] => [import.meta.env.VITE_COGNITO_CLIENT_ID, import.meta.env.VITE_COGNITO_GOOGLE_CLIENT_ID].filter(Boolean);
