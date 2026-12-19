@@ -235,7 +235,7 @@ const SocietyMapPage = () => {
       )}
       {modal && (
         <Suspense fallback={null}>
-          {modal === "share" && snap ? <ShareModal plot={snap} society={index.society.id} t={t} locale={locale} onClose={() => setModal(null)} />
+          {modal === "share" && snap && picked ? <ShareModal plot={snap} name={picked.name} society={index.society.id} t={t} locale={locale} onClose={() => setModal(null)} />
             : modal === "signin" && <SignInModal t={t} onClose={() => setModal(null)} />}
         </Suspense>
       )}

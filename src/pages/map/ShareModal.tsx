@@ -12,10 +12,10 @@ import { shareLink } from "./shareLink";
 
 const tile = "flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
 
-interface Props { plot: PlotSnapshot; society: string; t: Translate; locale: string; onClose: () => void }
+interface Props { plot: PlotSnapshot; name: string; society: string; t: Translate; locale: string; onClose: () => void }
 
-export default function ShareModal({ plot, society, t, locale, onClose }: Props) {
-  const title = t("plot.title", { no: plot.plot_no || plot.code });
+export default function ShareModal({ plot, name, society, t, locale, onClose }: Props) {
+  const title = t("plot.title", { no: name });
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean | null>(null);
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function ShareModal({ plot, society, t, locale, onClose }: Props)
   const { state } = usePictures(plot, t, locale, true);
   const copy = () => link && navigator.clipboard?.writeText(link).then(() => setCopied(true), () => setCopied(false));
   return (
-    <Modal isOpen onClose={onClose} title={t("map.shareTitle", { no: plot.plot_no || plot.code })} size="sm">
+    <Modal isOpen onClose={onClose} title={t("map.shareTitle", { no: name })} size="sm">
       <div className="space-y-3" data-testid="share-modal">
         <div className="flex items-center gap-2 rounded-xl bg-neutral-50 ps-3">
           <p data-testid="share-link" className="min-w-0 flex-1 truncate text-sm">{link ?? t("map.linkLoading")}</p>
