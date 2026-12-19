@@ -3,7 +3,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Translate } from "@/i18n/i18n";
-import { PROFILE_URL, SHARED_URL, signInUrl, signOutUrl, UPGRADE_URL } from "@/config/site";
+import { profileUrl, sharedUrl, signInUrl, signOutUrl, upgradeUrl } from "@/config/site";
 import { signedIn as isSignedIn } from "./login";
 import { ChevronDownIcon, ChevronLeftIcon, MenuIcon, PlusIcon } from "./mapIcons";
 import type { Society } from "./societies";
@@ -50,9 +50,9 @@ export default function MapHeader({ title, t, back = false }: { title: string; t
       )}
       {menu && (
         <nav data-testid="dealer-menu-list" className="absolute end-2 top-full z-[600] mt-1 flex w-52 flex-col rounded-xl bg-white py-1 text-sm font-semibold text-neutral-900 shadow-lg">
-          <a href={PROFILE_URL} className="flex min-h-11 items-center px-4">{t("map.menuProfile")}</a>
-          <a href={SHARED_URL} className="flex min-h-11 items-center px-4">{t("map.menuShared")}</a>
-          <a href={UPGRADE_URL} className="flex min-h-11 items-center gap-1.5 px-4"><PlusIcon className="h-4 w-4" />{t("map.menuUpgrade")}</a>
+          <a href={profileUrl()} className="flex min-h-11 items-center px-4">{t("map.menuProfile")}</a>
+          <a href={sharedUrl()} className="flex min-h-11 items-center px-4">{t("map.menuShared")}</a>
+          <a href={upgradeUrl()} className="flex min-h-11 items-center gap-1.5 px-4"><PlusIcon className="h-4 w-4" />{t("map.menuUpgrade")}</a>
           <a href={signOutUrl()} onClick={(e) => { e.currentTarget.href = signOutUrl(); }} data-testid="dealer-signout" className="flex min-h-11 items-center px-4">{t("map.menuSignOut")}</a>
         </nav>
       )}
