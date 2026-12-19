@@ -2,6 +2,7 @@
  * hand. The map is the whole picture; a short caption sits at its foot, above WhatsApp's reply bar. */
 import { drawQr } from "@/pages/map/dealer/qr";
 import type { MapPlot } from "../societyMap";
+import { inFrame, merged, tagAt, type Place } from "./labels";
 
 export type Size = "status" | "feed" | "square";
 type Ring = [number, number][];
@@ -11,23 +12,28 @@ export const SIZES: Record<Size, [number, number, number, number]> = {
 };
 /** The QR side in pixels: big enough to scan off a phone screen held up to another phone. */
 const QR_SIDE = 240;
+/** Plot numbers stay at least this big in a share picture (backend spec 0066). */
+export const NUMBER_PX = 22;
 const SCALE: Record<Size, number> = { status: 3.6, feed: 3.2, square: 3.2 }; // pixels a metre
-/** Amenity blocks as the plan prints them; the label comes from the translations. */
+/** Amenity areas as the plan prints them (backend spec 0066: the preview uses the same); the label comes from the translations. */
 export const AMENITY_FILL: Record<string, string> = {
-  mosque: "#f2e94e", park: "#3fae49", school: "#7fb3e6", commercial: "#f4a259", ground: "#8fd18a",
+  mosque: "#f2e94e", park: "#3fae49", school: "#7fb3e6", commercial: "#7aafde", ground: "#8fd18a",
   hospital: "#f28b82", graveyard: "#bdbdbd", gate: "#9e9e9e", anchor: "#fecdd3",
 };
 /** Any kind not above is still drawn, with its name (spec 0059: nothing traced is left out). */
 const OTHER_FILL = "#d4d4d4";
-/** The site's light map grey, Leaflet's background (Fahad, 2026-12-16). */
-const MAP_GREY = "#dddddd";
+/** The plan's white paper, and a street's thin edge (backend spec 0066). */
+const PAPER = "#ffffff", EDGE = "#bebab2";
 const FONT = '"Poppins", "Helvetica Neue", sans-serif';
 export type Line = { text: string; weight: number; scale: number; colour?: string };
 export interface Scene {
   own: Ring;
+  /** The plot's own number, written in white on it ("113", "8269-A"). */
+  number: string;
   centre: [number, number]; // [lat, lng]
   plots: MapPlot[];
-  places: { kind: string; label: string; lat: number; lng: number }[];
+  /** `o`: a traced amenity area's outline ([lng, lat]), filled under the plots (backend spec 0066). */
+  places: Place[];
   lines: Line[];
   brand: { text: string; logo: CanvasImageSource | null } | null;
   /** Spec 0059: block boundaries with their names, and traced roads (width in metres). */
@@ -70,13 +76,24 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     return [W / 2 + (x * co - y * si) * scale, cy - (x * si + y * co) * scale];
   };
   const inside = ([x, y]: number[], m: number) => x > -m && x < W + m && y > -m && y < H + m;
-  g.fillStyle = MAP_GREY; // our own plan only, no satellite (spec 0059)
+  g.fillStyle = PAPER; // our own plan only, no satellite (spec 0059)
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#ffffff";
   g.lineCap = g.lineJoin = "round";
-  for (const r of s.roads) {
-    g.lineWidth = Math.max(4, (r.w ?? 8) * scale);
-    line(g, r.o, at);
+  for (const [colour, extra] of [[EDGE, 3], [PAPER, 0]] as const) { // white streets with a thin edge, like the plan
+    g.strokeStyle = colour;
+    for (const r of s.roads) {
+      g.lineWidth = Math.max(4, (r.w ?? 8) * scale) + extra;
+      line(g, r.o, at);
+      g.stroke();
+    }
+  }
+  g.lineWidth = 1.5;
+  g.strokeStyle = "#8c8577";
+  for (const a of s.places) {
+    if (!a.o || a.o.length < 3) continue;
+    path(g, a.o, at);
+    g.fillStyle = AMENITY_FILL[a.kind] ?? OTHER_FILL;
+    g.fill();
     g.stroke();
   }
   g.lineWidth = Math.max(1, scale * 0.35);
@@ -93,13 +110,11 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     path(g, b.ring, at);
     g.stroke();
   }
-  font(g, 600, scale * 3.1);
   g.fillStyle = "#3d3a35";
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const p of s.plots) {
-    const m = at(mid(p.o));
-    if (p.n && inside(m, 20)) g.fillText(p.n, m[0], m[1]);
+    if (p.n && inside(at(mid(p.o)), 20)) plotNumber(g, p.n, p.o.map(at), NUMBER_PX);
   }
   font(g, 700, Math.max(24, scale * 6));
   for (const b of s.blocks) { // the name just inside the block's foot
@@ -111,26 +126,36 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     const m = at(mid(r.o));
     if (r.name && inside(m, -40)) g.fillText(r.name, m[0], m[1]);
   }
-  for (const a of s.places) {
-    const [ax, ay] = at([a.lng, a.lat]), fillColour = AMENITY_FILL[a.kind] ?? OTHER_FILL;
-    if (!a.label || !inside([ax, ay], 60)) continue;
-    font(g, 700, Math.max(22, scale * 7));
-    const w = g.measureText(a.label).width + 30, h = Math.max(44, scale * 14);
-    const x = Math.min(Math.max(ax, w / 2 + 8), W - w / 2 - 8), y = Math.min(Math.max(ay, h / 2 + 8), H - h / 2 - 8); // whole label in frame
-    g.fillStyle = fillColour;
-    g.strokeStyle = "#4a4a4a";
-    g.lineWidth = 2;
-    g.fillRect(x - w / 2, y - h / 2, w, h);
-    g.strokeRect(x - w / 2, y - h / 2, w, h);
+  for (const a of merged(s.places)) { // small tags, one per name within 60 m, never pulled in from outside
+    const [ax, ay] = at([a.lng, a.lat]);
+    if (!a.label || !inFrame([ax, ay], W, H, 16)) continue;
+    font(g, 600, Math.max(22, scale * 5));
+    const tag = tagAt(ax, g.measureText(a.label).width, W, !!a.o);
+    g.textAlign = tag.align;
+    if (!a.o) {
+      g.fillStyle = AMENITY_FILL[a.kind] ?? OTHER_FILL;
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(ax, ay, 9, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.lineWidth = 6;
+    g.strokeStyle = "#ffffff";
+    g.strokeText(a.label, tag.x, ay);
     g.fillStyle = "#1a1a1a";
-    g.fillText(a.label, x, y + 1);
+    g.fillText(a.label, tag.x, ay);
   }
+  g.textAlign = "center";
   path(g, s.own, at); // the plot, then a plain arrow from the side like a finger on the plan
   g.fillStyle = "#e11d48";
   g.fill();
   g.lineWidth = 5;
   g.strokeStyle = "#111";
   g.stroke();
+  g.fillStyle = "#ffffff"; // the plot's own number on it (backend spec 0066)
+  if (s.number) plotNumber(g, s.number, s.own.map(at), Math.max(NUMBER_PX, scale * 5));
   const [px, py] = at(mid(s.own)), r = Math.max(46, scale * 14);
   g.lineWidth = 7;
   g.strokeStyle = "#e11d48";
@@ -155,6 +180,18 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
   g.fill();
   font(g, 700, 24);
   g.fillText("N", 0, 36);
+  g.restore();
+}
+
+/** A plot number, turned along the plot when it is too wide for it (the plan prints them so). */
+function plotNumber(g: CanvasRenderingContext2D, text: string, pts: [number, number][], px: number) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  font(g, 600, px);
+  g.save();
+  g.translate((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2);
+  if (g.measureText(text).width > w * 0.9 && h > w) g.rotate(-Math.PI / 2);
+  g.fillText(text, 0, 0);
   g.restore();
 }
 

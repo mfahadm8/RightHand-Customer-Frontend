@@ -30,7 +30,8 @@ export interface MapIndex {
   /** Official block boundaries traced from the master plan, the only block lines drawn (2026-12-14). */
   outlines: { b: string; hull: [number, number][] }[];
   tiles: MapTile[];
-  landmarks: { kind: string; name: string; lat: number; lng: number }[];
+  /** Backend spec 0066: a traced amenity area also has its outline `o` ([lng, lat]); share pictures fill it. */
+  landmarks: { kind: string; name: string; lat: number; lng: number; o?: [number, number][] }[];
   /** Spec 0051: places admins anchored (main gate, a mall); `block` null is the whole society. */
   anchors: { name: string; block: string | null; lat: number; lng: number }[];
   /** Spec 0060: an area drawn as an outline also has its name and ring `o` ([lng, lat]). */
@@ -97,7 +98,7 @@ async function readIndex(url: string): Promise<MapIndex> {
   const tiles = (data.tiles as MapTile[]).filter((t) => SAFE_TILE.test(t.url));
   const list = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
   const outlines = list<{ b: string; o: number[] }>(data.outlines).filter((o) => Array.isArray(o.o)).map((o) => ({ b: o.b, hull: decode(o.o) }));
-  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list(data.landmarks), anchors: list(data.anchors), areas: list<{ o?: unknown }>(data.areas).map((a) => (Array.isArray(a?.o) ? { ...a, o: decode(a.o as number[]) } : a)) as MapIndex["areas"], pins: (data.pins ?? {}) as MapIndex["pins"] };
+  return { ...(data as unknown as MapIndex), blocks, outlines, tiles, landmarks: list<{ o?: unknown }>(data.landmarks).map((m) => (Array.isArray(m?.o) ? { ...m, o: decode(m.o as number[]) } : { ...m, o: undefined })) as MapIndex["landmarks"], anchors: list(data.anchors), areas: list<{ o?: unknown }>(data.areas).map((a) => (Array.isArray(a?.o) ? { ...a, o: decode(a.o as number[]) } : a)) as MapIndex["areas"], pins: (data.pins ?? {}) as MapIndex["pins"] };
 }
 
 export const fetchTile = (url: string, base = "") =>
