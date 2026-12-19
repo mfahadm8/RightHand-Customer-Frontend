@@ -1,5 +1,9 @@
 # Changelog
 
+## Changed (one share link, backend spec 0067, 2026-12-19)
+
+- A Gold dealer's shared plot link opens the map at `/<society>?plot=<code>&by=<handle>`. The map reads that link's `plot.json` and shows the dealer's bar (logo, name, tap to call) with a WhatsApp button that goes through the link's tap page. Free and paused links, a missing file or a bad handle show the plain map. The bar is its own chunk.
+
 ## Changed (share pictures, 2026-12-16)
 
 - Share pictures are drawn from our own plan with no satellite (backend spec 0059). They show the map grey background, roads once traced, every plot and number, block lines and names, and amenities and anchors with their names. Any amenity kind gets drawn.

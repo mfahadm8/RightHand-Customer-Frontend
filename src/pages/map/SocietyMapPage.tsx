@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { withStrings } from "@/i18n/i18n";
 import { useLang } from "@/i18n/useLang";
@@ -18,6 +18,7 @@ import { OFFICE } from "@/pages/office/host";
 import Dot from "./Dot";
 import { SearchIcon } from "./mapIcons";
 import { usePublicMap } from "./public/usePublicMap";
+import { useSharedBy } from "./sharedBy";
 import { blockBounds, blockName, findPlot, kindName, sheetRow, snapshotOf, type Hit } from "./societyIndex";
 
 /** Leaflet and the map files load after the page shows (spec 0025). */
@@ -28,6 +29,7 @@ const MapHeader = lazy(() => import("./MapHeader")); // not on a dealer's map, w
 const SearchHits = lazy(withStrings(() => import("./SearchHits"))); // only once the buyer types
 const ShareModal = lazy(withStrings(() => import("./ShareModal"))); // spec 0064: only on the first Share
 const SignInModal = lazy(withStrings(() => import("./SignInModal")));
+const SharedByBar = lazy(() => import("./SharedByBar")); // backend spec 0067: only a Gold dealer's shared link
 
 type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotSnapshot } | { kind: "error" };
 const SAFE = /^[a-z0-9-]{1,60}$/;
@@ -48,6 +50,7 @@ function useHash() {
 
 const SocietyMapPage = () => {
   const { society = "", handle = "" } = useParams();
+  const { search } = useLocation();
   const { lang, t, dir, locale } = useLang();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -95,6 +98,8 @@ const SocietyMapPage = () => {
   const found = useDealerMap(handle, society, index);
   const ds = Array.isArray(found) ? found : null;
   const dealer = found === undefined ? undefined : handle ? ds?.[0] ?? null : null;
+  // Backend spec 0067: a Gold dealer's shared plot link (`?plot=&by=`) brings their bar onto the plain map.
+  const by = useSharedBy(search, Boolean(handle || OFFICE));
   const marks = useMemo((): DealerMarks | null => {
     if (!ds) return null;
     const { placeName, priceText, addDealerMarks } = ds[0].kit;
@@ -169,7 +174,10 @@ const SocietyMapPage = () => {
         <dealer.kit.DealerBar business={dealer.stock.business} society={state.plot.society} t={t}>
           <dealer.kit.DealerActions dealer={dealer} society={state.plot.society} t={t} onMore={() => setSheet({ kind: "more" })} />
         </dealer.kit.DealerBar>
-      </>) : dealer === undefined ? plainTitle /* a dealer link waits for its stock file before loading a header it may not need */
+      </>) : by ? (<>
+        <h1 className="sr-only">{title}</h1>
+        <Suspense fallback={plainTitle}><SharedByBar by={by} society={state.plot.society} t={t} /></Suspense>
+      </>) : dealer === undefined || by === undefined ? plainTitle /* a dealer link waits for its file before loading a header it may not need */
         : <Suspense fallback={plainTitle}><MapHeader title={title} t={t} back /></Suspense>}
       <div className="relative flex-1 bg-neutral-700">
         {failed ? <p role="alert" className="absolute inset-x-4 top-1/3 text-center text-sm text-white">{t("plot.map.failed")}</p> : (
