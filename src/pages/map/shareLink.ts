@@ -1,5 +1,6 @@
 /** Spec 0064: the link Share gives. Signed in, the dealer's own (backend spec 0062, listed in Plots I shared);
- * otherwise, or if the API says no, the plot's plain page. */
+ * otherwise, or if the API says no, the plot's plain page. Since backend spec 0067 both show the plot's own
+ * picture in WhatsApp and open the map on the plot; a Gold dealer's also carries their name. */
 import { API_BASE_URL, refreshUrl } from "@/config/site";
 import { accessToken, signedIn } from "./login";
 import { plotShareLink, warm } from "./plotShare";

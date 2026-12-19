@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ok, setupListingTestEnv } from "@/test/renderListing";
 import stock from "@/test/contract/backend-my-plots.json";
+import plotLink from "@/test/contract/backend-plot-link.json";
 import shard from "@/test/fx/search-99.json";
 import type { DealerMarks } from "./dealer/dealerMap";
 import SocietyMapPage from "./SocietyMapPage";
@@ -199,5 +200,43 @@ describe("5 free searches and shares a month, then sign in (spec 0064)", () => {
     expect(JSON.parse(localStorage.getItem("rh-map-uses")!)).toEqual({ m: "2000-01", n: 5 });
     document.cookie = "CognitoIdentityServiceProvider.client1.LastAuthUser=; max-age=0";
     vi.unstubAllEnvs();
+  });
+});
+
+describe("a Gold dealer's shared plot link (backend spec 0067)", () => {
+  const SNAP = "/p/FH-C-14/abc123def456/plot.json";
+
+  it("shows the dealer's bar with their number, and WhatsApp goes through the link's tap page", async () => {
+    serve({ "/m/faisal-hills/map.json": index, [SNAP]: { ...plotLink, tap_url: "wa/" } });
+    renderAt("/faisal-hills?plot=FH-C-14&by=abc123def456");
+    expect(await screen.findByRole("link", { name: /Call Test Estate on 0000 0000000/ })).toBeTruthy();
+    expect((await screen.findByTestId("shared-by-wa")).getAttribute("href")).toBe("/p/FH-C-14/abc123def456/wa/");
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("sr-only");
+    await screen.findByTestId("society-map");
+  });
+
+  it("a link with no dealer on it (Free or paused) is the plain map", async () => {
+    serve({ "/m/faisal-hills/map.json": index, [SNAP]: { ...plotLink, business: null, paused: false } });
+    renderAt("/faisal-hills?plot=FH-C-14&by=abc123def456");
+    await waitFor(() => expect(env.fetchMock).toHaveBeenCalledWith(SNAP, expect.anything()));
+    await new Promise((r) => setTimeout(r, 0));
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Faisal Hills map");
+    expect(screen.queryByTestId("shared-by-wa")).toBeNull();
+  });
+
+  it("no `by`, a missing file or a malformed handle never shows a dealer", async () => {
+    serve({ "/m/faisal-hills/map.json": index });
+    renderAt("/faisal-hills?plot=FH-C-14&by=..%2Fx");
+    await screen.findByTestId("society-map");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByTestId("shared-by-wa")).toBeNull();
+    expect(env.fetchMock.mock.calls.some(([u]) => String(u).startsWith("/p/"))).toBe(false);
+  });
+
+  it("without `by` it reads no plot link at all", async () => {
+    serve({ "/m/faisal-hills/map.json": index });
+    renderAt("/faisal-hills?plot=FH-C-14");
+    await screen.findByTestId("society-map");
+    expect(env.fetchMock.mock.calls.some(([u]) => String(u).startsWith("/p/"))).toBe(false);
   });
 });
