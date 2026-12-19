@@ -19,6 +19,7 @@ const SCALE: Record<Size, number> = { status: 3.6, feed: 3.2, square: 3.2 }; // 
 export const AMENITY_FILL: Record<string, string> = {
   mosque: "#f2e94e", park: "#3fae49", school: "#7fb3e6", commercial: "#7aafde", ground: "#8fd18a",
   hospital: "#f28b82", graveyard: "#bdbdbd", gate: "#9e9e9e", anchor: "#fecdd3",
+  lake: "#02aff3", deck: "#00a85a",
 };
 /** Any kind not above is still drawn, with its name (spec 0059: nothing traced is left out). */
 const OTHER_FILL = "#d4d4d4";
