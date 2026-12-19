@@ -234,7 +234,7 @@ const SocietyMapPage = () => {
         </div>
       )}
       {modal && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ModalLoading label={t("plot.loading")} />}>
           {modal === "share" && snap && picked ? <ShareModal plot={snap} name={picked.name} society={index.society.id} t={t} locale={locale} onClose={() => setModal(null)} />
             : modal === "signin" && <SignInModal t={t} onClose={() => setModal(null)} />}
         </Suspense>
@@ -257,3 +257,17 @@ const SocietyMapRoute = () => {
 };
 
 export default SocietyMapRoute;
+
+/** Spec 0064: while a pop-up's code loads on a slow phone, its shape already shows. */
+function ModalLoading({ label }: { label: string }) {
+  const bone = "rounded-lg bg-neutral-200 motion-safe:animate-pulse";
+  return (
+    <div role="status" aria-label={label} data-testid="modal-loading" className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 p-2">
+      <div className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6">
+        <div className={`h-6 w-1/2 ${bone}`} />
+        <div className={`h-12 w-full ${bone}`} />
+        <div className={`h-12 w-full ${bone}`} />
+      </div>
+    </div>
+  );
+}
