@@ -33,7 +33,7 @@ describe("society map (spec 0030)", () => {
   it("decodes a traced amenity area's outline (backend spec 0066)", async () => {
     const park = { kind: "park", name: "Park", lat: 1, lng: 2, o: [1, 2, 3, 4, 5, 6] }, gate = { kind: "gate", name: "Gate", lat: 1, lng: 2 };
     vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [], tiles: [], landmarks: [park, gate] }));
-    const [area, point] = (await fetchIndex("/m/fh-areas/map.json")).landmarks;
+    const [area, point] = (await fetchIndex("/m/fh-landmarks/map.json")).landmarks;
     expect(area.o).toEqual([[0.000001, 0.000002], [0.000004, 0.000006], [0.000009, 0.000012]]);
     expect(point.o).toBeUndefined();
   });
