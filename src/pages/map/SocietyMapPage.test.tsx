@@ -168,21 +168,36 @@ describe("public listings on the society map (spec 0054)", () => {
   });
 });
 
-describe("Google after a few plot searches (backend spec 0062)", () => {
+describe("5 free searches and shares a month, then sign in (spec 0064)", () => {
   const pickHit = async () => {
     fireEvent.change(await screen.findByTestId("map-search"), { target: { value: "99" } });
     fireEvent.click((await screen.findAllByRole("button", { name: /99/ }))[0]);
   };
+  const month = new Date().toISOString().slice(0, 7);
 
-  it("offers sign-in once the phone has counted 5 searches, and not before", async () => {
+  it("the 6th search this month opens Sign in to continue, and the search does not go through", async () => {
     serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/936b82b2047d0659.json": shard });
-    localStorage.setItem("rh-plot-searches", "3");
+    localStorage.setItem("rh-map-uses", JSON.stringify({ m: month, n: 4 }));
     renderAt("/faisal-hills");
     await pickHit();
-    expect(screen.queryByTestId("map-search-signin")).toBeNull();
+    expect(screen.queryByTestId("signin-modal")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("rh-map-uses")!)).toEqual({ m: month, n: 5 });
     await pickHit();
-    const link = await screen.findByRole("link", { name: "Dealer? Continue with Google to share plots" });
-    expect(link.getAttribute("href")).toBe("https://app.righthand.pk/signup?next=%2Fmap%3Fsociety%3Dfaisal-hills");
-    expect(localStorage.getItem("rh-plot-searches")).toBe("5");
+    expect((await screen.findByTestId("signin-modal")).textContent).toContain("5 free searches and shares");
+    expect(screen.getByTestId("signin-google").getAttribute("href")).toMatch(/^https:\/\/app\.righthand\.pk\/google\?back=/);
+    expect(JSON.parse(localStorage.getItem("rh-map-uses")!)).toEqual({ m: month, n: 5 });
+  });
+
+  it("last month's count does not carry over, and a signed-in user is never counted", async () => {
+    serve({ "/m/faisal-hills/map.json": index, "/m/faisal-hills/936b82b2047d0659.json": shard });
+    localStorage.setItem("rh-map-uses", JSON.stringify({ m: "2000-01", n: 5 }));
+    vi.stubEnv("VITE_COGNITO_CLIENT_ID", "client1");
+    document.cookie = "CognitoIdentityServiceProvider.client1.LastAuthUser=dealer";
+    renderAt("/faisal-hills");
+    await pickHit();
+    expect(screen.queryByTestId("signin-modal")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("rh-map-uses")!)).toEqual({ m: "2000-01", n: 5 });
+    document.cookie = "CognitoIdentityServiceProvider.client1.LastAuthUser=; max-age=0";
+    vi.unstubAllEnvs();
   });
 });

@@ -140,13 +140,17 @@ describe("QR library stays out of the first chunk (spec 0053 AC 4)", () => {
   it("qr.ts is reached only through the lazily loaded picture screens (map and plot pictures, spec 0036)", () => {
     const importers = src.filter((f) => /from "\.\/qr"|\/dealer\/qr"/.test(readFileSync(f, "utf8")));
     expect(importers.map((f) => f.slice(f.indexOf("src/"))).sort()).toEqual(
-      ["src/pages/map/dealer/DealerPicture.tsx", "src/pages/map/dealer/drawSociety.ts", "src/pages/plot/make/MakeImages.tsx", "src/pages/plot/make/draw.ts"]);
+      ["src/pages/map/dealer/DealerPicture.tsx", "src/pages/map/dealer/drawSociety.ts", "src/pages/plot/make/draw.ts", "src/pages/plot/make/pictures.ts"]);
     // draw.ts is only a type import outside the picture screens, which every page loads lazily.
     for (const f of src.filter((f) => /from "(\.\/|@\/pages\/plot\/make\/)draw"/.test(readFileSync(f, "utf8"))))
-      expect(f.slice(f.indexOf("src/"))).toMatch(/drawSociety\.ts$|MakeImages\.tsx$|scene\.ts$/);
+      expect(f.slice(f.indexOf("src/"))).toMatch(/drawSociety\.ts$|pictures\.ts$|scene\.ts$/);
     expect(readFileSync(join(__dirname, "../../plot/make/scene.ts"), "utf8")).toMatch(/import type \{ Line \} from "\.\/draw"/);
     for (const f of src.filter((f) => readFileSync(f, "utf8").includes("make/MakeImages\")")))
       expect(readFileSync(f, "utf8")).toMatch(/lazy\((withStrings\()?\(\) => import\("(\.\/|@\/pages\/plot\/)make\/MakeImages"\)/);
+    // Spec 0064: pictures.ts is reached only through MakeImages and the map's Share pop-up, both lazy.
+    for (const f of src.filter((f) => /make\/pictures"|from "\.\/pictures"/.test(readFileSync(f, "utf8"))))
+      expect(f.slice(f.indexOf("src/"))).toMatch(/MakeImages\.tsx$|ShareModal\.tsx$/);
+    expect(readFileSync(join(__dirname, "../SocietyMapPage.tsx"), "utf8")).toMatch(/lazy\(withStrings\(\(\) => import\("\.\/ShareModal"\)\)\)/);
     const pictureUsers = src.filter((f) => readFileSync(f, "utf8").includes("DealerPicture\""));
     expect(pictureUsers.map((f) => f.slice(f.indexOf("src/")))).toEqual(["src/pages/map/dealer/kit.ts"]);
     expect(readFileSync(pictureUsers[0], "utf8")).toMatch(/lazy\(withStrings\(\(\) => import\("\.\/DealerPicture"\)\)\)/);

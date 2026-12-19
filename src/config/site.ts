@@ -24,28 +24,19 @@ export const DEALER_SIGNIN_URL: string = import.meta.env.VITE_DEALER_SIGNIN_URL 
 /** Spec 0055: a dealer's sign-up from a plot, landing back on that plot in the portal. */
 export const dealerSignupUrl = (code: string) =>
   `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?plot=${code}`)}`;
-/** Backend spec 0062: Share always goes through the portal's sign-in (one-tap Google); sign-up passes a
- * signed-in dealer straight to `next`, where the portal makes the dealer's own link to this plot. */
-export const dealerShareUrl = (code: string, society: string) =>
-  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?${new URLSearchParams({ society, plot: code, share: "1" })}`)}`;
-/** Backend spec 0062: after a few plot searches, the same sign-in, landing on this society's map. */
-export const dealerMapUrl = (society: string) =>
-  `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}/signup?next=${encodeURIComponent(`/map?${new URLSearchParams({ society })}`)}`;
-/** Spec 0063: while a dealer is signed in, the portal keeps `rh_dealer=1` on righthand.pk (no token, no id), so
- * the map shows their menu in place of Dealer sign in. The login itself stays on the portal. */
-export const dealerSignedIn = () => /(?:^|;\s*)rh_dealer=1(?:;|$)/.test(document.cookie);
+/** Spec 0064: the map's sign-in, login refresh and menu go through the portal and come back to this page
+ * (`back`, read at the tap). The login itself lives in cookies on righthand.pk (`src/pages/map/login.ts`). */
 const portal = (path: string) => `${DEALER_SIGNIN_URL.replace(/\/+$/, "")}${path}`;
-/** Spec 0063: Dealer sign in from the map header, coming back to this society and plot (read at the tap). */
-export function dealerSignInUrl(): string {
-  const [society] = window.location.pathname.split("/").filter(Boolean);
-  const plot = new URLSearchParams(window.location.search).get("plot");
-  const q = new URLSearchParams({ ...(society && { society }), ...(plot && { plot }) });
-  return portal(`/signup?next=${encodeURIComponent(`/map${q.size ? `?${q}` : ""}`)}`);
-}
-/** Spec 0063: the signed-in menu: the portal's Profile (with Plots I shared), and Sign out back to this page. */
-export const DEALER_PROFILE_URL = portal("/profile");
-export const DEALER_SHARED_URL = portal("/profile#shared");
-export const dealerSignOutUrl = () => portal(`/signout?back=${encodeURIComponent(window.location.href)}`);
+const back = () => encodeURIComponent(window.location.href);
+export const signInUrl = () => portal(`/google?back=${back()}`);
+export const refreshUrl = () => portal(`/refresh?back=${back()}`);
+export const signOutUrl = () => portal(`/signout?back=${back()}`);
+export const PROFILE_URL = portal("/setup");
+export const SHARED_URL = portal("/setup#shared");
+export const UPGRADE_URL = portal("/gold");
+/** The portal's two Cognito app clients (password and Google, backend spec 0058): public ids, which name the
+ * login cookies. Empty: no one is ever signed in on the map. */
+export const cognitoClientIds = (): string[] => [import.meta.env.VITE_COGNITO_CLIENT_ID, import.meta.env.VITE_COGNITO_GOOGLE_CLIENT_ID].filter(Boolean);
 /** The public map's origin (the backend's `MAP_ORIGIN`): a dealer map's QR code points here, whichever host the page was opened on. */
 export const MAP_ORIGIN: string = (import.meta.env.VITE_MAP_ORIGIN || "https://map.righthand.pk").replace(/\/+$/, "");
 /** Spec 0057: `<name>.<root>` hosts are office pages (the backend's `subdomain_root`); empty turns them off. */

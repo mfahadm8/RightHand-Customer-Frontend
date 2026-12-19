@@ -8,3 +8,4 @@ export const SearchIcon = ({ className }: { className: string }) => (
 export const ChevronLeftIcon = ({ className }: { className: string }) => <svg {...svg} className={className}><path d="m15 18-6-6 6-6" /></svg>;
 export const ChevronDownIcon = ({ className }: { className: string }) => <svg {...svg} className={className}><path d="m6 9 6 6 6-6" /></svg>;
 export const MenuIcon = ({ className }: { className: string }) => <svg {...svg} className={className}><path d="M4 6h16M4 12h16M4 18h16" /></svg>;
+export const PlusIcon = ({ className }: { className: string }) => <svg {...svg} className={className}><path d="M12 5v14M5 12h14" /></svg>;
