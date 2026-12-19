@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inFrame, merged, type Place } from "./labels";
+import { inFrame, merged, tagAt, type Place } from "./labels";
 
 const LAT = 33.7, LNG = 72.8, KX = Math.cos((LAT * Math.PI) / 180) * 111_320;
 const at = (label: string, x: number, kind = "park"): Place => ({ kind, label, lat: LAT, lng: LNG + x / KX });
@@ -26,5 +26,12 @@ describe("share picture labels (backend spec 0066)", () => {
     expect(inFrame([-1, 500], 1080, 1920)).toBe(false);
     expect(inFrame([540, 960], 1080, 1920)).toBe(true);
     expect(inFrame([20, 960], 1080, 1920, 30)).toBe(false);
+  });
+
+  it("keeps a name near the edge whole: before the dot, or an area's name inside", () => {
+    expect(tagAt(500, 200, 1080, false)).toEqual({ x: 516, align: "left" });
+    expect(tagAt(1050, 200, 1080, false)).toEqual({ x: 1034, align: "right" });
+    expect(tagAt(1050, 200, 1080, true)).toEqual({ x: 976, align: "center" });
+    expect(tagAt(20, 200, 1080, true)).toEqual({ x: 104, align: "center" });
   });
 });

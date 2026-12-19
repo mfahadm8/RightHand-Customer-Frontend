@@ -28,3 +28,10 @@ export function merged(places: Place[]): Place[] {
 
 /** A label is written only if its point is inside the picture; it is never moved in from outside. */
 export const inFrame = ([x, y]: [number, number], W: number, H: number, margin = 0) => x >= margin && x <= W - margin && y >= margin && y <= H - margin;
+
+/** Where a tag's words go so they stay whole in a picture W wide: after the dot, or before it near the right edge;
+ * an area's name centred, kept inside. The point itself is in the frame, so only the words move. */
+export function tagAt(x: number, textWidth: number, W: number, area: boolean): { x: number; align: "left" | "right" | "center" } {
+  if (area) return { x: Math.min(Math.max(x, textWidth / 2 + 4), W - textWidth / 2 - 4), align: "center" };
+  return x + 16 + textWidth <= W - 4 ? { x: x + 16, align: "left" } : { x: x - 16, align: "right" };
+}
