@@ -50,6 +50,7 @@ async function make(plot: PlotSnapshot, t: Translate, locale: string, hash: stri
   await Promise.all([400, 500, 700].map((w) => document.fonts?.load(`${w} 20px Poppins`).catch(() => [])));
   const scene = {
     own,
+    number: String(plot.plot_no ?? ""),
     centre: plot.centroid,
     plots: data.plots,
     places: data.places.map((l) => ({ ...l, label: l.name || (t(`plot.make.place.${l.kind}` as StringKey) ?? "") })),
