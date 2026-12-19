@@ -2,7 +2,7 @@
  * hand. The map is the whole picture; a short caption sits at its foot, above WhatsApp's reply bar. */
 import { drawQr } from "@/pages/map/dealer/qr";
 import type { MapPlot } from "../societyMap";
-import { inFrame, merged, type Place } from "./labels";
+import { inFrame, merged, tagAt, type Place } from "./labels";
 
 export type Size = "status" | "feed" | "square";
 type Ring = [number, number][];
@@ -131,8 +131,8 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
     const [ax, ay] = at([a.lng, a.lat]);
     if (!a.label || !inFrame([ax, ay], W, H, 16)) continue;
     font(g, 600, Math.max(22, scale * 5));
-    g.textAlign = a.o ? "center" : "left";
-    let x = ax;
+    const tag = tagAt(ax, g.measureText(a.label).width, W, !!a.o);
+    g.textAlign = tag.align;
     if (!a.o) {
       g.fillStyle = AMENITY_FILL[a.kind] ?? OTHER_FILL;
       g.strokeStyle = "#ffffff";
@@ -141,13 +141,12 @@ function map(g: CanvasRenderingContext2D, W: number, H: number, size: Size, s: S
       g.arc(ax, ay, 9, 0, Math.PI * 2);
       g.fill();
       g.stroke();
-      x += 16;
     }
     g.lineWidth = 6;
     g.strokeStyle = "#ffffff";
-    g.strokeText(a.label, x, ay);
+    g.strokeText(a.label, tag.x, ay);
     g.fillStyle = "#1a1a1a";
-    g.fillText(a.label, x, ay);
+    g.fillText(a.label, tag.x, ay);
   }
   g.textAlign = "center";
   path(g, s.own, at); // the plot, then a plain arrow from the side like a finger on the plan
