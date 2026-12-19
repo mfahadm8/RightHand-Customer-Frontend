@@ -11,5 +11,3 @@ function count(key: string): number {
   }
 }
 export const countMade = () => count("rh-pictures-made");
-/** Backend spec 0062: plot searches on the public map, counted the same way; Google is offered after NUDGE_AFTER. */
-export const countSearch = () => count("rh-plot-searches");

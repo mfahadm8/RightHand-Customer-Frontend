@@ -4,12 +4,13 @@ import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { withStrings } from "@/i18n/i18n";
 import { useLang } from "@/i18n/useLang";
 import PageStatus from "@/pages/listing/components/PageStatus";
-import { dealerMapUrl, dealerSignedIn, dealerSignupUrl } from "@/config/site";
+import { dealerSignupUrl } from "@/config/site";
+import { signedIn } from "./login";
+import { spendOne } from "./uses";
 import type { PlotSnapshot } from "@/pages/plot/plotData";
 import type { Focus, Picked } from "@/pages/plot/MapCanvas";
 import { centreOf, fetchIndex, KIND_COLOURS, type MapIndex } from "@/pages/plot/societyMap";
 import { isMaking } from "@/pages/plot/make/isMaking";
-import { countSearch, NUDGE_AFTER } from "@/pages/plot/make/nudge";
 import type { Open } from "./dealer/DealerSheet";
 import type { DealerMarks } from "./dealer/dealerMap";
 import { useDealerMap, type Dealer } from "./dealer/useDealerMap";
@@ -25,6 +26,8 @@ const MakeImages = lazy(withStrings(() => import("@/pages/plot/make/MakeImages")
 const PlotSheet = lazy(withStrings(() => import("./PlotSheet"))); // only once a plot is tapped
 const MapHeader = lazy(() => import("./MapHeader")); // not on a dealer's map, which has the dealer bar instead
 const SearchHits = lazy(withStrings(() => import("./SearchHits"))); // only once the buyer types
+const ShareModal = lazy(withStrings(() => import("./ShareModal"))); // spec 0064: only on the first Share
+const SignInModal = lazy(withStrings(() => import("./SignInModal")));
 
 type State = { kind: "loading" } | { kind: "ready"; index: MapIndex; plot: PlotSnapshot } | { kind: "error" };
 const SAFE = /^[a-z0-9-]{1,60}$/;
@@ -53,7 +56,7 @@ const SocietyMapPage = () => {
   const [block, setBlock] = useState("");
   const [opacity, setOpacity] = useState(0.45);
   const [query, setQuery] = useState("");
-  const [askIn, setAskIn] = useState(false); // backend spec 0062: Google offered after a few plot searches
+  const [modal, setModal] = useState<"share" | "signin" | null>(null); // spec 0064
   const [legend, setLegend] = useState<{ fill: string; label: string }[]>([]);
   const fail = useCallback(() => setFailed(true), []); // stable, or the map would be rebuilt on every render
   const [sheet, setSheet] = useState<(Open & { d?: Dealer }) | null>(null);
@@ -148,10 +151,12 @@ const SocietyMapPage = () => {
   if (found === "off") return <div className="p-4"><PageStatus title={t("office.notActive")} /></div>;
   if (state.kind === "error" || !index) return <div className="p-4"><PageStatus title={t("map.notFound")} /></div>;
   const goBlock = (b: string) => (setBlock(b), setFocus({ key: Date.now(), block: !!b, bounds: blockBounds(index, b) }));
+  // Spec 0064: on the public map, 5 free searches and shares a month, then sign in (a dealer's own page is open).
+  const allowed = () => Boolean(dealer) || signedIn() || spendOne() || (setModal("signin"), false);
   const goPlot = (h: Hit) => {
     setQuery("");
+    if (!allowed()) return;
     setFocus({ key: Date.now(), at: { ll: h.ll, name: `${h.b}-${h.n}`, size: h.s, code: h.c } });
-    if (!dealer && !dealerSignedIn() && countSearch() >= NUDGE_AFTER) setAskIn(true); // backend spec 0062: counted on the phone only
   };
 
   const title = t("plot.map.title", { society: state.plot.society });
@@ -193,11 +198,6 @@ const SocietyMapPage = () => {
         </div>
       </div>
       <div className="bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {askIn && (
-          <a href={dealerMapUrl(index.society.id)} data-testid="map-search-signin" className="mb-2 flex min-h-11 items-center justify-center rounded-xl bg-secondary-100 px-3 text-sm font-bold text-neutral-900">
-            {t("map.searchSignIn")}
-          </a>
-        )}
         {sheet && (sd || pub) ? (
           <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("mine.loading")}</p>}>
             {sd ? <sd.kit.DealerSheet open={sheet} dealer={sd} society={state.plot.society} t={t} locale={locale} onClose={() => setSheet(null)} />
@@ -206,7 +206,7 @@ const SocietyMapPage = () => {
         )
           : picked ? (
             <Suspense fallback={<p role="status" className="py-1 text-xs text-neutral-500">{t("plot.loading")}</p>}>
-              <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onClose={() => setFocus({ key: Date.now(), clear: true })} />
+              <PlotSheet picked={picked} index={index} mapUrl={state.plot.map_url ?? ""} t={t} onShare={() => allowed() && setModal("share")} onClose={() => setFocus({ key: Date.now(), clear: true })} />
             </Suspense>
           )
           : <p className="py-1 text-xs text-neutral-500">{t("map.tap")}</p>}
@@ -232,6 +232,12 @@ const SocietyMapPage = () => {
             <dealer.kit.DealerPicture index={index} dealer={dealer} t={t} locale={locale} />
           </Suspense>
         </div>
+      )}
+      {modal && (
+        <Suspense fallback={null}>
+          {modal === "share" && snap && picked ? <ShareModal plot={snap} name={picked.name} society={index.society.id} t={t} locale={locale} onClose={() => setModal(null)} />
+            : modal === "signin" && <SignInModal t={t} onClose={() => setModal(null)} />}
+        </Suspense>
       )}
       {making && snap && (
         <div className="fixed inset-0 z-[1000] overflow-y-auto bg-white pb-6">

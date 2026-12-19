@@ -8,7 +8,6 @@ import type { Picked } from "@/pages/plot/MapCanvas";
 import { Compare, YearStrip } from "@/pages/plot/Satellite";
 import { km, type MapIndex } from "@/pages/plot/societyMap";
 import LocationBar from "@/pages/plot/LocationBar";
-import { dealerShareUrl, dealerSignedIn } from "@/config/site";
 import Dot from "./Dot";
 import { nearest } from "./nearest";
 import { snapshotOf } from "./societyIndex";
@@ -17,11 +16,11 @@ import { useSheetDrag } from "./useSheetDrag";
 /** The sheet's buttons: 48 px tall, same shape; colour alone sets the rank (filled, outlined, tonal). */
 /** The four main buttons: equal width, icon over a short label. */
 const tile = "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-xs font-bold leading-tight";
-type Panel = "share" | "nearby" | "history";
+type Panel = "nearby" | "history";
 
-interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onClose: () => void }
+interface Props { picked: Picked; index: MapIndex; mapUrl: string; t: Translate; onShare: () => void; onClose: () => void }
 
-export default function PlotSheet({ picked, index, mapUrl, t, onClose }: Props) {
+export default function PlotSheet({ picked, index, mapUrl, t, onShare, onClose }: Props) {
   const near = useMemo(() => (picked.ll ? nearest(picked.ll, picked.block ?? "", index) : []), [picked, index]);
   const snap = useMemo(() => snapshotOf(index, mapUrl, picked), [index, mapUrl, picked]);
   const [then, setThen] = useState(0);
@@ -67,25 +66,15 @@ export default function PlotSheet({ picked, index, mapUrl, t, onClose }: Props) 
         <a href={picked.go} target="_blank" rel="noopener noreferrer" data-testid="map-directions" className={`${tile} bg-neutral-900 text-white`}>
           <Navigation aria-hidden="true" className="h-5 w-5" />{t("plot.directions")}
         </a>
-        {/* Backend spec 0062: Share always goes through the dealer's sign-in; the portal makes their own link.
-            Spec 0063: a signed-in dealer goes straight there; anyone else is told first what happens. */}
-        {picked.code && (dealerSignedIn() ? (
-          <a href={dealerShareUrl(picked.code, index.society.id)} data-testid="map-share" className={`${tile} border-[1.5px] border-neutral-900 bg-white`}>
+        {/* Spec 0064: Share opens the share pop-up on the map, for anyone. */}
+        {picked.code && (
+          <button type="button" onClick={onShare} data-testid="map-share" className={`${tile} border-[1.5px] border-neutral-900 bg-white`}>
             <Share2 aria-hidden="true" className="h-5 w-5" />{t("map.shareLink")}
-          </a>
-        ) : tab("share", Share2, t("map.shareLink")))}
+          </button>
+        )}
         {near.length > 0 && tab("nearby", MapPinned, t("map.amenities"))}
         {history && tab("history", History, t("map.history"))}
       </div>
-      {panel === "share" && picked.code && (
-        <div data-testid="map-share-ask" className="space-y-2 pt-2 sm:max-w-md">
-          <p className="text-sm">{t("map.shareAsk")}</p>
-          <div className="flex gap-2">
-            <a href={dealerShareUrl(picked.code, index.society.id)} data-testid="map-share" className={`${tile} flex-1 bg-neutral-900 text-sm text-white`}>{t("map.shareContinue")}</a>
-            <button type="button" onClick={() => setPanel(null)} className={`${tile} flex-1 border-[1.5px] border-neutral-900 bg-white text-sm`}>{t("map.shareNotNow")}</button>
-          </div>
-        </div>
-      )}
       {panel === "nearby" && (
         // Nearest first, as tiles: the place's colour, its name, and how far, readable at a glance.
         <ul data-testid="map-nearby" data-clarity-mask="true" className="grid grid-cols-2 gap-2 pt-2 text-sm sm:max-w-md">

@@ -1,36 +1,38 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { translator } from "@/i18n/i18n";
 import MapHeader from "./MapHeader";
 
 const header = () => render(<MemoryRouter><MapHeader title="Faisal Hills map" t={translator("en")} back /></MemoryRouter>);
+const here = () => encodeURIComponent(window.location.href);
 
 afterEach(() => {
   cleanup();
-  document.cookie = "rh_dealer=; max-age=0";
+  document.cookie = "CognitoIdentityServiceProvider.c1.LastAuthUser=; max-age=0";
+  vi.unstubAllEnvs();
   window.history.replaceState(null, "", "/");
 });
 
-describe("map header (spec 0063)", () => {
-  it("Dealer sign in comes back to the same society and plot", () => {
+describe("map header (specs 0063, 0064)", () => {
+  it("Sign in is one-tap Google, coming back to this very page", () => {
     window.history.replaceState(null, "", "/faisal-hills?plot=FH-C-14");
     header();
-    fireEvent.click(screen.getByTestId("dealer-signin"));
-    expect(screen.getByTestId("dealer-signin").getAttribute("href")).toBe(
-      "https://app.righthand.pk/signup?next=%2Fmap%3Fsociety%3Dfaisal-hills%26plot%3DFH-C-14");
+    expect(screen.getByTestId("dealer-signin").textContent).toBe("Sign in");
+    expect(screen.getByTestId("dealer-signin").getAttribute("href")).toBe(`https://app.righthand.pk/google?back=${here()}`);
     expect(screen.queryByTestId("dealer-menu")).toBeNull();
   });
 
-  it("a signed-in dealer gets the menu: Profile, Plots I shared, Sign out back to this page", () => {
-    document.cookie = "rh_dealer=1";
+  it("signed in: My profile, Plots I shared, Upgrade and Log out, each to the right portal page", () => {
+    vi.stubEnv("VITE_COGNITO_CLIENT_ID", "c1");
+    document.cookie = "CognitoIdentityServiceProvider.c1.LastAuthUser=dealer";
     window.history.replaceState(null, "", "/faisal-hills?plot=FH-C-14");
     header();
     expect(screen.queryByTestId("dealer-signin")).toBeNull();
     fireEvent.click(screen.getByTestId("dealer-menu"));
-    expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("https://app.righthand.pk/profile");
-    expect(screen.getByRole("link", { name: "Plots I shared" }).getAttribute("href")).toBe("https://app.righthand.pk/profile#shared");
-    expect(screen.getByTestId("dealer-signout").getAttribute("href")).toBe(
-      `https://app.righthand.pk/signout?back=${encodeURIComponent(window.location.href)}`);
+    expect(screen.getByRole("link", { name: "My profile" }).getAttribute("href")).toBe("https://app.righthand.pk/setup");
+    expect(screen.getByRole("link", { name: "Plots I shared" }).getAttribute("href")).toBe("https://app.righthand.pk/setup#shared");
+    expect(screen.getByRole("link", { name: "Upgrade" }).getAttribute("href")).toBe("https://app.righthand.pk/gold");
+    expect(screen.getByTestId("dealer-signout").getAttribute("href")).toBe(`https://app.righthand.pk/signout?back=${here()}`);
   });
 });

@@ -1,10 +1,11 @@
 /** Spec 0053: the map pages' header: the title, a way back to all societies, and Dealer sign in.
- * On a society's map the title switches society (Fahad 2026-12-15). Spec 0063: a signed-in dealer sees a menu instead. */
+ * On a society's map the title switches society (Fahad 2026-12-15). Spec 0063: a signed-in dealer sees a menu instead; spec 0064: Sign in is one-tap Google, back to this page. */
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Translate } from "@/i18n/i18n";
-import { DEALER_PROFILE_URL, DEALER_SHARED_URL, dealerSignedIn, dealerSignInUrl, dealerSignOutUrl } from "@/config/site";
-import { ChevronDownIcon, ChevronLeftIcon, MenuIcon } from "./mapIcons";
+import { PROFILE_URL, SHARED_URL, signInUrl, signOutUrl, UPGRADE_URL } from "@/config/site";
+import { signedIn as isSignedIn } from "./login";
+import { ChevronDownIcon, ChevronLeftIcon, MenuIcon, PlusIcon } from "./mapIcons";
 import type { Society } from "./societies";
 
 /** The switcher's list and search load on the title's first tap, not with a society's map (150 KB budget). */
@@ -15,7 +16,7 @@ export default function MapHeader({ title, t, back = false }: { title: string; t
   const [list, setList] = useState<Society[] | null>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const signedIn = dealerSignedIn();
+  const signedIn = isSignedIn();
   const toggle = () => {
     if (!list) import("./societies").then((m) => m.fetchSocieties()).then(setList, () => setList([]));
     setOpen(!open);
@@ -35,23 +36,24 @@ export default function MapHeader({ title, t, back = false }: { title: string; t
           </button>
         </h1>
       ) : <h1 className="min-w-0 flex-1 truncate ps-2 font-bold">{title}</h1>}
-      {/* Spec 0063: a signed-in dealer gets a menu here; everything else on the map stays the same. */}
+      {/* Specs 0063, 0064: signed in, a menu here; everything else on the map stays the same. */}
       {signedIn ? (
         <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={t("map.menu")} data-testid="dealer-menu"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <MenuIcon className="h-5 w-5" />
         </button>
       ) : (
-        <a href={dealerSignInUrl()} onClick={(e) => { e.currentTarget.href = dealerSignInUrl(); }} data-testid="dealer-signin"
+        <a href={signInUrl()} onClick={(e) => { e.currentTarget.href = signInUrl(); }} data-testid="dealer-signin"
           className="flex min-h-11 shrink-0 items-center px-2 text-sm font-semibold text-neutral-300 underline-offset-2 hover:underline">
           {t("map.signIn")}
         </a>
       )}
       {menu && (
         <nav data-testid="dealer-menu-list" className="absolute end-2 top-full z-[600] mt-1 flex w-52 flex-col rounded-xl bg-white py-1 text-sm font-semibold text-neutral-900 shadow-lg">
-          <a href={DEALER_PROFILE_URL} className="flex min-h-11 items-center px-4">{t("map.menuProfile")}</a>
-          <a href={DEALER_SHARED_URL} className="flex min-h-11 items-center px-4">{t("map.menuShared")}</a>
-          <a href={dealerSignOutUrl()} onClick={(e) => { e.currentTarget.href = dealerSignOutUrl(); }} data-testid="dealer-signout" className="flex min-h-11 items-center px-4">{t("map.menuSignOut")}</a>
+          <a href={PROFILE_URL} className="flex min-h-11 items-center px-4">{t("map.menuProfile")}</a>
+          <a href={SHARED_URL} className="flex min-h-11 items-center px-4">{t("map.menuShared")}</a>
+          <a href={UPGRADE_URL} className="flex min-h-11 items-center gap-1.5 px-4"><PlusIcon className="h-4 w-4" />{t("map.menuUpgrade")}</a>
+          <a href={signOutUrl()} onClick={(e) => { e.currentTarget.href = signOutUrl(); }} data-testid="dealer-signout" className="flex min-h-11 items-center px-4">{t("map.menuSignOut")}</a>
         </nav>
       )}
       {open && list && (
