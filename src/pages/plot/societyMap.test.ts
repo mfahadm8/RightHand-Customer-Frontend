@@ -30,6 +30,14 @@ describe("society map (spec 0030)", () => {
     expect(tilesInView(index, view, [33.72, 72.7555]).map((t) => t.url)).toEqual(["b", "a"]);
   });
 
+  it("decodes a traced amenity area's outline (backend spec 0066)", async () => {
+    const park = { kind: "park", name: "Park", lat: 1, lng: 2, o: [1, 2, 3, 4, 5, 6] }, gate = { kind: "gate", name: "Gate", lat: 1, lng: 2 };
+    vi.stubGlobal("fetch", json({ v: 3, zoom: 16, blocks: [], tiles: [], landmarks: [park, gate] }));
+    const [area, point] = (await fetchIndex("/m/fh-landmarks/map.json")).landmarks;
+    expect(area.o).toEqual([[0.000001, 0.000002], [0.000004, 0.000006], [0.000009, 0.000012]]);
+    expect(point.o).toBeUndefined();
+  });
+
   it("shows distances in km, never metres", () => {
     expect([km(0), km(140), km(160), km(1300)]).toEqual(["0.1 km", "0.1 km", "0.2 km", "1.3 km"]);
   });
